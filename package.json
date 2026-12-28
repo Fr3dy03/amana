@@ -1,0 +1,25 @@
+{
+  "name": "amana",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AMANA — Community funds. Accountable decisions. Verifiable payments. A Stellar Soroban Testnet prototype.",
+  "workspaces": [
+    "apps/web",
+    "scripts",
+    "packages/contract-client"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace apps/web",
+    "build": "npm run build --workspace apps/web",
+    "preview": "npm run preview --workspace apps/web",
+    "typecheck": "npm run typecheck --workspace apps/web",
+    "contract:build": "cd contracts/amana_fund && stellar contract build",
+    "contract:test": "cd contracts/amana_fund && cargo test",
+    "contract:test:wasm": "cd contracts/amana_fund && cargo test --features wasm-tests",
+    "e2e:verify": "node scripts/verify.mjs",
+    "e2e:demo": "node scripts/demo-scenario.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

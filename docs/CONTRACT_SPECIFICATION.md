@@ -23,11 +23,15 @@ One contract instance manages exactly one community fund. All amounts are intege
 ```rust
 pub enum DisbursementStatus { Pending = 0, Paid = 1, Cancelled = 2 }
 
+/// Closed expenditure-category vocabulary (allocation buckets).
+pub enum Category { Water = 0, Education = 1, Health = 2, Energy = 3,
+                    Infrastructure = 4, Environment = 5, Enterprise = 6, Other = 7 }
+
 pub struct FundConfig { fund_id: String, admin: Address, token: Address,
                         threshold: u32, signatories: Vec<Address>, initialized_at: u64 }
 
 pub struct Disbursement { id: u64, creator: Address, recipient: Address, amount: i128,
-                          category: String, purpose: String, resolution_ref: String,
+                          category: Category, purpose: String, resolution_ref: String,
                           approvals: u32, status: DisbursementStatus,
                           created_at: u64, executed_at: u64 /* 0 until paid */ }
 
@@ -46,7 +50,7 @@ pub struct FundStats { token_balance: i128, total_deposited: i128, total_paid: i
 | 4 | `InvalidSignatories` | empty, > 10 entries, or duplicate address |
 | 5 | `InvalidAmount` | amount ≤ 0 |
 | 6 | `InvalidRecipient` | recipient == contract address |
-| 7 | `InvalidInput` | empty or over-length string (fund_id/category ≤ 64, purpose ≤ 200, resolution_ref ≤ 64 chars) |
+| 7 | `InvalidInput` | empty or over-length string (fund_id ≤ 64, purpose ≤ 200, resolution_ref ≤ 64 chars) |
 | 8 | `InsufficientAvailable` | request amount > (token_balance − reserved) |
 | 9 | `Unauthorized` | caller not admin / not a signatory as required |
 | 10 | `RequestNotFound` | unknown disbursement id |
@@ -64,26 +68,27 @@ pub struct FundStats { token_balance: i128, total_deposited: i128, total_paid: i
 - **Auth:** `admin.require_auth()`.
 - **Validation:** not already initialized; `1 ≤ threshold ≤ signatories.len()`; `1 ≤ signatories.len() ≤ 10`; no duplicate signatory; `1 ≤ fund_id.len() ≤ 64`; `token.decimals()` must succeed (probe via try-invoke, else `InvalidToken`).
 - **State:** stores `Fund`; zeroes counters; registers each signatory.
-- **Event:** `("init",)` → `(admin, token, threshold, fund_id)`.
+- **Event:** `FundInitialized` — topics `[fund_initialized, admin, token]`; data `{threshold, fund_id}`.
 
 ### `deposit(from, amount) -> i128` (new total deposited)
 - **Auth:** `from.require_auth()` — the depositor authorises pulling their own tokens.
 - **Validation:** initialized; `amount > 0`.
 - **State:** `SAC.transfer(from → contract, amount)`; `TotalDeposited += amount`.
-- **Event:** `("deposit", from)` → `(amount, total_deposited)`.
+- **Event:** `Deposit` — topics `[deposit, from]`; data `{amount, total_deposited}`.
 - **Notes:** permissionless — any address may fund the community fund. A failed transfer reverts the whole invocation (nothing recorded).
 
 ### `create_disbursement(creator, recipient, amount, category, purpose, resolution_ref) -> u64`
 - **Auth:** `creator.require_auth()`; `creator` must be the configured `admin` (else `Unauthorized`).
-- **Validation:** initialized; `amount > 0`; `recipient != contract`; string bounds (see `InvalidInput`); duplicate guard: no Pending request with same `(recipient, amount, resolution_ref)`; `amount ≤ token_balance − reserved`.
+- **Validation:** initialized; `amount > 0`; `recipient != contract`; `category` is a `Category` enum value (closed vocabulary — invalid values cannot be constructed); string bounds on `purpose`/`resolution_ref` (see `InvalidInput`); duplicate guard: no Pending request with same `(recipient, amount, resolution_ref)`; `amount ≤ token_balance − reserved`.
 - **State:** new id (`DisbCount + 1`); stores `Disbursement{status: Pending, approvals: 0, created_at: ledger.timestamp()}`; `Reserved += amount`; sets dedupe fingerprint.
-- **Event:** `("disb_new", id)` → `(creator, recipient, amount, category, purpose, resolution_ref)`.
+- **Event:** `DisbursementCreated` — topics `[disbursement_created, id, category]`; data `{creator, recipient, amount, purpose, resolution_ref}`.
+- **Immutable after creation:** no function edits amount, recipient, category, purpose or reference after creation; approvals and execution apply only to the stored fields.
 
 ### `approve_disbursement(signer, request_id) -> u32` (approval count after)
 - **Auth:** `signer.require_auth()` — each signatory signs their own transaction. Multiple signers never need to sign one transaction.
 - **Validation:** initialized; request exists; status == Pending; `Signatory(signer)` registered (else `Unauthorized`); not already approved (else `AlreadyApproved`).
 - **State:** `Approved(request_id, signer) = true`; `approvals += 1`.
-- **Event:** `("disb_appr", request_id, signer)` → `(approvals, threshold)`.
+- **Event:** `DisbursementApproved` — topics `[disbursement_approved, id, signer]`; data `{approvals, threshold}`.
 - **Notes:** approvals beyond threshold are allowed (up to all signatories); execution does not require re-approval afterwards.
 
 ### `execute_disbursement(request_id) -> Disbursement`
@@ -92,14 +97,14 @@ pub struct FundStats { token_balance: i128, total_deposited: i128, total_paid: i
 - **State (checks-effects-interactions):** status = Paid; `executed_at = ledger.timestamp()`; `Reserved −= amount`; `TotalPaid += amount`; clears dedupe fingerprint; then `SAC.transfer(contract → recipient, amount)`.
 - **Atomicity:** if the transfer fails (e.g. recipient account missing or without a USDC trustline) the whole transaction reverts — no state persisted, no event, request stays Pending, reserved funds stay reserved.
 - **Replay:** second call fails with `NotPending` — a paid request can never be paid twice.
-- **Event:** `("disb_paid", request_id)` → `(recipient, amount, executed_at)`.
+- **Event:** `DisbursementPaid` — topics `[disbursement_paid, id, recipient]`; data `{amount, executed_at}`.
 
 ### `cancel_disbursement(caller, request_id)`
-- **Auth:** `caller.require_auth()`.
-- **Policy:** allowed for the **admin at any time while Pending**, or for the **creator while the request has zero approvals**. Otherwise `CancellationNotAllowed`.
-- **Validation:** initialized; request exists; status == Pending.
+- **Auth:** `caller.require_auth()`; only the fund admin (also always the creator) may cancel — otherwise `CancellationNotAllowed`.
+- **Validation:** initialized; request exists; status == Pending (`NotPending` after Paid/Cancelled).
 - **State:** status = Cancelled; `Reserved −= amount`; clears dedupe fingerprint.
-- **Event:** `("disb_cncl", request_id)` → `(amount, caller)`.
+- **Event:** `DisbursementCancelled` — topics `[disbursement_cancelled, id, caller]`; data `{amount}`.
+- **Policy rationale:** cancellation only returns a request to the pool of unspent funds; it can never move money. Executed payments are irreversible.
 
 ### Views (no auth, no state change)
 
@@ -125,14 +130,16 @@ pub struct FundStats { token_balance: i128, total_deposited: i128, total_paid: i
 
 ## Events summary
 
-| Topic | Data | When |
-|---|---|---|
-| `("init",)` | `(admin, token, threshold, fund_id)` | initialize |
-| `("deposit", from)` | `(amount, total_deposited)` | deposit |
-| `("disb_new", id)` | `(creator, recipient, amount, category, purpose, resolution_ref)` | request created |
-| `("disb_appr", id, signer)` | `(approvals, threshold)` | signatory approval |
-| `("disb_paid", id)` | `(recipient, amount, executed_at)` | payment executed |
-| `("disb_cncl", id)` | `(amount, caller)` | request cancelled |
+All events are declared with `#[contractevent]`: topic 0 is the snake_case struct name, followed by `#[topic]` fields; the remaining fields form the data map.
+
+| Event (topic 0) | Topics | Data map | When |
+|---|---|---|---|
+| `fund_initialized` | admin, token | threshold, fund_id | initialize |
+| `deposit` | from | amount, total_deposited | deposit |
+| `disbursement_created` | id, category | creator, recipient, amount, purpose, resolution_ref | request created |
+| `disbursement_approved` | id, signer | approvals, threshold | signatory approval |
+| `disbursement_paid` | id, recipient | amount, executed_at | payment executed |
+| `disbursement_cancelled` | id, caller | amount | request cancelled |
 
 ## Out of scope (documented limitations)
 

@@ -1,0 +1,11 @@
+{
+  "name": "@amana/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AMANA Testnet deployment, demo scenario and verification scripts",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "@amana/contract-client": "1.0.0"
+  }
+}

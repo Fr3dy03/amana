@@ -29,8 +29,8 @@ Each decision: context → choice → why. Newest last.
 
 ## TD-06 — Cancellation policy
 **Context:** Requests may need to be withdrawn; but arbitrary cancellation after sign-offs would let the admin bypass signatories.
-**Choice:** Admin may cancel any Pending request; the creator may cancel their own only while it has zero approvals. Cancelling releases the reservation. No cancellation after Paid (terminal).
-**Why:** Clear, testable policy; no partial-approval limbo that permanently locks reserved funds.
+**Choice:** Only the fund admin (who is always the request creator, since only the admin can create) may cancel, and only while the request is Pending. Cancelling releases the reservation; Paid is terminal.
+**Why:** Clear, testable policy; cancellation can never move money (it only frees reserved funds); no partial-approval limbo that permanently locks reserved funds.
 
 ## TD-07 — Duplicate protection fingerprint
 **Context:** Accidental double submission of the same request would double-reserve funds.
@@ -80,4 +80,9 @@ Each decision: context → choice → why. Newest last.
 **Context:** No hosting credentials/CLIs in the environment (no gh/vercel/netlify).
 **Choice:** Provide `npm run dev`/`npm run preview` with zero configuration; contract + token addresses are public constants in config.
 **Why:** Rules allow run instructions; local SPA hits public Testnet RPC directly; nothing extra for a judge to provision.
+
+## TD-17 — Closed expenditure-category vocabulary (on-chain enum)
+**Context:** The first draft stored `category` as free text; meaningless or inconsistent category strings would make allocation reporting (the per-category breakdown in the UI) unreliable.
+**Choice:** `create_disbursement` takes a `Category` enum (`Water, Education, Health, Energy, Infrastructure, Environment, Enterprise, Other`). The enum is stored in the request and emitted as a topic on `disbursement_created`.
+**Why:** Invalid categories become un-constructible at the interface (stronger input validation with less code), and the UI's allocation buckets always reconcile with on-chain data. Still not a budget enforcement — allocation *limits* remain display metadata (documented).
 

@@ -23,6 +23,9 @@ scripts/.state/
 .stellar/
 local-secrets/
 
+# Soroban SDK test snapshot artifacts (auto-generated during cargo test)
+test_snapshots/
+
 # Logs / coverage
 *.log
 npm-debug.log*
