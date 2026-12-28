@@ -1,73 +1,153 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/archivo";
+@import "@fontsource-variable/manrope";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Chalk, Carbon Obsidian, Signal Vermilion & Mineral Teal */
+  --color-vermilion: #d93b1e;
+  --color-vermilion-deep: #bc3016;
+  --color-vermilion-soft: #fcece9;
+  --color-teal: #0b6e75;
+  --color-teal-bright: #2cc1cc;
+  --color-teal-soft: #e8f5f6;
+  --color-obsidian: #0e0e10;
+  --color-obsidian-soft: #17171b;
+  --color-obsidian-line: #27272e;
+  --color-chalk: #f7f7f5;
+  --color-concrete: #ecece8;
+  --color-paper: #ffffff;
+  --color-steel: #7e8791;
+  --color-ochre: #a16207;
+  --color-ochre-soft: #fdf5e6;
+  --color-muted: #575b62;
+  --color-muted-soft: #737880;
+  --color-border: #ddddd7;
+  --color-border-strong: #c5c5bd;
 
-  /* Warm ivory / paper backgrounds */
-  --color-paper: #f8f6ef;
-  --color-ivory-50: #fbfaf6;
-  --color-ivory-100: #f6f3ea;
-  --color-ivory-200: #efe9da;
-  --color-ivory-300: #e3dbc5;
+  /* Typography: Archivo (display) + Manrope (UI/prose) + IBM Plex Mono (figures) */
+  --font-display: "Archivo Variable", "Archivo", system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope Variable", "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Deep forest green — primary brand */
-  --color-forest-50: #f0f5f2;
-  --color-forest-100: #dceae2;
-  --color-forest-200: #bdd5c7;
-  --color-forest-300: #93b7a3;
-  --color-forest-400: #5f9179;
-  --color-forest-500: #3b7359;
-  --color-forest-600: #275c44;
-  --color-forest-700: #1c4634;
-  --color-forest-800: #143528;
-  --color-forest-900: #0d241c;
-
-  /* Muted sage accents */
-  --color-sage-200: #cfdcd2;
-  --color-sage-300: #a9bfae;
-  --color-sage-500: #7c9885;
-
-  /* Restrained bronze / amber details */
-  --color-bronze-100: #f4e8d2;
-  --color-bronze-200: #ecd7ae;
-  --color-bronze-300: #ddbd82;
-  --color-bronze-400: #c9a154;
-  --color-bronze-500: #b08a3e;
-  --color-bronze-600: #94702b;
-
-  /* Ink & status */
-  --color-ink: #16211c;
-  --color-ink-soft: #46554d;
-  --color-ink-faint: #6d7d74;
-  --color-danger-600: #b23a31;
-  --color-danger-50: #fbeeec;
-  --color-warn-600: #9a6b1f;
-  --color-warn-50: #fdf3e0;
-  --color-ok-600: #23684a;
-  --color-ok-50: #e9f4ee;
+  /* Architectural radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
 }
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: var(--color-obsidian);
+    background-color: var(--color-chalk);
+  }
+
+  h1,
+  h2,
+  .font-editorial {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.04em;
+    font-optical-sizing: auto;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-vermilion);
+    outline-offset: 2px;
+  }
+
+  .tabular-nums,
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-body {
-  @apply bg-paper text-ink antialiased;
-  font-family: var(--font-sans);
-  font-feature-settings: "cv11", "ss01";
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-forest-500);
-  outline-offset: 2px;
+@keyframes amanaFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-::selection {
-  background: var(--color-forest-100);
+.animate-amana-in {
+  animation: amanaFadeIn 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Tabular figures for money amounts */
-.tnum {
-  font-variant-numeric: tabular-nums;
+@keyframes amanaHeroRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-rise {
+  animation: amanaHeroRise 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Scroll-triggered reveal states (compositor-only) */
+.amana-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.amana-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  will-change: auto;
+}
+
+/* Hide scrollbars cleanly on horizontal tab strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle print styling for verification & reports */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
 }

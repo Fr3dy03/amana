@@ -26,6 +26,9 @@ local-secrets/
 # Soroban SDK test snapshot artifacts (auto-generated during cargo test)
 test_snapshots/
 
+# Browser-automation artifacts from UX verification runs
+ux-evidence/
+
 # Logs / coverage
 *.log
 npm-debug.log*

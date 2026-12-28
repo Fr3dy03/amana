@@ -1,0 +1,197 @@
+import { useMemo, useState } from "react";
+import { Download, Search } from "lucide-react";
+import { AppShell } from "../components/layout/AppShell";
+import { EmptyState, TestnetNotice } from "../components/ui/data";
+import { Button, INPUT_CLASSES, TxHashLink } from "../components/ui/controls";
+import { useChainData } from "../hooks/useChainData";
+import { describeAuditEvent, shortDateTime } from "../services/describe";
+import { buildAuditCsv, downloadTextFile, auditCsvFilename } from "../services/csv";
+import { formatUsdc } from "../services/format";
+
+type Group = "all" | "deposit" | "created" | "approved" | "paid" | "cancelled";
+
+const GROUPS: { key: Group; label: string }[] = [
+  { key: "all", label: "All events" },
+  { key: "deposit", label: "Deposits" },
+  { key: "created", label: "Requests" },
+  { key: "approved", label: "Approvals" },
+  { key: "paid", label: "Payments" },
+  { key: "cancelled", label: "Cancellations" },
+];
+
+const KIND_TO_GROUP: Record<string, Group> = {
+  fund_initialized: "all",
+  deposit: "deposit",
+  disbursement_created: "created",
+  disbursement_approved: "approved",
+  disbursement_paid: "paid",
+  disbursement_cancelled: "cancelled",
+};
+
+export function ActivityPage() {
+  const { fund, events, disbursements, eventsComplete, loading } = useChainData();
+  const [group, setGroup] = useState<Group>("all");
+  const [query, setQuery] = useState("");
+  const [exported, setExported] = useState(false);
+
+  const pending = useMemo(() => disbursements.filter((d) => d.status === 0), [disbursements]);
+
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return [...events]
+      .reverse()
+      .map((ev) => ({ ev, d: describeAuditEvent(ev, fund) }))
+      .filter(({ ev, d }) => {
+        if (group !== "all" && KIND_TO_GROUP[ev.kind] !== group) return false;
+        if (!q) return true;
+        return (
+          d.title.toLowerCase().includes(q) ||
+          d.detail.toLowerCase().includes(q) ||
+          (d.amount ?? "").toLowerCase().includes(q)
+        );
+      });
+  }, [events, fund, group, query]);
+
+  function exportCsv() {
+    const csv = buildAuditCsv(events, disbursements);
+    downloadTextFile(auditCsvFilename(), csv, "text/csv");
+    setExported(true);
+    window.setTimeout(() => setExported(false), 2000);
+  }
+
+  return (
+    <AppShell
+      title="Activity & audit trail"
+      actions={
+        <Button variant="secondary" size="sm" onClick={exportCsv}>
+          <Download className="w-3.5 h-3.5" aria-hidden="true" />
+          {exported ? "Exported ✓" : "Export CSV"}
+        </Button>
+      }
+    >
+      <div className="space-y-6">
+        <div className="space-y-1.5">
+          <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#0E0E10]">
+            Activity and audit trail
+          </h1>
+          <p className="text-[14.5px] text-[#575B62]">
+            Chronological log of contract events, each tied to its Stellar Testnet transaction.
+          </p>
+        </div>
+
+        <TestnetNotice
+          compact
+          message="Every row below is rebuilt from contract events on Stellar Testnet and links to its transaction hash."
+        />
+
+        {!eventsComplete && (
+          <p className="rounded-[6px] border border-[#EAD9AE] bg-[#FDF5E6] px-3.5 py-2.5 text-[12.5px] text-[#A16207]">
+            The public RPC retains contract events for a limited window, so some older events may
+            not be listed here. Disbursement records and balances remain complete from contract
+            state — see the verification page.
+          </p>
+        )}
+
+        {pending.length > 0 && (
+          <div className="rounded-[10px] border border-[#EAD9AE] bg-[#FDF5E6]/60 px-4 py-3 text-[13px] text-[#A16207] space-y-1">
+            <p className="font-semibold">Pending — reserved, not yet paid</p>
+            {pending.map((d) => (
+              <p key={d.id.toString()}>
+                Request #{d.id.toString()} · {d.purpose} ·{" "}
+                <span className="font-mono tabular-nums">{formatUsdc(d.amount)} USDC</span>
+              </p>
+            ))}
+          </div>
+        )}
+
+        <div className="relative max-w-xl">
+          <Search
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#737880]"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search events, actors, or descriptions"
+            aria-label="Search activity"
+            className={`${INPUT_CLASSES} pl-10`}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter events">
+          {GROUPS.map((g) => (
+            <button
+              key={g.key}
+              type="button"
+              role="tab"
+              aria-selected={group === g.key}
+              onClick={() => setGroup(g.key)}
+              className={`px-3.5 py-1.5 rounded-[5px] text-[13px] font-medium transition-colors cursor-pointer ${
+                group === g.key
+                  ? "bg-[#0E0E10] text-[#FFFFFF]"
+                  : "bg-[#ECECE8] text-[#484C52] hover:text-[#0E0E10]"
+              }`}
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+
+        {rows.length === 0 && !loading ? (
+          <EmptyState
+            title="No events in this view"
+            description="Contract activity will appear here as soon as the fund records a deposit or request."
+          />
+        ) : (
+          <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[860px] text-left">
+                <thead>
+                  <tr className="bg-[#F7F7F5] border-b border-[#DDDDD7] text-[12px] text-[#575B62]">
+                    <th className="px-5 py-3 font-medium">Event</th>
+                    <th className="px-5 py-3 font-medium">Amount</th>
+                    <th className="px-5 py-3 font-medium">Date</th>
+                    <th className="px-5 py-3 font-medium">Origin</th>
+                    <th className="px-5 py-3 font-medium">Tx reference</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EEEEEA]">
+                  {rows.map(({ ev, d }) => (
+                    <tr key={ev.key} className="text-[13.5px] align-top">
+                      <td className="px-5 py-4 max-w-[380px]">
+                        <p className="font-semibold text-[#0E0E10]">{d.title}</p>
+                        <p className="mt-0.5 text-[12.5px] leading-[1.5] text-[#575B62]">{d.detail}</p>
+                      </td>
+                      <td className="px-5 py-4 font-mono font-medium text-[#0E0E10] tabular-nums whitespace-nowrap">
+                        {d.amount ?? "—"}
+                      </td>
+                      <td className="px-5 py-4 text-[#484C52] whitespace-nowrap">
+                        {shortDateTime(d.date)}
+                      </td>
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        <span className="text-[12.5px] font-medium text-[#0B6E75]">
+                          On-chain verified
+                        </span>
+                      </td>
+                      <td className="px-5 py-4">
+                        <TxHashLink hash={d.txHash} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        <p className="text-[12.5px] text-[#737880] max-w-[86ch]">
+          The CSV export contains one row per confirmed on-chain event (with its transaction
+          hash) plus clearly-labelled rows for pending requests that have not been paid. Pending
+          rows carry the status “pending — reserved, not yet paid” and are never counted as
+          completed payments.
+        </p>
+      </div>
+    </AppShell>
+  );
+}

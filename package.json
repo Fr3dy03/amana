@@ -9,10 +9,13 @@
     "packages/contract-client"
   ],
   "scripts": {
+    "predev": "npm run build --workspace @amana/contract-client",
     "dev": "npm run dev --workspace apps/web",
+    "prebuild": "npm run build --workspace @amana/contract-client",
     "build": "npm run build --workspace apps/web",
     "preview": "npm run preview --workspace apps/web",
     "typecheck": "npm run typecheck --workspace apps/web",
+    "sync:deployment": "node scripts/sync-deployment.mjs",
     "contract:build": "cd contracts/amana_fund && stellar contract build",
     "contract:test": "cd contracts/amana_fund && cargo test",
     "contract:test:wasm": "cd contracts/amana_fund && cargo test --features wasm-tests",

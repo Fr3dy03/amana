@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-12-28T13:59:03.668Z",
+  "contractId": "CCW3AISYI7ZOXU2V2YNENGOZ3TPHHOCDTQ7RNC24W7LGTP5FAUZPUGED",
+  "steps": [
+    {
+      "name": "create",
+      "requestId": 1,
+      "txHash": "31bcaa9d61d27f3fa66bf92fa92f9624558b2a6524d2d91435bb9421d864f2f8"
+    },
+    {
+      "name": "approve1",
+      "approvals": 1,
+      "txHash": "737f40ab87e460bfcae1985050e0f0a1a2d9644680c2624750bfeaf4b4f08118"
+    },
+    {
+      "name": "blockedExecution",
+      "outcome": "ThresholdNotMet"
+    },
+    {
+      "name": "approve2",
+      "approvals": 2,
+      "txHash": "35efff3d8d40e2579155d4f8963a9c19eb94e9430e0e943fdb71fa228b4095f2"
+    },
+    {
+      "name": "execute",
+      "txHash": "784109edeb895f66fc6bbb5609557facebcfd112cdf8393dc01613a1d4768723",
+      "executedAt": 1798466366
+    }
+  ],
+  "finishedAt": "2026-12-28T13:59:30.902Z",
+  "summary": {
+    "requestId": 1,
+    "amountUsdc": "250",
+    "recipientUsdcBalance": "250",
+    "contractBalanceUsdc": "750",
+    "txHashes": {
+      "create": "31bcaa9d61d27f3fa66bf92fa92f9624558b2a6524d2d91435bb9421d864f2f8",
+      "approve1": "737f40ab87e460bfcae1985050e0f0a1a2d9644680c2624750bfeaf4b4f08118",
+      "approve2": "35efff3d8d40e2579155d4f8963a9c19eb94e9430e0e943fdb71fa228b4095f2",
+      "execute": "784109edeb895f66fc6bbb5609557facebcfd112cdf8393dc01613a1d4768723"
+    }
+  }
+}
