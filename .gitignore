@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnp/
+
+# Build outputs
+dist/
+build/
+out/
+target/
+*.wasm.tmp
+
+# Environment and secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secret*.json
+
+# Local demo/testnet state (contains disposable testnet keys)
+scripts/.state/
+.state/
+.stellar/
+local-secrets/
+
+# Logs / coverage
+*.log
+npm-debug.log*
+coverage/
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Pre-existing discovery research (kept on disk, excluded from the AMANA product repo)
+stellar-hacks-customer-product-discovery/
+stellar-hacks-product-discovery/
