@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@amana/contract-client": "1.0.0",
     "@creit.tech/stellar-wallets-kit": "^2.8.0",
+    "@fontsource-variable/inter": "^5.2.8",
     "@stellar/stellar-sdk": "^17.5.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",

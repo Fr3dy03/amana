@@ -1,0 +1,51 @@
+{
+  "fundName": "Maji Bora Community Development Fund",
+  "shortName": "Maji Bora Fund",
+  "context": "A fictional community development fund used to demonstrate AMANA end-to-end on Stellar Testnet. All names, allocations and organisations on this site are demonstration data; funds are test tokens with no monetary value.",
+  "adminLabel": "Project Administrator",
+  "signatoryLabels": {
+    "signatory1": "Committee Chair (Signatory A)",
+    "signatory2": "Treasurer (Signatory B)",
+    "signatory3": "Community Representative (Signatory C)"
+  },
+  "recipientLabel": "Approved maintenance provider",
+  "policyNote": "Demonstration policy: 2 of 3 designated signatories. This is a sample configuration, not a legal prescription for any jurisdiction.",
+  "allocations": [
+    {
+      "category": "Water",
+      "label": "Water & Sanitation",
+      "assignedUsdc": "400",
+      "description": "Boreholes, pumps, water points and sanitation works"
+    },
+    {
+      "category": "Education",
+      "label": "Education",
+      "assignedUsdc": "200",
+      "description": "Classroom supplies, school bursaries, learning materials"
+    },
+    {
+      "category": "Health",
+      "label": "Health",
+      "assignedUsdc": "150",
+      "description": "Clinic supplies and community health outreach"
+    },
+    {
+      "category": "Energy",
+      "label": "Energy",
+      "assignedUsdc": "100",
+      "description": "Solar lighting and small-scale power"
+    },
+    {
+      "category": "Infrastructure",
+      "label": "Infrastructure",
+      "assignedUsdc": "100",
+      "description": "Access roads, footbridges and public facilities"
+    },
+    {
+      "category": "Environment",
+      "label": "Environment",
+      "assignedUsdc": "50",
+      "description": "Tree planting and conservation activities"
+    }
+  ]
+}

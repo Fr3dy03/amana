@@ -1,0 +1,48 @@
+{
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "explorerBase": "https://stellar.expert/explorer/testnet",
+  "deployedAt": "2026-12-28T13:49:12.681Z",
+  "contractId": "CCW3AISYI7ZOXU2V2YNENGOZ3TPHHOCDTQ7RNC24W7LGTP5FAUZPUGED",
+  "fundId": "MBCF-DEMO-001",
+  "wasmSha256": "756ff7a57c7e2154be4397dcd7f5067d5c91500b5418461195594664ff5ab28a",
+  "wasmSizeBytes": 16814,
+  "uploadWasmTxHash": "2eb47b0dbc1dfbb253c545af383acbee8224aeab6c0c3d4d381a85802d5678c5",
+  "deployTxHash": "1ce7596cd15fa692b0cfd3d8f48f4d86f31b1414af01b43451103cb9e854a1ad",
+  "initializeTxHash": "dcd9d312c21517fa5eead81b83935902d75b4ea90c3dc95103689ee35eb9868a",
+  "token": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "sacContractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "note": "Official Stellar Testnet USDC (Circle issuer); no Amana token is issued."
+  },
+  "accounts": {
+    "admin": "GDYRWIDBJAMPAJV6BB6CPUYKQJPIA7RZKABNH5H4DN2M6RLSVN7VAYAL",
+    "signatory1": "GB35EQLRMVDKYMHSKR3I7BMYENEEIQZKSR5PXXGLMHICWH6SCB24HGZU",
+    "signatory2": "GAD6O7YQQJXGBRNLRHKGGRPATKNO3PNJWR5G6NAXWAQEGAGDKLZ6MJU2",
+    "signatory3": "GAHA5WJ5NESXG2XS7JJSZ2B7H6R7FCXPB3LPQWUWPDO2FUFSBWAEHMSF",
+    "recipient": "GBKR6RP4P3R3Q3ZC5KUJVENY7XIK4OJQDV3HDFBFMNFS6FAG2BNOCOJL"
+  },
+  "policy": {
+    "threshold": 2,
+    "signatories": 3,
+    "note": "Demonstration setting (2-of-3) — not a legal prescription for any jurisdiction.",
+    "signerRotation": "Not supported in this MVP: the policy is fixed at initialize."
+  },
+  "links": {
+    "contract": "https://stellar.expert/explorer/testnet/contract/CCW3AISYI7ZOXU2V2YNENGOZ3TPHHOCDTQ7RNC24W7LGTP5FAUZPUGED",
+    "uploadWasmTx": "https://stellar.expert/explorer/testnet/tx/2eb47b0dbc1dfbb253c545af383acbee8224aeab6c0c3d4d381a85802d5678c5",
+    "deployTx": "https://stellar.expert/explorer/testnet/tx/1ce7596cd15fa692b0cfd3d8f48f4d86f31b1414af01b43451103cb9e854a1ad",
+    "initializeTx": "https://stellar.expert/explorer/testnet/tx/dcd9d312c21517fa5eead81b83935902d75b4ea90c3dc95103689ee35eb9868a"
+  },
+  "demo": {
+    "trustlineAdminTx": "340a3c778e835cc884c412eedf1323ff65b61512d0023f527fd802472ff0870c",
+    "trustlineRecipientTx": "89ec2616c15521dadf2ac8c1f630fa1675c23371713c16cd86f1e58481833ed3",
+    "swapXlmSpent": "700",
+    "swapTxHash": "0507da90049f7033630035470739003f162be4275dc4604ea57519ba735000e5",
+    "depositTxHash": "43a3fc6940ca10fd80c439fa1445c82f5d8173cd9c1f3f7452621d249b5eb0ad",
+    "depositedUsdc": "1000"
+  }
+}

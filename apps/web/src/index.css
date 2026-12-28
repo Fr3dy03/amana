@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Warm ivory / paper backgrounds */
+  --color-paper: #f8f6ef;
+  --color-ivory-50: #fbfaf6;
+  --color-ivory-100: #f6f3ea;
+  --color-ivory-200: #efe9da;
+  --color-ivory-300: #e3dbc5;
+
+  /* Deep forest green — primary brand */
+  --color-forest-50: #f0f5f2;
+  --color-forest-100: #dceae2;
+  --color-forest-200: #bdd5c7;
+  --color-forest-300: #93b7a3;
+  --color-forest-400: #5f9179;
+  --color-forest-500: #3b7359;
+  --color-forest-600: #275c44;
+  --color-forest-700: #1c4634;
+  --color-forest-800: #143528;
+  --color-forest-900: #0d241c;
+
+  /* Muted sage accents */
+  --color-sage-200: #cfdcd2;
+  --color-sage-300: #a9bfae;
+  --color-sage-500: #7c9885;
+
+  /* Restrained bronze / amber details */
+  --color-bronze-100: #f4e8d2;
+  --color-bronze-200: #ecd7ae;
+  --color-bronze-300: #ddbd82;
+  --color-bronze-400: #c9a154;
+  --color-bronze-500: #b08a3e;
+  --color-bronze-600: #94702b;
+
+  /* Ink & status */
+  --color-ink: #16211c;
+  --color-ink-soft: #46554d;
+  --color-ink-faint: #6d7d74;
+  --color-danger-600: #b23a31;
+  --color-danger-50: #fbeeec;
+  --color-warn-600: #9a6b1f;
+  --color-warn-50: #fdf3e0;
+  --color-ok-600: #23684a;
+  --color-ok-50: #e9f4ee;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-paper text-ink antialiased;
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-forest-500);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-forest-100);
+}
+
+/* Tabular figures for money amounts */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
