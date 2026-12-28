@@ -86,3 +86,9 @@ Each decision: context → choice → why. Newest last.
 **Choice:** `create_disbursement` takes a `Category` enum (`Water, Education, Health, Energy, Infrastructure, Environment, Enterprise, Other`). The enum is stored in the request and emitted as a topic on `disbursement_created`.
 **Why:** Invalid categories become un-constructible at the interface (stronger input validation with less code), and the UI's allocation buckets always reconcile with on-chain data. Still not a budget enforcement — allocation *limits* remain display metadata (documented).
 
+## TD-18 — Frontend design system ported from the supplied AMANA design
+**Context:** The supplied `C:\Users\HP\Documents\amana` project contains a complete, higher-craft design system ("Swiss-Industrial": chalk/obsidian/vermilion/mineral-teal palette, Archivo + Manrope + IBM Plex Mono, hairline hierarchy, restrained radii). Its code runs on a preview state adapter with simulated data.
+**Choice:** Port that design system (tokens, primitives, landing compositions, sidebar shell) into `apps/web`, wiring every component to the live on-chain data layer, and rewrite all copy in our own words. Preview-mode wording was replaced with accurate Testnet-live wording; simulated hero interactions became a stepper over the *recorded* on-chain lifecycle, and the draft planner states honestly that nothing is submitted.
+**Why:** It matches the quality bar of competing hackathon submissions while keeping AMANA's own identity (no competitor design was copied) and keeps every claim accurate to what the contract actually does.
+
+
