@@ -46,9 +46,10 @@ export function GuidePage() {
               <Link to="/disbursements" className="font-semibold text-[#27664F] underline underline-offset-2">
                 Requests
               </Link>{" "}
-              — open request #1 (&ldquo;Borehole Pump Repair&rdquo;, 200 USDC) and request #2
-              (&ldquo;Community Equipment&rdquo;, 0.2 EURC): two independent signatory approvals
-              each, then a contract-executed payment in the request&apos;s own asset.
+              — open request #1 (&ldquo;Borehole Pump Repair&rdquo;, 200 USDC) and request #3
+              (&ldquo;Community Equipment&rdquo;, 5 EURC): two independent signatory approvals
+              each, then a contract-executed payment in the request&apos;s own asset. Request #2
+              is the 0.2 EURC pilot tranche paid before the faucet claim arrived.
             </li>
             <li>
               <Link to="/fund" className="font-semibold text-[#27664F] underline underline-offset-2">
@@ -101,10 +102,11 @@ export function GuidePage() {
         <section className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-3">
           <h2 className="text-[17px] font-semibold text-[#202923]">The recorded multi-asset demo run</h2>
           <p className="text-[13.5px] leading-[1.6] text-[#4B544E]">
-            The Maji Bora demonstration uses one fund with two approved stablecoins: 600 USDC and
-            0.4 EURC deposited, 200 USDC and 0.2 EURC paid, 400 USDC and 0.2 EURC remaining. EURC
-            is scaled small because Circle&apos;s Testnet faucet is down; the admin bought 0.46 EURC
-            with 50 USDC on the Stellar DEX. Recorded Testnet transactions:
+            The Maji Bora demonstration uses one fund with two approved stablecoins. Deposited:
+            600 USDC and 10.4 EURC (a 0.4 EURC pilot tranche plus 10 EURC from a 20 EURC Circle
+            Testnet faucet claim swept to the fund admin). Paid: 200 USDC and 5.2 EURC (0.2 EURC
+            pilot + 5 EURC main tranche). Remaining in the contract: 400 USDC and 5.2 EURC.
+            Recorded Testnet transactions:
           </p>
           <p className="text-[13px] font-semibold text-[#202923]">Scenario A — USDC payment (200 USDC)</p>
           <ul className="space-y-2 text-[13.5px] text-[#4B544E]">
@@ -132,14 +134,15 @@ export function GuidePage() {
           </p>
 
           <p className="pt-2 text-[13px] font-semibold text-[#202923]">
-            Scenario B — EURC payment (0.2 EURC)
+            Scenario B — EURC payment (5 EURC, main equipment tranche)
           </p>
           <ul className="space-y-2 text-[13.5px] text-[#4B544E]">
             <li className="flex flex-wrap items-center gap-2">
-              Deposit 0.4 EURC into the fund: {eurcDeposit ? <TxHashLink hash={eurcDeposit} /> : "—"}
+              Deposit 10 EURC into the fund (from the 20 EURC faucet claim):{" "}
+              {eurcDeposit ? <TxHashLink hash={eurcDeposit} /> : "—"}
             </li>
             <li className="flex flex-wrap items-center gap-2">
-              Create request #2 (EURC):{" "}
+              Create request #3 (EURC, MBCF-RES-004):{" "}
               {runHashes?.eurc_create ? <TxHashLink hash={runHashes.eurc_create} /> : "—"}
             </li>
             <li className="flex flex-wrap items-center gap-2">
@@ -151,10 +154,16 @@ export function GuidePage() {
               {runHashes?.eurc_approve2 ? <TxHashLink hash={runHashes.eurc_approve2} /> : "—"}
             </li>
             <li className="flex flex-wrap items-center gap-2">
-              Execute payment (0.2 EURC):{" "}
+              Execute payment (5 EURC):{" "}
               {runHashes?.eurc_execute ? <TxHashLink hash={runHashes.eurc_execute} /> : "—"}
             </li>
           </ul>
+          <p className="text-[12.5px] text-[#66706A]">
+            Earlier pilot tranche: request #2 (0.2 EURC, MBCF-RES-002) was paid from a 0.4 EURC
+            deposit bought on the Stellar DEX before the faucet claim arrived; its approval and
+            payout transactions are on request #2 and in Activity. EURC amounts are scaled from
+            the brief&apos;s 400 / 150 because Circle&apos;s faucet dispenses 20 EURC per claim.
+          </p>
 
           <p className="pt-2 text-[13px] font-semibold text-[#202923]">
             Scenario C — cross-asset protection
@@ -182,7 +191,7 @@ export function GuidePage() {
             </li>
             <li>
               <Mono>npm run dev</Mono> — this web app locally. Redeploy instructions live in{" "}
-              <Mono>docs/TESTNET_DEPLOYMENT.md</Mono>; the scripts under <Mono>scripts/</Mono> can
+              <Mono>docs/DEPLOYMENT.md</Mono>; the scripts under <Mono>scripts/</Mono> can
               re-deploy and re-seed a fresh demo fund with disposable keys.
             </li>
           </ul>

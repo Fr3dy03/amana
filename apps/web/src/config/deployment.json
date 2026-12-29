@@ -97,10 +97,10 @@
         "totalDeposited": "600"
       },
       "EURC": {
-        "amount": "0.4",
+        "amount": "10",
         "asset": "CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ",
-        "txHash": "94cc2dbeae9daf9d78310a5eaccd65b345705f1ed62bf6f1f61ed14dd3afee25",
-        "totalDeposited": "0.4"
+        "txHash": "7dcfd7d73ab6f1355bb872dda8d2a9594501b7bfd9034f5a542455e25f1fb777",
+        "totalDeposited": "10.4"
       }
     },
     "swapTxHash": "f7d41ab9bd1833940cc8dd870a2ba0f9a6ec72333fb8fd023546f5d8214d1257",
@@ -110,7 +110,36 @@
       "eurcQuoted": "0.4634750",
       "txHash": "dca5410dde8bb25dfb4a556022605044dd9da775c267591df8d8dee5568e6557",
       "adminEurcAfter": "0.463475",
-      "note": "Circle faucet unavailable (major outage); small EURC amount bought with admin USDC on the SDEX. Each asset is still accounted separately."
+      "note": "Pilot round (before the faucet claim arrived): Circle faucet was in a major outage, so 0.4 EURC was bought with 50 USDC on the SDEX. A later 20 EURC faucet claim was swept to the admin (eurcSweeps) and 10 EURC deposited. Each asset is still accounted separately."
+    },
+    "eurcSweeps": [
+      {
+        "index": 1,
+        "public": "GBQG7DFXRZN3VFQ2BKNZPXUS6O7FZOIIES5NIKJ6WFU4XQBND4VIAI2U",
+        "amount": "20.0000000",
+        "txHash": "c133441faf021139d45e772fb9854e948fd1e34a15c052b43d8c8eb718b9a8d2"
+      }
+    ],
+    "depositHistory": [
+      {
+        "code": "EURC",
+        "amount": "0.4",
+        "asset": "CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ",
+        "txHash": "94cc2dbeae9daf9d78310a5eaccd65b345705f1ed62bf6f1f61ed14dd3afee25",
+        "totalDeposited": "0.4"
+      }
+    ],
+    "eurcPilot": {
+      "requestId": 2,
+      "amount": "0.2",
+      "resolutionRef": "MBCF-RES-002",
+      "depositTxHash": "94cc2dbeae9daf9d78310a5eaccd65b345705f1ed62bf6f1f61ed14dd3afee25",
+      "txHashes": {
+        "create": "f4762bf69c7559d40fc5b270a2bf45197e569eb552a7132484ee8c92c01bef7b",
+        "approve1": "186ef8df33f84c0a7a15923ea5676bcc59a57ec114055b84f55c3e11ccf120f1",
+        "approve2": "779324173a47ebf622791f5cd5ad7b255c8b22dafdf4d2b60f2ae4f7d44c9d65",
+        "execute": "b21144857176b39d34a630d3db986c89251da1555e04facbd7f239cee105dc85"
+      }
     }
   }
 }

@@ -93,7 +93,7 @@ export function DocsOverviewPage() {
             k: "Contract",
             v: <Code>CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3</Code>,
           },
-          { k: "Live balance", v: "400.00 USDC and 0.20 EURC held by the contract (after the recorded demo run)" },
+          { k: "Live balance", v: "400.00 USDC and 5.20 EURC held by the contract (after the recorded demo run)" },
         ]}
       />
 

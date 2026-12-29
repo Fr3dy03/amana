@@ -121,7 +121,8 @@ export function DocsPaymentFlowPage() {
 
       <H2 id="live-proof">See it on Testnet</H2>
       <p>
-        The recorded run paid a 200 USDC request and a 0.2 EURC request through this exact flow.
+        The recorded run paid a 200 USDC request and EURC requests (0.2 EURC pilot and 5 EURC main
+        tranche) through this exact flow.
         Inspect the evidence on the <Link to="/verify">public verification page</Link>, or read the
         per-stage hashes in <Link to="/docs/verify-payment">Verify a payment</Link>.
       </p>
@@ -169,7 +170,7 @@ export function DocsAuthorizationPage() {
       <DataTable
         headers={["Moment", "Approvals", "What the contract allows", "Recorded on Testnet"]}
         rows={[
-          ["Request created", "0 of 2", "Nothing can execute. Amount is reserved in the request's asset.", "Request #1 (200 USDC) and #2 (0.2 EURC) created"],
+          ["Request created", "0 of 2", "Nothing can execute. Amount is reserved in the request's asset.", "Request #1 (200 USDC), #2 (0.2 EURC pilot) and #3 (5 EURC) created"],
           ["After Signatory A", "1 of 2", "Execution refused: ThresholdNotMet. No state change.", "Approve hash recorded; execution attempt refused in the demo run"],
           ["After Signatory B", "2 of 2", "execute_disbursement succeeds; SAC transfer to the stored recipient.", "Payment executed; recipient credited; contract balance reduced in that asset only"],
         ]}
@@ -339,8 +340,9 @@ export function DocsMultiAssetPage() {
         <li>
           <strong>Creation checks the request&apos;s own asset.</strong>{" "}
           <Code>create_disbursement</Code> compares the amount only with{" "}
-          <Code>balance(asset) − reserved(asset)</Code>. With 0.2 EURC available and 400 USDC in
-          the fund, a 1.2 EURC request is refused with <Code>InsufficientAvailable</Code>.
+          <Code>balance(asset) − reserved(asset)</Code>. With 5.2 EURC available and 400 USDC in
+          the fund, a 6.2 EURC request is refused with <Code>InsufficientAvailable</Code> (the pilot
+          round recorded the same refusal at 1.2 EURC vs 0.2 available).
         </li>
         <li>
           <strong>Reservations are per asset.</strong> An EURC request raises only{" "}
@@ -352,7 +354,7 @@ export function DocsMultiAssetPage() {
         </li>
         <li>
           <strong>Smaller asset lanes are visible, not hidden.</strong> The interface shows every
-          asset separately, including the live 0.20 EURC balance next to 400.00 USDC.
+          asset separately, including the live 5.20 EURC balance next to 400.00 USDC.
         </li>
       </ol>
 

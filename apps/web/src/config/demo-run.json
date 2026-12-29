@@ -26,28 +26,28 @@
     "eurc": {
       "status": "completed",
       "asset": "CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ",
-      "requestId": 2,
-      "amount": "0.2",
-      "amountBaseUnits": "2000000",
+      "requestId": 3,
+      "amount": "5",
+      "amountBaseUnits": "50000000",
       "txHashes": {
-        "create": "f4762bf69c7559d40fc5b270a2bf45197e569eb552a7132484ee8c92c01bef7b",
-        "approve1": "186ef8df33f84c0a7a15923ea5676bcc59a57ec114055b84f55c3e11ccf120f1",
-        "approve2": "779324173a47ebf622791f5cd5ad7b255c8b22dafdf4d2b60f2ae4f7d44c9d65",
-        "execute": "b21144857176b39d34a630d3db986c89251da1555e04facbd7f239cee105dc85"
+        "create": "4bdf0cc9697a95a9d495fb946512e7e5f0ec93bd07be321688a6350de7012935",
+        "approve1": "d4dd6018dad58cc4958fbe7ef138bb885820991e3f28f268ef2d367b13069e92",
+        "approve2": "d119426f11c1ed835f019386c05b2c2db532b1ba5e387d7e2e5a6134076be82a",
+        "execute": "32d798ad68630678977d22955b0d31ea2b5c08b18e63a6a922f80d08f64b61e2"
       },
       "balances": {
-        "contractBefore": "0.4",
-        "contractAfter": "0.2",
-        "recipientBefore": "0",
-        "recipientAfter": "0.2"
+        "contractBefore": "10.2",
+        "contractAfter": "5.2",
+        "recipientBefore": "0.2",
+        "recipientAfter": "5.2"
       }
     },
     "crossAsset": {
       "status": "completed",
       "refused": "InsufficientAvailable",
       "attemptedAsset": "CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ",
-      "attemptedAmount": "1.2",
-      "eurcAvailable": "0.2",
+      "attemptedAmount": "6.2",
+      "eurcAvailable": "5.2",
       "usdcAvailable": "400",
       "balancesUnchanged": true
     }
@@ -59,12 +59,12 @@
       "scenario": "usdc"
     },
     {
-      "id": 2,
+      "id": 3,
       "asset": "EURC",
       "scenario": "eurc"
     }
   ],
-  "finishedAt": "2026-12-29T09:49:32.991Z",
+  "finishedAt": "2026-12-29T15:18:32.099Z",
   "summary": {
     "usdc": {
       "contractBalance": "400",
@@ -73,20 +73,20 @@
       "paid": "200"
     },
     "eurc": {
-      "contractBalance": "0.2",
+      "contractBalance": "5.2",
       "reserved": "0",
-      "available": "0.2",
-      "paid": "0.2"
+      "available": "5.2",
+      "paid": "5.2"
     },
     "txHashes": {
       "create": "55d62aa495b4aa276facd71e6f41158c6ff0c08fa67e0fc037dcbbd0ec8f2c25",
       "approve1": "8fbcc7f3bd3c4471352812802a3493883feaf57c18352f9ff9f92c0a33b29084",
       "approve2": "19fe148ba783bc97dc157c07e3be2274a2aa4119bffae9c1932de11da5a20680",
       "execute": "a39517ad42c1b66e22dad79dbf2ec98b8e7ce82654518524112670afad69dc1f",
-      "eurc_create": "f4762bf69c7559d40fc5b270a2bf45197e569eb552a7132484ee8c92c01bef7b",
-      "eurc_approve1": "186ef8df33f84c0a7a15923ea5676bcc59a57ec114055b84f55c3e11ccf120f1",
-      "eurc_approve2": "779324173a47ebf622791f5cd5ad7b255c8b22dafdf4d2b60f2ae4f7d44c9d65",
-      "eurc_execute": "b21144857176b39d34a630d3db986c89251da1555e04facbd7f239cee105dc85"
+      "eurc_create": "4bdf0cc9697a95a9d495fb946512e7e5f0ec93bd07be321688a6350de7012935",
+      "eurc_approve1": "d4dd6018dad58cc4958fbe7ef138bb885820991e3f28f268ef2d367b13069e92",
+      "eurc_approve2": "d119426f11c1ed835f019386c05b2c2db532b1ba5e387d7e2e5a6134076be82a",
+      "eurc_execute": "32d798ad68630678977d22955b0d31ea2b5c08b18e63a6a922f80d08f64b61e2"
     }
   }
 }

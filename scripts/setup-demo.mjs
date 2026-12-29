@@ -6,7 +6,7 @@
 //      path payment (strict send) when the admin lacks USDC.
 //   4. When EURC is not available from the faucet, buy a small EURC amount
 //      with USDC on the SDEX (path payment, strict send).
-//   5. Deposit 600 USDC and 0.4 EURC into the fund contract.
+//   5. Deposit 600 USDC and 10 EURC into the fund contract.
 //
 // Usage: node scripts/setup-demo.mjs
 // Appends public tx hashes to deployments/testnet/deployment.json.
@@ -41,9 +41,9 @@ import { Keypair } from "@stellar/stellar-sdk";
 const USDC = new Asset(USDC_CODE, USDC_ISSUER);
 const EURC = new Asset(EURC_CODE, EURC_ISSUER);
 const TARGET_USDC_DEPOSIT = 600n * ONE_USDC;
-// EURC liquidity on Testnet is thin: Circle faucet is down and the SDEX only
-// yields a small amount. Scale the demo to what we can actually fund.
-const TARGET_EURC_DEPOSIT = (ONE_EURC * 4n) / 10n; // 0.4 EURC
+// EURC on Testnet comes from Circle's faucet: 20 EURC per claim, swept from a
+// disposable claim address to the admin. Deposit 10 of it into the fund.
+const TARGET_EURC_DEPOSIT = 10n * ONE_EURC; // 10 EURC
 const EURC_SWAP_USDC = "50"; // USDC spent on the SDEX to obtain ~0.46 EURC
 const TIMEOUT = 120;
 
@@ -248,8 +248,8 @@ async function main() {
   }
   log("eurc", `Admin EURC balance: ${formatUnits(adminEurc, 7)}`);
 
-  // 2b) EURC: the Circle faucet is unavailable, so buy the small demo amount
-  // with the admin's USDC on the SDEX when the admin is short.
+  // 2b) EURC fallback: if neither the faucet sweep nor a previous deposit has
+  // produced enough EURC, buy a small amount with the admin's USDC on the SDEX.
   if (adminEurc < TARGET_EURC_DEPOSIT && !demo.deposits.EURC && !demo.eurcSwap) {
     const swap = await swapUsdcForEurc(horizon, admin, EURC_SWAP_USDC);
     demo.eurcSwap = {
@@ -302,7 +302,7 @@ async function main() {
     log("usdc", "USDC deposit already recorded — skipping.");
   }
 
-  // 4) EURC deposit (0.4 EURC, from the SDEX swap or the faucet sweep).
+  // 4) EURC deposit (10 EURC, from the faucet sweep; SDEX swap is only fallback).
   const statsEurc = unwrapResult(await client.get_asset_stats({ asset: EURC_SAC }));
   log("eurc", `Fund EURC balance now: ${formatUnits(statsEurc.token_balance, 7)}`);
   if (statsEurc.token_balance < TARGET_EURC_DEPOSIT && !demo.deposits.EURC) {

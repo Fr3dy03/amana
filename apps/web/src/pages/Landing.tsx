@@ -166,7 +166,7 @@ export function LandingPage() {
                             <CheckCircle2 className="h-3.5 w-3.5 text-[#27664F]" aria-hidden="true" />
                             Community Equipment
                           </span>
-                          <span className="font-mono text-[11px] text-[#4B544E]">0.20 EURC · Paid</span>
+                          <span className="font-mono text-[11px] text-[#4B544E]">5.00 EURC · Paid</span>
                         </li>
                         <li className="flex items-center justify-between gap-3 py-2.5">
                           <span className="flex items-center gap-2 text-[#4B544E]">
@@ -374,8 +374,9 @@ export function LandingPage() {
                     </div>
                   </div>
                   <p className="mt-6 text-[12px] leading-[1.6] text-[#C6D5CB]">
-                    EURC is scaled small because Circle&apos;s Testnet faucet is down: the admin bought
-                    0.46 EURC with 50 USDC on the Stellar DEX. No fake EURC was used.
+                    EURC comes from Circle&apos;s Testnet faucet (a 20 EURC claim swept to the fund
+                    admin); a small 0.4 EURC pilot tranche was bought on the Stellar DEX before the
+                    claim arrived. No fake EURC was used.
                   </p>
                 </div>
               </div>

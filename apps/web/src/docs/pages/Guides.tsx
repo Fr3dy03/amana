@@ -98,7 +98,7 @@ export function DocsTestnetPage() {
         <Step n={6} title="Review separate asset balances" result="USDC and EURC each show balance, reserved and available; no combined total appears.">
           <p>
             On the dashboard and the Fund page, confirm the two asset cards. The live demo currently
-            holds <strong>400.00 USDC</strong> and <strong>0.20 EURC</strong>.
+            holds <strong>400.00 USDC</strong> and <strong>5.20 EURC</strong>.
           </p>
         </Step>
         <Step n={7} title="Create a disbursement request" result="Request created; status Pending; the amount is reserved in the selected asset only.">
@@ -106,7 +106,7 @@ export function DocsTestnetPage() {
             As the admin wallet, open <strong>New request</strong>, choose an approved asset, the
             recipient address, amount, category, purpose and resolution reference. The form checks
             the recipient&rsquo;s trustline as a courtesy; the contract is authoritative. The live
-            demo already has request #1 (200 USDC) and #2 (0.20 EURC).
+            demo already has request #1 (200 USDC), #2 (0.20 EURC pilot) and #3 (5 EURC).
           </p>
         </Step>
         <Step n={8} title="Inspect the selected asset" result="The request page shows the asset code, SAC address and issuer, and the amount with its asset code.">
@@ -165,8 +165,8 @@ export function DocsTestnetPage() {
           ],
           [
             "EURC",
-            "Circle public faucet lists EURC, but the faucet is in major outage. The SDEX has very thin EURC liquidity (about 1.3 EURC maximum via path payments). scripts/setup-demo.mjs buys a small amount with USDC via SDEX.",
-            "Degraded — demo scaled to 0.4 EURC deposited / 0.2 EURC paid. No fake token was used.",
+            "Circle public faucet (20 EURC per claim; claim addresses are prepared by scripts/eurc-claims.mjs and swept to the admin by scripts/eurc-claims.mjs sweep or setup-demo.mjs). If no claim has arrived, setup-demo.mjs can fall back to a small SDEX purchase with USDC.",
+            "Working — a 20 EURC faucet claim was swept to the admin and 10 EURC deposited; request #3 paid 5 EURC. An earlier 0.4 / 0.2 pilot ran during a faucet outage. No fake token was used.",
           ],
         ]}
       />
@@ -330,7 +330,7 @@ npm run build --workspace @amana/contract-client`}
         code={`# 1. upload Wasm, deploy and initialise the fund with [USDC SAC, EURC SAC]
 node scripts/deploy-testnet.mjs
 
-# 2. trustlines for demo accounts, SDEX funding swaps, deposit 600 USDC and 0.4 EURC
+# 2. trustlines for demo accounts, faucet-claim sweep / funding swaps, deposit 600 USDC and 10 EURC
 node scripts/setup-demo.mjs
 
 # 3. run the recorded scenario (USDC payout, EURC payout, cross-asset refusal)
@@ -509,8 +509,8 @@ export function DocsStatusPage() {
         rows={[
           ["Multi-asset contract deployment and initialisation", "Contract CB34AHUQ…YW3, Wasm sha256 3c06be88…e205; allowlist = [USDC SAC, EURC SAC]; 2-of-3 policy; manifest + e2e:verify"],
           ["USDC deposit and payout", "600.00 USDC deposited; request #1 (200.00 USDC) created, refused at 1 approval (ThresholdNotMet), approved twice, executed; recipient +200.00 USDC; contract 400.00 USDC"],
-          ["EURC deposit and payout (scaled small)", "50 USDC → 0.4634750 EURC SDEX swap; 0.40 EURC deposited; request #2 (0.20 EURC) paid after two approvals; recipient +0.20 EURC; contract 0.20 EURC; USDC unchanged"],
-          ["Cross-asset protection on Testnet", "1.2 EURC request refused with InsufficientAvailable while 400 USDC available; balances unchanged"],
+          ["EURC deposit and payout (scaled to Circle's faucet)", "Faucet claim of 20 EURC swept to admin, 10 EURC deposited, request #3 (5 EURC) paid after two approvals, recipient +5 EURC; contract 5.2 EURC; USDC unchanged. Earlier pilot: 50 USDC → 0.4634750 EURC SDEX swap, 0.40 EURC deposited, request #2 (0.20 EURC) paid"],
+          ["Cross-asset protection on Testnet", "6.2 EURC request refused with InsufficientAvailable while 5.2 EURC was available and 400 USDC sat in the contract (same refusal at 1.2 EURC vs 0.2 during the pilot); balances unchanged"],
           ["Per-asset invariants", "e2e:verify confirms live SAC balance == contract balance, available == balance − reserved, reserved == Σ pending, paid == Σ paid for both assets"],
           ["Every recorded transaction hash", "Re-fetched from Stellar RPC with status SUCCESS (deposits, swaps, allowlist tests, approvals, executions, trustlines)"],
           ["Contract tests", "23 Rust unit tests and 2 Wasm integration tests pass, including cross-asset isolation, replay and atomic revert cases"],
@@ -567,7 +567,7 @@ export function DocsStatusPage() {
         rows={[
           ["Testnet only; test tokens have no value", "No real funds, no peg or redeemability guarantee"],
           ["Immutable asset allowlist and fixed signatory policy", "Changes require a new fund deployment; no admin pause or asset switch"],
-          ["Small EURC amounts in the demo", "Circle faucet outage and thin DEX liquidity; demo EURC is 0.4 deposited / 0.2 paid, not 400/150"],
+          ["EURC amounts scaled to Circle's faucet", "20 EURC per claim; demo EURC is 10.4 deposited / 5.2 paid in two rounds (pilot 0.4 / 0.2 while the faucet was down), not 400/150"],
           ["No FX, conversion, oracle or combined fiat totals", "Each asset is reported separately by design"],
           ["Issuer-controlled assets", "USDC on Testnet has revocable auth; issuer can freeze or deauthorise an address"],
           ["Recipients need a trustline for the selected asset", "A payout fails atomically without one; the UI warns beforehand"],

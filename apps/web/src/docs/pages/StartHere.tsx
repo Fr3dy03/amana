@@ -112,17 +112,18 @@ export function DocsUnderstandPage() {
           { k: "Contract", v: <Code>CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3</Code> },
           { k: "Wasm sha256", v: <Code>3c06be88f4915dff3ea77f95baf718128812ccf5577a7ef01c8205866ab2e205</Code> },
           { k: "USDC in fund", v: "400.00 balance · 600.00 deposited · 200.00 disbursed (1 payment)" },
-          { k: "EURC in fund", v: "0.20 balance · 0.40 deposited · 0.20 disbursed (1 payment)" },
+          { k: "EURC in fund", v: "5.20 balance · 10.40 deposited · 5.20 disbursed (2 payments)" },
           { k: "Policy", v: "1 admin · 3 signatories · threshold 2 · fund id MBCF-DEMO-001" },
           { k: "Tests", v: "23 Rust unit tests · 2 Wasm integration tests · build + strict TypeScript pass" },
         ]}
       />
       <Callout kind="note" title="About the EURC amount">
         <p>
-          Circle&rsquo;s Testnet faucet is in a major outage. To complete the Testnet demonstration
-          honestly, the administrator bought 0.4634750 EURC with 50 USDC on the Stellar DEX and
-          deposited 0.4 EURC. The demo therefore pays 0.2 EURC, not the brief&rsquo;s example of 150.
-          No fake EURC or EURC-like token was used.
+          Circle&rsquo;s Testnet faucet dispenses 20 EURC per claim. A 20 EURC claim was swept to the
+          administrator and 10 EURC deposited, funding a 5 EURC payout (request #3). Before the claim
+          arrived the faucet was in an outage, so a 0.4 EURC pilot tranche was bought with 50 USDC on
+          the Stellar DEX and paid as 0.2 EURC (request #2). The demo therefore pays 5.2 EURC in
+          total, not the brief&rsquo;s example of 150. No fake EURC or EURC-like token was used.
         </p>
       </Callout>
 

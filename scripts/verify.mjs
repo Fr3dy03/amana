@@ -9,7 +9,8 @@
 
 import { rpc, Account, TransactionBuilder, Operation, BASE_FEE, scValToNative, Address } from "@stellar/stellar-sdk";
 import { Client } from "@amana/contract-client";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import {
   RPC_URL,
   NETWORK_PASSPHRASE,
@@ -19,6 +20,7 @@ import {
   ONE_USDC,
   readDeployment,
   DEMO_RUN_PATH,
+  VERIFICATION_PATH,
   formatUnits,
   explorerTx,
   explorerContract,
@@ -197,7 +199,13 @@ async function main() {
   for (const [code, rec] of Object.entries(demo.deposits ?? {})) {
     addHash(`deposit:${code}`, rec?.txHash);
   }
+  for (const [i, rec] of (demo.depositHistory ?? []).entries()) {
+    addHash(`deposit-history:${i}:${rec?.code ?? "?"}`, rec?.txHash);
+  }
   for (const s of demo.eurcSweeps ?? []) addHash(`eurc-sweep:${s.index}`, s.txHash);
+  for (const [k, v] of Object.entries(demo.eurcPilot?.txHashes ?? {})) {
+    addHash(`eurc-pilot:${k}`, v);
+  }
   if (existsSync(DEMO_RUN_PATH)) {
     const run = JSON.parse(readFileSync(DEMO_RUN_PATH, "utf8"));
     for (const [name, sc] of Object.entries(run.scenarios ?? {})) {
@@ -205,11 +213,15 @@ async function main() {
     }
   }
   console.log(`\n[transactions] re-checking ${hashes.size} recorded hash(es) via RPC`);
+  const verifiedTxs = [];
   for (const [hash, label] of hashes) {
     const tx = await server.getTransaction(hash);
     const ok = tx.status === "SUCCESS";
     check(`${label} ${hash.slice(0, 10)}… → ${tx.status}`, ok, ok ? `ledger ${tx.ledger}` : "");
-    if (ok) console.log(`      ${explorerTx(hash)}`);
+    if (ok) {
+      console.log(`      ${explorerTx(hash)}`);
+      verifiedTxs.push({ label, hash, ledger: tx.ledger, explorer_url: explorerTx(hash) });
+    }
   }
 
   // 5) Demo scenario expectations (when recorded).
@@ -237,6 +249,22 @@ async function main() {
         `${formatUnits(eurcStat.token_balance, 7)} vs ${eurcRec.balances.contractAfter}`,
       );
     }
+  }
+
+  // 6) Machine-readable evidence file (written only when every check passed).
+  if (failures === 0) {
+    const artifact = {
+      network: dep.network,
+      generatedAt: new Date().toISOString(),
+      contractId,
+      source: "deployments/testnet/deployment.json, demo-run.json and live RPC re-checks",
+      transactions: verifiedTxs,
+    };
+    mkdirSync(dirname(VERIFICATION_PATH), { recursive: true });
+    writeFileSync(VERIFICATION_PATH, `${JSON.stringify(artifact, null, 2)}\n`);
+    console.log(
+      `\n[evidence] wrote ${verifiedTxs.length} verified transactions to deployments/testnet/verification.json`,
+    );
   }
 
   console.log(failures === 0 ? "\nALL CHECKS PASSED" : `\n${failures} CHECK(S) FAILED`);

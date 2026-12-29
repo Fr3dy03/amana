@@ -195,36 +195,39 @@ export function DocsVerifyPaymentPage() {
 
       <H2 id="live-example">A live example</H2>
       <p>
-        On 29 December 2026 the demonstration fund paid <strong>0.20 EURC</strong> to the approved
-        maintenance provider for request #2 (&ldquo;Community Equipment&rdquo;). The EURC request
-        was created, approved by two signatories and executed:
+        On 29 December 2026 the demonstration fund paid <strong>5.00 EURC</strong> to the approved
+        maintenance provider for request #3 (&ldquo;Community Equipment&rdquo;), after a{" "}
+        <strong>0.20 EURC</strong> pilot tranche (request #2) had run the same path earlier. The
+        5 EURC request was created, approved by two signatories and executed:
       </p>
       <DataTable
         headers={["Step", "Transaction hash", "Status"]}
         rows={[
-          ["Deposit 0.40 EURC", <Code>94cc2dbeae9daf9d78310a5eaccd65b345705f1ed62bf6f1f61ed14dd3afee25</Code>, "SUCCESS"],
-          ["Create request #2 — 0.20 EURC", <Code>f4762bf69c7559d40fc5b270a2bf45197e569eb552a7132484ee8c92c01bef7b</Code>, "SUCCESS"],
-          ["Signatory A approves", <Code>186ef8df33f84c0a7a15923ea5676bcc59a57ec114055b84f55c3e11ccf120f1</Code>, "SUCCESS"],
-          ["Signatory B approves", <Code>779324173a47ebf622791f5cd5ad7b255c8b22dafdf4d2b60f2ae4f7d44c9d65</Code>, "SUCCESS"],
-          ["Execute payment", <Code>b21144857176b39d34a630d3db986c89251da1555e04facbd7f239cee105dc85</Code>, "SUCCESS"],
+          ["Sweep 20 EURC faucet claim to admin", <Code>c133441faf021139d45e772fb9854e948fd1e34a15c052b43d8c8eb718b9a8d2</Code>, "SUCCESS"],
+          ["Deposit 10 EURC", <Code>7dcfd7d73ab6f1355bb872dda8d2a9594501b7bfd9034f5a542455e25f1fb777</Code>, "SUCCESS"],
+          ["Create request #3 — 5.00 EURC", <Code>4bdf0cc9697a95a9d495fb946512e7e5f0ec93bd07be321688a6350de7012935</Code>, "SUCCESS"],
+          ["Signatory A approves", <Code>d4dd6018dad58cc4958fbe7ef138bb885820991e3f28f268ef2d367b13069e92</Code>, "SUCCESS"],
+          ["Signatory B approves", <Code>d119426f11c1ed835f019386c05b2c2db532b1ba5e387d7e2e5a6134076be82a</Code>, "SUCCESS"],
+          ["Execute payment", <Code>32d798ad68630678977d22955b0d31ea2b5c08b18e63a6a922f80d08f64b61e2</Code>, "SUCCESS"],
         ]}
         caption="All hashes are re-fetched from Stellar RPC by npm run e2e:verify."
       />
       <p>
         Open the payment on Stellar Expert:{" "}
-        <a href={`${EXPLORER}/tx/b21144857176b39d34a630d3db986c89251da1555e04facbd7f239cee105dc85`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold">
-          b2114485…05dc85 <ExternalLink className="w-3 h-3" aria-hidden="true" />
+        <a href={`${EXPLORER}/tx/32d798ad68630678977d22955b0d31ea2b5c08b18e63a6a922f80d08f64b61e2`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold">
+          32d798ad…f64b61e2 <ExternalLink className="w-3 h-3" aria-hidden="true" />
         </a>
-        . After this payment the contract EURC balance is 0.20 EURC (0.40 deposited − 0.20 paid),
-        and the USDC balance is unchanged at 400.00 USDC. The{" "}
+        . After this payment the contract EURC balance is 5.20 EURC (10.40 deposited − 5.20 paid,
+        including the 0.20 pilot tranche), and the USDC balance is unchanged at 400.00 USDC. The{" "}
         <Link to="/verify">public verification page</Link> shows both lanes live.
       </p>
 
       <Callout kind="note" title="Refusal is evidence too">
         <p>
           In the same run, an attempt to execute the USDC request with only one approval was
-          refused with <Code>ThresholdNotMet</Code>, and a 1.2 EURC request was refused with{" "}
-          <Code>InsufficientAvailable</Code> while 400 USDC was available. Refusals happen at
+          refused with <Code>ThresholdNotMet</Code>, and a 6.2 EURC request was refused with{" "}
+          <Code>InsufficientAvailable</Code> while 5.2 EURC was available and 400 USDC sat in the
+          contract (same refusal at 1.2 EURC vs 0.2 during the pilot). Refusals happen at
           simulation: no transaction exists, so the evidence is the unchanged state.
         </p>
       </Callout>

@@ -134,6 +134,7 @@ async function sweep() {
       tx.sign(kp);
       const res = await horizon.submitTransaction(tx);
       s.claimed = true;
+      s.swept = true;
       s.sweepTx = res.hash;
       swept += bal;
       console.log(`swept ${line.balance} EURC from ${s.public.slice(0, 8)}… tx ${explorerTx(res.hash)}`);

@@ -2,14 +2,17 @@
 //
 // Scenario A (USDC):  create 200 USDC request, approve s1, execution REFUSED
 //                     below threshold, approve s2, execute, verify balances.
-// Scenario B (EURC):  create 0.2 EURC request, approve s1, approve s2, execute,
-//                     verify balances. (Scaled to the small EURC amount bought
-//                     with USDC on the SDEX; each asset is accounted separately.)
+// Scenario B (EURC):  create 5 EURC request, approve s1, approve s2, execute,
+//                     verify balances. (EURC comes from a Circle Testnet faucet
+//                     claim swept to the admin; scaled from 150 EURC because the
+//                     faucet dispenses 20 EURC per claim. Each asset is accounted
+//                     for separately.)
 // Scenario C (cross-asset protection): an EURC request above available EURC is
 //                     rejected even though USDC is available; USDC stays intact.
 //
 // Usage: node scripts/demo-scenario.mjs   (writes deployments/testnet/demo-run.json)
-// Flags: --eurc-only | --usdc-only
+// Flags: --eurc-only | --usdc-only | --cross-only (re-run just Scenario C,
+//        keeping the recorded USDC/EURC scenarios intact)
 
 import { existsSync, readFileSync } from "node:fs";
 import { Horizon } from "@stellar/stellar-sdk";
@@ -37,7 +40,7 @@ import {
 } from "./lib/common.mjs";
 
 const USDC_AMOUNT = 200n * ONE_USDC;
-const EURC_AMOUNT = (ONE_EURC * 2n) / 10n; // 0.2 EURC demo payout (EURC is scarce on Testnet)
+const EURC_AMOUNT = 5n * ONE_EURC; // 5 EURC payout (scaled from 150: the Circle faucet dispenses 20 EURC per claim)
 
 function balanceOf(account, code, issuer) {
   const line = account.balances.find(
@@ -52,10 +55,77 @@ function expectRefusal(err, codeName, codeNumber) {
   return null;
 }
 
+/** Retry helpers for transient Soroban RPC throttling ("preflight queue full"). */
+const TRANSIENT_RPC = /preflight queue full|rate limit|too many requests|429|timed? ?out|ECONNRESET/i;
+async function withTransientRetry(fn, tries = 5, delayMs = 3000) {
+  let lastErr;
+  for (let i = 0; i < tries; i += 1) {
+    try {
+      return await fn();
+    } catch (err) {
+      const msg = String(err?.message ?? err);
+      if (!TRANSIENT_RPC.test(msg)) throw err;
+      lastErr = err;
+      console.log(`[rpc] transient error (${msg}) — retry ${i + 1}/${tries - 1}`);
+      await new Promise((r) => setTimeout(r, delayMs * (i + 1)));
+    }
+  }
+  throw lastErr;
+}
+
 async function approve(cClient, signer, requestId) {
   const tx = await cClient.approve_disbursement({ signer: signer.publicKey(), request_id: requestId });
   const sent = await tx.signAndSend();
   return { hash: sentHash(sent), approvals: sent.result.unwrap() };
+}
+
+/**
+ * Scenario C — cross-asset protection: an EURC request one EURC above the
+ * fund's available EURC must be refused (InsufficientAvailable) even while
+ * USDC sits in the contract. Read-only on failure: no state changes.
+ */
+async function crossAssetCheck(cAdmin, admin, recipient, run) {
+  const usdcStatsC = unwrapResult(await cAdmin.get_asset_stats({ asset: USDC_SAC }));
+  const eurcStatsC = unwrapResult(await cAdmin.get_asset_stats({ asset: EURC_SAC }));
+  const overAmount = eurcStatsC.available + ONE_EURC; // 1 EURC above EURC available
+  console.log(
+    `[C] Scenario C — cross-asset protection: request ${formatUnits(overAmount, 7)} EURC with EURC available ${formatUnits(eurcStatsC.available, 7)} and USDC available ${formatUnits(usdcStatsC.available, 7)}`,
+  );
+  let refusedC = null;
+  try {
+    const badCreate = await cAdmin.create_disbursement({
+      creator: admin.publicKey(),
+      asset: EURC_SAC,
+      recipient: recipient.publicKey(),
+      amount: overAmount,
+      category: Category.Health,
+      purpose: "Cross-asset protection check",
+      resolution_ref: "MBCF-RES-003",
+    });
+    await badCreate.signAndSend();
+  } catch (err) {
+    refusedC = expectRefusal(err, "InsufficientAvailable", 8);
+    if (!refusedC) throw new Error(`Unexpected cross-asset error: ${String(err?.message ?? err)}`);
+  }
+  if (!refusedC) throw new Error("Cross-asset overcommit was NOT refused");
+  const usdcAfter = unwrapResult(await cAdmin.get_asset_stats({ asset: USDC_SAC }));
+  const eurcAfter = unwrapResult(await cAdmin.get_asset_stats({ asset: EURC_SAC }));
+  if (
+    usdcAfter.token_balance !== usdcStatsC.token_balance ||
+    eurcAfter.token_balance !== eurcStatsC.token_balance
+  ) {
+    throw new Error("Balances changed after refused cross-asset request");
+  }
+  console.log(`[C] Refused by the contract: ${refusedC}. USDC cannot satisfy an EURC liability.`);
+  run.scenarios.crossAsset = {
+    status: "completed",
+    refused: refusedC,
+    attemptedAsset: EURC_SAC,
+    attemptedAmount: formatUnits(overAmount, 7),
+    eurcAvailable: formatUnits(eurcStatsC.available, 7),
+    usdcAvailable: formatUnits(usdcStatsC.available, 7),
+    balancesUnchanged: true,
+  };
 }
 
 async function main() {
@@ -80,14 +150,18 @@ async function main() {
     scenarios: {},
     requests: [],
   };
-  // With --eurc-only, keep the previously recorded USDC scenario so the run
-  // file still describes the whole demo.
-  if (flags.includes("--eurc-only") && existsSync(DEMO_RUN_PATH)) {
+  // Partial re-runs (--eurc-only / --cross-only) keep the previously recorded
+  // scenarios so the run file still describes the whole demo.
+  if ((flags.includes("--eurc-only") || flags.includes("--cross-only")) && existsSync(DEMO_RUN_PATH)) {
     const prior = JSON.parse(readFileSync(DEMO_RUN_PATH, "utf8"));
+    run.startedAt = prior.startedAt ?? run.startedAt;
     if (prior?.scenarios?.usdc?.status === "completed") {
-      run.startedAt = prior.startedAt ?? run.startedAt;
       run.scenarios.usdc = prior.scenarios.usdc;
-      run.requests = (prior.requests ?? []).filter((r) => r.scenario === "usdc");
+      run.requests.push(...(prior.requests ?? []).filter((r) => r.scenario === "usdc"));
+    }
+    if (flags.includes("--cross-only") && prior?.scenarios?.eurc?.status === "completed") {
+      run.scenarios.eurc = prior.scenarios.eurc;
+      run.requests.push(...(prior.requests ?? []).filter((r) => r.scenario === "eurc"));
     }
   }
 
@@ -98,7 +172,7 @@ async function main() {
   // -------------------------------------------------------------------------
   // Scenario A — USDC payment (200 USDC)
   // -------------------------------------------------------------------------
-  if (!flags.includes("--eurc-only")) {
+  if (!flags.includes("--eurc-only") && !flags.includes("--cross-only")) {
     const beforeRecipientUsdc = balanceOf(
       await horizon.loadAccount(recipient.publicKey()),
       USDC_CODE,
@@ -183,9 +257,9 @@ async function main() {
   }
 
   // -------------------------------------------------------------------------
-  // Scenario B — EURC payment (0.2 EURC)
+  // Scenario B — EURC payment (5 EURC, main equipment tranche)
   // -------------------------------------------------------------------------
-  if (!flags.includes("--usdc-only")) {
+  if (!flags.includes("--usdc-only") && !flags.includes("--cross-only")) {
     const eurcNow = unwrapResult(await cAdmin.get_asset_stats({ asset: EURC_SAC }));
     const eurcAvailable = eurcNow.available;
     if (eurcAvailable < EURC_AMOUNT) {
@@ -207,7 +281,7 @@ async function main() {
         amount: EURC_AMOUNT,
         category: Category.Enterprise,
         purpose: "Community Equipment",
-        resolution_ref: "MBCF-RES-002",
+        resolution_ref: "MBCF-RES-004",
       });
       const sentCreate = await createTx.signAndSend();
       const createHash = sentHash(sentCreate);
@@ -261,50 +335,19 @@ async function main() {
         },
       };
       run.requests.push({ id: Number(eurcRequestId), asset: EURC_CODE, scenario: "eurc" });
-
-      // ---------------------------------------------------------------------
-      // Scenario C — cross-asset protection: an EURC request above available
-      // EURC must fail even though USDC is available; USDC stays intact.
-      // ---------------------------------------------------------------------
-      const usdcStatsC = unwrapResult(await cAdmin.get_asset_stats({ asset: USDC_SAC }));
-      const eurcStatsC = unwrapResult(await cAdmin.get_asset_stats({ asset: EURC_SAC }));
-      const overAmount = eurcStatsC.available + ONE_EURC; // 1 EURC above EURC available
-      console.log(
-        `[C] Scenario C — cross-asset protection: request ${formatUnits(overAmount, 7)} EURC with EURC available ${formatUnits(eurcStatsC.available, 7)} and USDC available ${formatUnits(usdcStatsC.available, 7)}`,
-      );
-      let refusedC = null;
-      try {
-        const badCreate = await cAdmin.create_disbursement({
-          creator: admin.publicKey(),
-          asset: EURC_SAC,
-          recipient: recipient.publicKey(),
-          amount: overAmount,
-          category: Category.Health,
-          purpose: "Cross-asset protection check",
-          resolution_ref: "MBCF-RES-003",
-        });
-        await badCreate.signAndSend();
-      } catch (err) {
-        refusedC = expectRefusal(err, "InsufficientAvailable", 8);
-        if (!refusedC) throw new Error(`Unexpected cross-asset error: ${String(err?.message ?? err)}`);
-      }
-      if (!refusedC) throw new Error("Cross-asset overcommit was NOT refused");
-      const usdcFinal = unwrapResult(await cAdmin.get_asset_stats({ asset: USDC_SAC }));
-      const eurcFinal = unwrapResult(await cAdmin.get_asset_stats({ asset: EURC_SAC }));
-      if (usdcFinal.token_balance !== usdcStatsC.token_balance || eurcFinal.token_balance !== eurcStatsC.token_balance) {
-        throw new Error("Balances changed after refused cross-asset request");
-      }
-      console.log(`[C] Refused by the contract: ${refusedC}. USDC cannot satisfy an EURC liability.`);
-      run.scenarios.crossAsset = {
-        status: "completed",
-        refused: refusedC,
-        attemptedAsset: EURC_SAC,
-        attemptedAmount: formatUnits(overAmount, 7),
-        eurcAvailable: formatUnits(eurcStatsC.available, 7),
-        usdcAvailable: formatUnits(usdcStatsC.available, 7),
-        balancesUnchanged: true,
-      };
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Scenario C — cross-asset protection: an EURC request above available EURC
+  // must fail even though USDC is available; USDC stays intact. Runs after a
+  // completed EURC scenario, or on its own with --cross-only.
+  // ---------------------------------------------------------------------------
+  const wantsCross =
+    !flags.includes("--usdc-only") &&
+    (flags.includes("--cross-only") || run.scenarios.eurc?.status === "completed");
+  if (wantsCross) {
+    await withTransientRetry(() => crossAssetCheck(cAdmin, admin, recipient, run));
   }
 
   const usdcFinal = unwrapResult(await cAdmin.get_asset_stats({ asset: USDC_SAC }));
