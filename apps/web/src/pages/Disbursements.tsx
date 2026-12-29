@@ -73,7 +73,7 @@ export function DisbursementsPage() {
       actions={
         <Link
           to="/disbursements/new"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium text-[#FFFFFF] bg-[#0E0E10] hover:bg-[#24242A] rounded-[5px] transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium text-[#FDFCFA] bg-[#202923] hover:bg-[#2A352F] rounded-[5px] transition-colors whitespace-nowrap"
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Create request</span>
@@ -82,10 +82,10 @@ export function DisbursementsPage() {
     >
       <div className="space-y-6">
         <div className="space-y-1.5">
-          <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#0E0E10]">
+          <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#202923]">
             Disbursement requests
           </h1>
-          <p className="text-[14.5px] text-[#575B62]">
+          <p className="text-[14.5px] text-[#4B544E]">
             Expenditure requests from creation through signatory approval and payment. Each
             request keeps its original asset and amount.
           </p>
@@ -95,7 +95,7 @@ export function DisbursementsPage() {
 
         <div className="relative">
           <Search
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#737880]"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#66706A]"
             aria-hidden="true"
           />
           <input
@@ -119,8 +119,8 @@ export function DisbursementsPage() {
                 onClick={() => setFilter(f.key)}
                 className={`px-3.5 py-1.5 rounded-[5px] text-[13px] font-medium transition-colors cursor-pointer ${
                   filter === f.key
-                    ? "bg-[#0E0E10] text-[#FFFFFF]"
-                    : "bg-[#ECECE8] text-[#484C52] hover:text-[#0E0E10]"
+                    ? "bg-[#202923] text-[#FDFCFA]"
+                    : "bg-[#EDEAE0] text-[#3A453F] hover:text-[#202923]"
                 }`}
               >
                 {f.label}
@@ -138,8 +138,8 @@ export function DisbursementsPage() {
                   onClick={() => setAssetFilter(a.sac)}
                   className={`px-3.5 py-1.5 rounded-[5px] text-[13px] font-medium transition-colors cursor-pointer border ${
                     assetFilter === a.sac
-                      ? "border-[#0B6E75] bg-[#E8F5F6] text-[#0B6E75]"
-                      : "border-[#DDDDD7] bg-[#FFFFFF] text-[#575B62] hover:text-[#0E0E10]"
+                      ? "border-[#27664F] bg-[#DDE8DF] text-[#27664F]"
+                      : "border-[#DDE8DF] bg-[#FDFCFA] text-[#4B544E] hover:text-[#202923]"
                   }`}
                 >
                   {a.code}
@@ -155,11 +155,11 @@ export function DisbursementsPage() {
             description="When the fund administrator creates a disbursement request, it appears here with its live approval state."
           />
         ) : (
-          <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] overflow-hidden">
+          <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[940px] text-left">
                 <thead>
-                  <tr className="bg-[#F7F7F5] border-b border-[#DDDDD7] text-[12px] text-[#575B62]">
+                  <tr className="bg-[#F7F6F0] border-b border-[#DDE8DF] text-[12px] text-[#4B544E]">
                     <th className="px-5 py-3 font-medium">Request</th>
                     <th className="px-5 py-3 font-medium">Category</th>
                     <th className="px-5 py-3 font-medium">Asset</th>
@@ -171,42 +171,42 @@ export function DisbursementsPage() {
                     <th className="px-5 py-3 font-medium text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEEEEA]">
+                <tbody className="divide-y divide-[#F0EEE4]">
                   {rows.map((d) => {
                     const asset = assetForSac(d.asset);
                     return (
                       <tr key={d.id.toString()} className="text-[13.5px] hover:bg-[#FAFAF8]">
                         <td className="px-5 py-4">
-                          <p className="font-semibold text-[#0E0E10]">{d.purpose}</p>
-                          <p className="font-mono text-[12px] text-[#737880]">
+                          <p className="font-semibold text-[#202923]">{d.purpose}</p>
+                          <p className="font-mono text-[12px] text-[#66706A]">
                             #{d.id.toString()} · {d.resolution_ref}
                           </p>
                         </td>
-                        <td className="px-5 py-4 text-[#484C52]">{categoryLabelByCode(d.category)}</td>
+                        <td className="px-5 py-4 text-[#3A453F]">{categoryLabelByCode(d.category)}</td>
                         <td className="px-5 py-4">
-                          <span className="inline-flex items-center rounded-[4px] border border-[#C5C5BD] px-2 py-0.5 text-[12px] font-semibold text-[#0E0E10]">
+                          <span className="inline-flex items-center rounded-[4px] border border-[#C9D3CA] px-2 py-0.5 text-[12px] font-semibold text-[#202923]">
                             {asset.code}
                           </span>
                         </td>
-                        <td className="px-5 py-4 font-mono font-medium text-[#0E0E10] tabular-nums whitespace-nowrap">
+                        <td className="px-5 py-4 font-mono font-medium text-[#202923] tabular-nums whitespace-nowrap">
                           {formatAssetAmount(asset, d.amount)} {asset.code}
                         </td>
-                        <td className="px-5 py-4 font-mono text-[12px] text-[#484C52]">
+                        <td className="px-5 py-4 font-mono text-[12px] text-[#3A453F]">
                           {shortAddr(d.recipient)}
                         </td>
-                        <td className="px-5 py-4 font-mono tabular-nums text-[#484C52]">
+                        <td className="px-5 py-4 font-mono tabular-nums text-[#3A453F]">
                           {d.approvals} / {threshold}
                         </td>
                         <td className="px-5 py-4">
                           <DisbursementStatusLabel record={d} threshold={threshold} />
                         </td>
-                        <td className="px-5 py-4 text-[#484C52] whitespace-nowrap">
+                        <td className="px-5 py-4 text-[#3A453F] whitespace-nowrap">
                           {dateOnly(d.created_at)}
                         </td>
                         <td className="px-5 py-4 text-right">
                           <Link
                             to={`/disbursements/${d.id.toString()}`}
-                            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0B6E75] hover:text-[#08565c] whitespace-nowrap"
+                            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#27664F] hover:text-[#153D32] whitespace-nowrap"
                           >
                             Review <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                           </Link>
@@ -220,7 +220,7 @@ export function DisbursementsPage() {
           </div>
         )}
 
-        <p className="text-[12.5px] text-[#737880]">
+        <p className="text-[12.5px] text-[#66706A]">
           Requests are immutable once created — no contract function edits the asset, recipient,
           amount, category, purpose or reference afterwards. {FUND_META.shortName}.
         </p>

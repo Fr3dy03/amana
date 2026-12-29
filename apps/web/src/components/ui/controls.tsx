@@ -14,14 +14,14 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#0E0E10] text-[#FFFFFF] border border-[#0E0E10] hover:bg-[#24242A] active:bg-[#000000] disabled:bg-[#A6A8AD] disabled:border-[#A6A8AD]",
+    "bg-[#202923] text-[#FDFCFA] border border-[#202923] hover:bg-[#2A352F] active:bg-[#000000] disabled:bg-[#98A39C] disabled:border-[#98A39C]",
   secondary:
-    "bg-[#FFFFFF] text-[#0E0E10] border border-[#C5C5BD] hover:bg-[#ECECE8] hover:border-[#0E0E10] disabled:opacity-50",
-  ghost: "bg-transparent text-[#0E0E10] border border-transparent hover:bg-[#ECECE8] disabled:opacity-50",
+    "bg-[#FDFCFA] text-[#202923] border border-[#C9D3CA] hover:bg-[#EDEAE0] hover:border-[#202923] disabled:opacity-50",
+  ghost: "bg-transparent text-[#202923] border border-transparent hover:bg-[#EDEAE0] disabled:opacity-50",
   brass:
-    "bg-[#0B6E75] text-[#FFFFFF] border border-[#0B6E75] hover:bg-[#0A5F65] disabled:opacity-50",
+    "bg-[#27664F] text-[#FDFCFA] border border-[#27664F] hover:bg-[#0A5F65] disabled:opacity-50",
   danger:
-    "bg-[#FFFFFF] text-[#BC3016] border border-[#E8BEB6] hover:bg-[#FCECE9] hover:border-[#D93B1E] disabled:opacity-50",
+    "bg-[#FDFCFA] text-[#153D32] border border-[#E3C9B8] hover:bg-[#DDE8DF] hover:border-[#27664F] disabled:opacity-50",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -68,16 +68,16 @@ export function FieldLabel({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <label htmlFor={htmlFor} className="block text-[13px] font-semibold text-[#0E0E10]">
+      <label htmlFor={htmlFor} className="block text-[13px] font-semibold text-[#202923]">
         {children}
       </label>
-      {hint && <span className="text-[12px] text-[#737880]">{hint}</span>}
+      {hint && <span className="text-[12px] text-[#66706A]">{hint}</span>}
     </div>
   );
 }
 
 export const INPUT_CLASSES =
-  "w-full px-3.5 py-2.5 text-[14px] text-[#0E0E10] bg-[#FFFFFF] border border-[#C5C5BD] rounded-[5px] placeholder:text-[#9AA0A6] transition-colors focus:border-[#0E0E10]";
+  "w-full px-3.5 py-2.5 text-[14px] text-[#202923] bg-[#FDFCFA] border border-[#C9D3CA] rounded-[5px] placeholder:text-[#9AA0A6] transition-colors focus:border-[#202923]";
 
 export const MONO_INPUT_CLASSES = `${INPUT_CLASSES} font-mono text-[13px]`;
 
@@ -92,7 +92,7 @@ export function CopyButton({ text, label }: { text: string; label?: string }) {
       type="button"
       aria-label={label ?? "Copy to clipboard"}
       title={label ?? "Copy to clipboard"}
-      className="inline-flex items-center gap-1 text-[#575B62] hover:text-[#0E0E10] transition-colors cursor-pointer"
+      className="inline-flex items-center gap-1 text-[#4B544E] hover:text-[#202923] transition-colors cursor-pointer"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -104,7 +104,7 @@ export function CopyButton({ text, label }: { text: string; label?: string }) {
       }}
     >
       {copied ? (
-        <Check className="w-3.5 h-3.5 text-[#0B6E75]" aria-hidden="true" />
+        <Check className="w-3.5 h-3.5 text-[#27664F]" aria-hidden="true" />
       ) : (
         <Copy className="w-3.5 h-3.5" aria-hidden="true" />
       )}
@@ -115,13 +115,13 @@ export function CopyButton({ text, label }: { text: string; label?: string }) {
 
 /** Validated Stellar Expert transaction link. */
 export function TxHashLink({ hash, label }: { hash: string | null | undefined; label?: string }) {
-  if (!hash) return <span className="text-[12px] text-[#737880]">No on-chain hash</span>;
+  if (!hash) return <span className="text-[12px] text-[#66706A]">No on-chain hash</span>;
   return (
     <a
       href={explorerTx(hash)}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1 font-mono text-[12px] text-[#0B6E75] hover:text-[#08565c] underline underline-offset-2"
+      className="inline-flex items-center gap-1 font-mono text-[12px] text-[#27664F] hover:text-[#153D32] underline underline-offset-2"
     >
       {label ?? shortHash(hash)}
       <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -136,7 +136,7 @@ export function AddrLink({
   address: string;
   chars?: number;
 }) {
-  if (!address) return <span className="text-[#737880]">—</span>;
+  if (!address) return <span className="text-[#66706A]">—</span>;
   return (
     <span className="inline-flex items-center gap-1.5 min-w-0">
       <a
@@ -144,7 +144,7 @@ export function AddrLink({
         target="_blank"
         rel="noreferrer"
         title={address}
-        className="font-mono text-[12px] text-[#0B6E75] hover:text-[#08565c] underline underline-offset-2 truncate"
+        className="font-mono text-[12px] text-[#27664F] hover:text-[#153D32] underline underline-offset-2 truncate"
       >
         {shortAddr(address, chars)}
       </a>

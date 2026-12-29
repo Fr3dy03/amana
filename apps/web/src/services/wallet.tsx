@@ -92,7 +92,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         connecting: false,
         error: /reject|decline|denied|cancel/i.test(message)
           ? null
-          : "Could not connect a wallet. Install a Stellar wallet (e.g. Freighter) and try again.",
+          : "Could not connect a wallet. Install a supported Stellar wallet (Varial, xBull, Albedo, LOBSTR, Hana or Rabet) and try again.",
       }));
     }
   }, [checkNetwork]);

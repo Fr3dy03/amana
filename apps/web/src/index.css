@@ -1,61 +1,68 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo";
 @import "@fontsource-variable/manrope";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 
 @theme {
-  /* Chalk, Carbon Obsidian, Signal Vermilion & Mineral Teal */
-  --color-vermilion: #d93b1e;
-  --color-vermilion-deep: #bc3016;
-  --color-vermilion-soft: #fcece9;
-  --color-teal: #0b6e75;
-  --color-teal-bright: #2cc1cc;
-  --color-teal-soft: #e8f5f6;
-  --color-obsidian: #0e0e10;
-  --color-obsidian-soft: #17171b;
-  --color-obsidian-line: #27272e;
-  --color-chalk: #f7f7f5;
-  --color-concrete: #ecece8;
-  --color-paper: #ffffff;
-  --color-steel: #7e8791;
-  --color-ochre: #a16207;
-  --color-ochre-soft: #fdf5e6;
-  --color-muted: #575b62;
-  --color-muted-soft: #737880;
-  --color-border: #ddddd7;
-  --color-border-strong: #c5c5bd;
+  /* AMANA institutional palette: forest, emerald, ink, ivory, paper, sage, brass */
+  --color-forest: #153d32;
+  --color-emerald: #27664f;
+  --color-ink: #202923;
+  --color-ivory: #f7f6f0;
+  --color-paper: #fdfcfa;
+  --color-sage: #dde8df;
+  --color-brass: #b58c50;
 
-  /* Typography: Archivo (display) + Manrope (UI/prose) + IBM Plex Mono (figures) */
-  --font-display: "Archivo Variable", "Archivo", system-ui, -apple-system, sans-serif;
+  --color-vermilion: #27664f;
+  --color-vermilion-deep: #153d32;
+  --color-vermilion-soft: #dde8df;
+  --color-teal: #27664f;
+  --color-teal-bright: #b58c50;
+  --color-teal-soft: #dde8df;
+  --color-obsidian: #202923;
+  --color-obsidian-soft: #2a352f;
+  --color-obsidian-line: #37443c;
+  --color-chalk: #f7f6f0;
+  --color-concrete: #edeae0;
+  --color-paper-white: #fdfcfa;
+  --color-steel: #6f7a74;
+  --color-ochre: #8a6428;
+  --color-ochre-soft: #f7efdf;
+  --color-muted: #4b544e;
+  --color-muted-soft: #66706a;
+  --color-border: #dde8df;
+  --color-border-strong: #c9d3ca;
+
+  /* Typography: Manrope (display + UI/prose) + IBM Plex Mono (technical) */
+  --font-display: "Manrope Variable", "Manrope", system-ui, -apple-system, sans-serif;
+  --font-serif: "Manrope Variable", "Manrope", system-ui, -apple-system, sans-serif;
   --font-sans: "Manrope Variable", "Manrope", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Architectural radii */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  /* Restrained radii: institutional, not consumer-app rounded */
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    color: var(--color-obsidian);
-    background-color: var(--color-chalk);
+    color: var(--color-ink);
+    background-color: var(--color-ivory);
   }
 
   h1,
   h2,
+  h3,
   .font-editorial {
     font-family: var(--font-display);
-    text-wrap: balance;
   }
 
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.04em;
-    font-optical-sizing: auto;
+    letter-spacing: -0.028em;
   }
 
   button:focus-visible,
@@ -63,13 +70,18 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--color-vermilion);
+    outline: 2px solid var(--color-brass);
     outline-offset: 2px;
   }
 
   .tabular-nums,
   .tnum {
     font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: #dde8df;
+    color: #153d32;
   }
 }
 
@@ -142,12 +154,98 @@
   scrollbar-width: none;
 }
 
+/* Editorial documentation prose */
+.docs-prose {
+  color: #2c352f;
+  font-size: 15.5px;
+  line-height: 1.72;
+}
+.docs-prose p {
+  margin-top: 1rem;
+}
+.docs-prose p:first-child {
+  margin-top: 0;
+}
+.docs-prose strong {
+  color: #153d32;
+  font-weight: 650;
+}
+.docs-prose em {
+  font-style: italic;
+  color: #153d32;
+}
+.docs-prose a:not(.docs-plain-link) {
+  color: #27664f;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #b7c9bc;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+.docs-prose a:not(.docs-plain-link):hover {
+  text-decoration-color: #27664f;
+}
+.docs-prose ul,
+.docs-prose ol {
+  margin-top: 0.9rem;
+  padding-left: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.docs-prose ul {
+  list-style: disc;
+}
+.docs-prose ol {
+  list-style: decimal;
+}
+.docs-prose li::marker {
+  color: #8a9a8f;
+}
+.docs-prose code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  color: #153d32;
+  background: #eef1ea;
+  border: 1px solid #e0e5d8;
+  border-radius: 3px;
+  padding: 0.08em 0.34em;
+  overflow-wrap: anywhere;
+}
+.docs-prose h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.3vw, 1.95rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: #202923;
+  font-weight: 680;
+  margin-top: 3rem;
+  padding-top: 1.9rem;
+  border-top: 1px solid #dde8df;
+  scroll-margin-top: 5.5rem;
+}
+.docs-prose h3 {
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #153d32;
+  font-weight: 650;
+  margin-top: 2rem;
+  scroll-margin-top: 5.5rem;
+}
+.docs-prose hr {
+  border: 0;
+  border-top: 1px solid #dde8df;
+  margin: 2.4rem 0;
+}
+
 /* Subtle print styling for verification & reports */
 @media print {
   .no-print {
     display: none !important;
   }
   body {
-    background: #ffffff;
+    background: #fdfcfa;
   }
 }

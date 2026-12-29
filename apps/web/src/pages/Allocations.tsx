@@ -5,7 +5,7 @@ import { assetByCode, assetForSac, formatAssetAmount, parsePlanAmountUsdc } from
 import { categoryLabelByCode } from "../services/categories";
 import { FUND_META } from "../services/config";
 
-const COLORS = ["#D93B1E", "#0E0E10", "#0B6E75", "#7E8791", "#4B5057", "#DFDFD9"] as const;
+const COLORS = ["#27664F", "#202923", "#27664F", "#6F7A74", "#3D4640", "#E3E6DC"] as const;
 
 export function AllocationsPage() {
   const { fund, disbursements, stats } = useChainData();
@@ -31,7 +31,7 @@ export function AllocationsPage() {
       assigned,
       spent,
       reserved,
-      color: COLORS[i % COLORS.length] ?? "#DFDFD9",
+      color: COLORS[i % COLORS.length] ?? "#E3E6DC",
     };
   });
 
@@ -48,10 +48,10 @@ export function AllocationsPage() {
     <AppShell title="Allocations">
       <div className="space-y-6">
         <div className="space-y-1.5">
-          <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#0E0E10]">
+          <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#202923]">
             Fund allocations
           </h1>
-          <p className="max-w-2xl text-[14.5px] leading-[1.6] text-[#575B62]">
+          <p className="max-w-2xl text-[14.5px] leading-[1.6] text-[#4B544E]">
             The committee&apos;s USDC planning budgets, reconciled against on-chain USDC spending.
             The plan is display metadata — the contract enforces per-asset availability and
             reservations, not per-category caps. Other approved assets are reported separately and
@@ -79,7 +79,7 @@ export function AllocationsPage() {
             return (
               <div
                 key={r.label}
-                className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 space-y-3"
+                className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 space-y-3"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
@@ -89,19 +89,19 @@ export function AllocationsPage() {
                       aria-hidden="true"
                     />
                     <div>
-                      <h2 className="text-[16px] font-semibold text-[#0E0E10]">{r.label}</h2>
-                      <p className="text-[12.5px] text-[#737880]">{r.description}</p>
+                      <h2 className="text-[16px] font-semibold text-[#202923]">{r.label}</h2>
+                      <p className="text-[12.5px] text-[#66706A]">{r.description}</p>
                     </div>
                   </div>
-                  <p className="font-mono text-[13px] text-[#484C52] tabular-nums whitespace-nowrap">
-                    <span className="font-semibold text-[#0E0E10]">{fmt(committed)}</span>{" "}
+                  <p className="font-mono text-[13px] text-[#3A453F] tabular-nums whitespace-nowrap">
+                    <span className="font-semibold text-[#202923]">{fmt(committed)}</span>{" "}
                     committed of {fmt(r.assigned)} planned USDC
                   </p>
                 </div>
 
-                <div className="h-[5px] w-full overflow-hidden rounded-[1px] bg-[#E5E5E0]">
+                <div className="h-[5px] w-full overflow-hidden rounded-[1px] bg-[#E7E3D6]">
                   <div className="flex h-full">
-                    <div style={{ width: `${pctSpent}%`, backgroundColor: "#0B6E75" }} className="h-full" />
+                    <div style={{ width: `${pctSpent}%`, backgroundColor: "#27664F" }} className="h-full" />
                     <div
                       style={{
                         width: `${Math.max(0, pctAssigned - pctSpent)}%`,
@@ -112,16 +112,16 @@ export function AllocationsPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-x-6 gap-y-1 text-[12.5px] text-[#575B62]">
+                <div className="flex flex-wrap gap-x-6 gap-y-1 text-[12.5px] text-[#4B544E]">
                   <span>
                     Spent:{" "}
-                    <span className="font-mono font-medium text-[#0E0E10] tabular-nums">
+                    <span className="font-mono font-medium text-[#202923] tabular-nums">
                       {fmt(r.spent)}
                     </span>
                   </span>
                   <span>
                     Reserved:{" "}
-                    <span className="font-mono font-medium text-[#0E0E10] tabular-nums">
+                    <span className="font-mono font-medium text-[#202923] tabular-nums">
                       {fmt(r.reserved)}
                     </span>
                   </span>
@@ -129,7 +129,7 @@ export function AllocationsPage() {
                     Remaining:{" "}
                     <span
                       className={`font-mono font-medium tabular-nums ${
-                        remaining < 0n ? "text-[#B82D14]" : "text-[#0E0E10]"
+                        remaining < 0n ? "text-[#153D32]" : "text-[#202923]"
                       }`}
                     >
                       {fmt(remaining)}
@@ -141,34 +141,34 @@ export function AllocationsPage() {
           })}
         </div>
 
-        <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5">
+        <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-[13px]">
             <div>
-              <p className="text-[#737880]">Planned budget (USDC)</p>
-              <p className="font-display mt-1 text-[22px] font-semibold tabular-nums text-[#0E0E10]">
+              <p className="text-[#66706A]">Planned budget (USDC)</p>
+              <p className="font-display mt-1 text-[22px] font-semibold tabular-nums text-[#202923]">
                 {fmt(totals.assigned)} USDC
               </p>
             </div>
             <div>
-              <p className="text-[#737880]">Spent (paid USDC on-chain)</p>
-              <p className="font-display mt-1 text-[22px] font-semibold tabular-nums text-[#0E0E10]">
+              <p className="text-[#66706A]">Spent (paid USDC on-chain)</p>
+              <p className="font-display mt-1 text-[22px] font-semibold tabular-nums text-[#202923]">
                 {fmt(totals.spent)} USDC
               </p>
             </div>
             <div>
-              <p className="text-[#737880]">Reserved (pending USDC)</p>
-              <p className="font-display mt-1 text-[22px] font-semibold tabular-nums text-[#0E0E10]">
+              <p className="text-[#66706A]">Reserved (pending USDC)</p>
+              <p className="font-display mt-1 text-[22px] font-semibold tabular-nums text-[#202923]">
                 {fmt(totals.reserved)} USDC
               </p>
             </div>
             <div>
-              <p className="text-[#737880]">Live USDC contract balance</p>
-              <p className="font-display mt-1 text-[22px] font-semibold tabular-nums text-[#0B6E75]">
+              <p className="text-[#66706A]">Live USDC contract balance</p>
+              <p className="font-display mt-1 text-[22px] font-semibold tabular-nums text-[#27664F]">
                 {usdcStats ? fmt(usdcStats.token_balance) : "—"} USDC
               </p>
             </div>
           </div>
-          <p className="mt-4 border-t border-[#E5E5E0] pt-3 text-[12px] text-[#737880]">
+          <p className="mt-4 border-t border-[#E7E3D6] pt-3 text-[12px] text-[#66706A]">
             All names, categories and budgets are fictional demonstration data. Amounts use the
             asset&apos;s verified on-chain decimals (USDC: 7 decimals). No currency conversion is
             applied anywhere.

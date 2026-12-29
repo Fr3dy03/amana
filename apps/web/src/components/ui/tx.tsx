@@ -18,7 +18,7 @@ export function TxProgressPanel({ progress }: { progress: TxProgress | null }) {
     progress.phase === "submitting"
   ) {
     return (
-      <div className="flex items-center gap-2 rounded-[6px] border border-[#DDDDD7] bg-[#FFFFFF] px-3.5 py-2.5 text-[13px] text-[#484C52]">
+      <div className="flex items-center gap-2 rounded-[6px] border border-[#DDE8DF] bg-[#FDFCFA] px-3.5 py-2.5 text-[13px] text-[#3A453F]">
         <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
         {PHASE_TEXT[progress.phase]}
       </div>
@@ -27,12 +27,12 @@ export function TxProgressPanel({ progress }: { progress: TxProgress | null }) {
 
   if (progress.phase === "confirmed") {
     return (
-      <div className="flex flex-col gap-1 rounded-[6px] border border-[#B7DCD8] bg-[#E8F5F6] px-3.5 py-2.5 text-[13px] text-[#0B6E75]">
+      <div className="flex flex-col gap-1 rounded-[6px] border border-[#C9D9CC] bg-[#DDE8DF] px-3.5 py-2.5 text-[13px] text-[#27664F]">
         <span className="flex items-center gap-2 font-semibold">
           <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" /> Confirmed on-chain
         </span>
         {progress.hash && (
-          <span className="text-[#484C52]">
+          <span className="text-[#3A453F]">
             Transaction: <TxHashLink hash={progress.hash} />
           </span>
         )}
@@ -42,12 +42,12 @@ export function TxProgressPanel({ progress }: { progress: TxProgress | null }) {
 
   if (progress.phase === "pending") {
     return (
-      <div className="flex flex-col gap-1 rounded-[6px] border border-[#EAD9AE] bg-[#FDF5E6] px-3.5 py-2.5 text-[13px] text-[#A16207]">
+      <div className="flex flex-col gap-1 rounded-[6px] border border-[#E9DCC2] bg-[#F7EFDF] px-3.5 py-2.5 text-[13px] text-[#8A6428]">
         <span className="flex items-center gap-2 font-semibold">
           <Clock3 className="w-4 h-4 shrink-0" aria-hidden="true" /> Submitted — awaiting
           confirmation
         </span>
-        <span className="text-[#484C52]">
+        <span className="text-[#3A453F]">
           {progress.message ?? "Polling the network for the result."}
         </span>
         {progress.hash && (
@@ -62,7 +62,7 @@ export function TxProgressPanel({ progress }: { progress: TxProgress | null }) {
 
   if (progress.phase === "rejected") {
     return (
-      <div className="flex items-center gap-2 rounded-[6px] border border-[#DDDDD7] bg-[#F7F7F5] px-3.5 py-2.5 text-[13px] text-[#484C52]">
+      <div className="flex items-center gap-2 rounded-[6px] border border-[#DDE8DF] bg-[#F7F6F0] px-3.5 py-2.5 text-[13px] text-[#3A453F]">
         <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
         {progress.message ?? "Signature request rejected in the wallet — nothing was submitted."}
       </div>
@@ -72,14 +72,14 @@ export function TxProgressPanel({ progress }: { progress: TxProgress | null }) {
   return (
     <div
       role="alert"
-      className="flex flex-col gap-1 rounded-[6px] border border-[#E8BEB6] bg-[#FCECE9] px-3.5 py-2.5 text-[13px] text-[#B82D14]"
+      className="flex flex-col gap-1 rounded-[6px] border border-[#E3C9B8] bg-[#DDE8DF] px-3.5 py-2.5 text-[13px] text-[#153D32]"
     >
       <span className="flex items-center gap-2 font-semibold">
         <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" /> Not completed
       </span>
       <span>{progress.message ?? "The action failed."}</span>
       {progress.hash && (
-        <span className="text-[#484C52]">
+        <span className="text-[#3A453F]">
           Transaction: <TxHashLink hash={progress.hash} />
         </span>
       )}

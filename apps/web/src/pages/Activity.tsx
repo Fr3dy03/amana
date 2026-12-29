@@ -78,10 +78,10 @@ export function ActivityPage() {
     >
       <div className="space-y-6">
         <div className="space-y-1.5">
-          <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#0E0E10]">
+          <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#202923]">
             Activity and audit trail
           </h1>
-          <p className="text-[14.5px] text-[#575B62]">
+          <p className="text-[14.5px] text-[#4B544E]">
             Chronological log of contract events, each tied to its Stellar Testnet transaction and
             to the original asset.
           </p>
@@ -93,7 +93,7 @@ export function ActivityPage() {
         />
 
         {!eventsComplete && (
-          <p className="rounded-[6px] border border-[#EAD9AE] bg-[#FDF5E6] px-3.5 py-2.5 text-[12.5px] text-[#A16207]">
+          <p className="rounded-[6px] border border-[#E9DCC2] bg-[#F7EFDF] px-3.5 py-2.5 text-[12.5px] text-[#8A6428]">
             The public RPC retains contract events for a limited window, so some older events may
             not be listed here. Disbursement records and balances remain complete from contract
             state — see the verification page.
@@ -101,7 +101,7 @@ export function ActivityPage() {
         )}
 
         {pending.length > 0 && (
-          <div className="rounded-[10px] border border-[#EAD9AE] bg-[#FDF5E6]/60 px-4 py-3 text-[13px] text-[#A16207] space-y-1">
+          <div className="rounded-[10px] border border-[#E9DCC2] bg-[#F7EFDF]/60 px-4 py-3 text-[13px] text-[#8A6428] space-y-1">
             <p className="font-semibold">Pending — reserved, not yet paid</p>
             {pending.map((d) => {
               const asset = assetForSac(d.asset);
@@ -117,7 +117,7 @@ export function ActivityPage() {
 
         <div className="relative max-w-xl">
           <Search
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#737880]"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#66706A]"
             aria-hidden="true"
           />
           <input
@@ -141,8 +141,8 @@ export function ActivityPage() {
                 onClick={() => setGroup(g.key)}
                 className={`px-3.5 py-1.5 rounded-[5px] text-[13px] font-medium transition-colors cursor-pointer ${
                   group === g.key
-                    ? "bg-[#0E0E10] text-[#FFFFFF]"
-                    : "bg-[#ECECE8] text-[#484C52] hover:text-[#0E0E10]"
+                    ? "bg-[#202923] text-[#FDFCFA]"
+                    : "bg-[#EDEAE0] text-[#3A453F] hover:text-[#202923]"
                 }`}
               >
                 {g.label}
@@ -160,8 +160,8 @@ export function ActivityPage() {
                   onClick={() => setAssetFilter(a.sac)}
                   className={`px-3.5 py-1.5 rounded-[5px] text-[13px] font-medium transition-colors cursor-pointer border ${
                     assetFilter === a.sac
-                      ? "border-[#0B6E75] bg-[#E8F5F6] text-[#0B6E75]"
-                      : "border-[#DDDDD7] bg-[#FFFFFF] text-[#575B62] hover:text-[#0E0E10]"
+                      ? "border-[#27664F] bg-[#DDE8DF] text-[#27664F]"
+                      : "border-[#DDE8DF] bg-[#FDFCFA] text-[#4B544E] hover:text-[#202923]"
                   }`}
                 >
                   {a.code}
@@ -177,11 +177,11 @@ export function ActivityPage() {
             description="Contract activity will appear here as soon as the fund records a deposit or request."
           />
         ) : (
-          <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] overflow-hidden">
+          <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[920px] text-left">
                 <thead>
-                  <tr className="bg-[#F7F7F5] border-b border-[#DDDDD7] text-[12px] text-[#575B62]">
+                  <tr className="bg-[#F7F6F0] border-b border-[#DDE8DF] text-[12px] text-[#4B544E]">
                     <th className="px-5 py-3 font-medium">Event</th>
                     <th className="px-5 py-3 font-medium">Asset</th>
                     <th className="px-5 py-3 font-medium">Amount</th>
@@ -190,30 +190,30 @@ export function ActivityPage() {
                     <th className="px-5 py-3 font-medium">Tx reference</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEEEEA]">
+                <tbody className="divide-y divide-[#F0EEE4]">
                   {rows.map(({ ev, d }) => (
                     <tr key={ev.key} className="text-[13.5px] align-top">
                       <td className="px-5 py-4 max-w-[380px]">
-                        <p className="font-semibold text-[#0E0E10]">{d.title}</p>
-                        <p className="mt-0.5 text-[12.5px] leading-[1.5] text-[#575B62]">{d.detail}</p>
+                        <p className="font-semibold text-[#202923]">{d.title}</p>
+                        <p className="mt-0.5 text-[12.5px] leading-[1.5] text-[#4B544E]">{d.detail}</p>
                       </td>
                       <td className="px-5 py-4 whitespace-nowrap">
                         {d.assetCode ? (
-                          <span className="inline-flex items-center rounded-[4px] border border-[#C5C5BD] px-2 py-0.5 text-[12px] font-semibold text-[#0E0E10]">
+                          <span className="inline-flex items-center rounded-[4px] border border-[#C9D3CA] px-2 py-0.5 text-[12px] font-semibold text-[#202923]">
                             {d.assetCode}
                           </span>
                         ) : (
-                          <span className="text-[#B7BCB4]">—</span>
+                          <span className="text-[#B9C6BD]">—</span>
                         )}
                       </td>
-                      <td className="px-5 py-4 font-mono font-medium text-[#0E0E10] tabular-nums whitespace-nowrap">
+                      <td className="px-5 py-4 font-mono font-medium text-[#202923] tabular-nums whitespace-nowrap">
                         {d.amount ?? "—"}
                       </td>
-                      <td className="px-5 py-4 text-[#484C52] whitespace-nowrap">
+                      <td className="px-5 py-4 text-[#3A453F] whitespace-nowrap">
                         {shortDateTime(d.date)}
                       </td>
                       <td className="px-5 py-4 whitespace-nowrap">
-                        <span className="text-[12.5px] font-medium text-[#0B6E75]">
+                        <span className="text-[12.5px] font-medium text-[#27664F]">
                           On-chain verified
                         </span>
                       </td>
@@ -228,7 +228,7 @@ export function ActivityPage() {
           </div>
         )}
 
-        <p className="text-[12.5px] text-[#737880] max-w-[86ch]">
+        <p className="text-[12.5px] text-[#66706A] max-w-[86ch]">
           The CSV export contains one row per confirmed on-chain event (with its transaction hash)
           plus clearly-labelled rows for pending requests that have not been paid. Every row keeps
           the asset code, asset contract address, formatted amount and base units. Pending rows

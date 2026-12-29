@@ -7,7 +7,7 @@ import { assetByCode, assetForSac, formatAssetAmount, parsePlanAmountUsdc } from
 import { FUND_META } from "../../services/config";
 import { categoryLabelByCode } from "../../services/categories";
 
-const COLORS = ["#D93B1E", "#0E0E10", "#0B6E75", "#7E8791", "#4B5057", "#DFDFD9"] as const;
+const COLORS = ["#27664F", "#202923", "#27664F", "#6F7A74", "#3D4640", "#E3E6DC"] as const;
 
 export function BudgetSculpture() {
   const { disbursements, stats } = useChainData();
@@ -36,7 +36,7 @@ export function BudgetSculpture() {
         assigned,
         spent,
         reserved,
-        color: COLORS[i % COLORS.length] ?? "#DFDFD9",
+        color: COLORS[i % COLORS.length] ?? "#E3E6DC",
         darkText: i === 5,
       };
     });
@@ -52,22 +52,22 @@ export function BudgetSculpture() {
   if (!active) return null;
 
   return (
-    <section id="ledger" className="bg-[#F7F7F5] py-24 sm:py-28 scroll-mt-16">
+    <section id="ledger" className="bg-[#F7F6F0] py-24 sm:py-28 scroll-mt-16">
       <div className="max-w-[1280px] mx-auto px-5 sm:px-8 space-y-12">
         <Reveal>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-xl space-y-3">
-              <p className="text-[13px] font-medium text-[#575B62]">01 · Budget earmarking</p>
-              <h2 className="font-display text-[clamp(2rem,3.6vw,3.1rem)] font-semibold tracking-[-0.038em] leading-[1.04] text-[#0E0E10]">
+              <p className="text-[13px] font-medium text-[#4B544E]">01 · Budget earmarking</p>
+              <h2 className="font-display text-[clamp(2rem,3.6vw,3.1rem)] font-semibold tracking-[-0.038em] leading-[1.04] text-[#202923]">
                 Priorities set before a single payout.
               </h2>
             </div>
             <div className="md:text-right">
-              <p className="font-display font-bold text-[clamp(2.2rem,4vw,3.25rem)] leading-none tracking-[-0.04em] text-[#0E0E10] tabular-nums">
+              <p className="font-display font-bold text-[clamp(2.2rem,4vw,3.25rem)] leading-none tracking-[-0.04em] text-[#202923] tabular-nums">
                 {fmt(usdcStats?.total_deposited ?? totalAssigned)}{" "}
-                <span className="text-[18px] font-medium text-[#737880] tracking-normal">USDC</span>
+                <span className="text-[18px] font-medium text-[#66706A] tracking-normal">USDC</span>
               </p>
-              <p className="font-mono text-[12px] text-[#737880] mt-1.5 tabular-nums">
+              <p className="font-mono text-[12px] text-[#66706A] mt-1.5 tabular-nums">
                 total deposited · {FUND_META.shortName}
               </p>
             </div>
@@ -93,7 +93,7 @@ export function BudgetSculpture() {
                     style={{
                       width: `${Math.max(6, seg.share)}%`,
                       backgroundColor: seg.color,
-                      color: seg.darkText ? "#0E0E10" : "#FFFFFF",
+                      color: seg.darkText ? "#202923" : "#FDFCFA",
                     }}
                     className={`relative px-3 sm:px-4 flex flex-col justify-between py-2.5 text-left rounded-[3px] transition-[height,filter] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer ${
                       isSelected
@@ -114,7 +114,7 @@ export function BudgetSculpture() {
 
             <div
               key={active.id}
-              className="grid grid-cols-1 md:grid-cols-12 gap-8 pt-6 border-t border-[#D6D6CF] animate-amana-in"
+              className="grid grid-cols-1 md:grid-cols-12 gap-8 pt-6 border-t border-[#DDDCD0] animate-amana-in"
             >
               <div className="md:col-span-5 space-y-2">
                 <div className="flex items-center gap-2.5">
@@ -123,36 +123,36 @@ export function BudgetSculpture() {
                     style={{ backgroundColor: active.color }}
                     aria-hidden="true"
                   />
-                  <h3 className="font-display text-[26px] font-semibold tracking-[-0.03em] text-[#0E0E10]">
+                  <h3 className="font-display text-[26px] font-semibold tracking-[-0.03em] text-[#202923]">
                     {active.label}
                   </h3>
                 </div>
-                <p className="text-[15px] leading-[1.6] text-[#575B62] max-w-md">{active.note}</p>
+                <p className="text-[15px] leading-[1.6] text-[#4B544E] max-w-md">{active.note}</p>
               </div>
 
               <div className="md:col-span-5 grid grid-cols-2 gap-6">
                 <div>
-                  <p className="text-[12px] text-[#737880]">Planned budget</p>
-                  <p className="font-mono text-[20px] font-medium text-[#0E0E10] mt-1 tabular-nums">
+                  <p className="text-[12px] text-[#66706A]">Planned budget</p>
+                  <p className="font-mono text-[20px] font-medium text-[#202923] mt-1 tabular-nums">
                     {fmt(active.assigned)} USDC
                   </p>
-                  <p className="font-mono text-[11.5px] text-[#737880] mt-0.5 tabular-nums">
+                  <p className="font-mono text-[11.5px] text-[#66706A] mt-0.5 tabular-nums">
                     spent {fmt(active.spent)} · reserved {fmt(active.reserved)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[12px] text-[#737880]">Share of plan</p>
-                  <p className="font-mono text-[20px] font-medium text-[#0E0E10] mt-1 tabular-nums">
+                  <p className="text-[12px] text-[#66706A]">Share of plan</p>
+                  <p className="font-mono text-[20px] font-medium text-[#202923] mt-1 tabular-nums">
                     {active.share}%
                   </p>
-                  <p className="text-[12px] text-[#737880] mt-0.5">plan vs. on-chain spend</p>
+                  <p className="text-[12px] text-[#66706A] mt-0.5">plan vs. on-chain spend</p>
                 </div>
               </div>
 
               <div className="md:col-span-2 flex md:justify-end items-start pt-1">
                 <Link
                   to="/allocations"
-                  className="group inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0E0E10] hover:text-[#D93B1E] transition-colors whitespace-nowrap"
+                  className="group inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#202923] hover:text-[#27664F] transition-colors whitespace-nowrap"
                 >
                   <span>Inspect fund</span>
                   <ArrowRight
@@ -163,7 +163,7 @@ export function BudgetSculpture() {
               </div>
             </div>
 
-            <p className="text-[12.5px] text-[#737880] max-w-[78ch]">
+            <p className="text-[12.5px] text-[#66706A] max-w-[78ch]">
               The plan above is planning metadata. The contract enforces fund-wide availability
               and reservations — not per-category budgets; spent and reserved figures come from
               on-chain records.

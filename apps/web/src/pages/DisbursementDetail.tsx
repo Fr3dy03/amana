@@ -152,7 +152,7 @@ export function DisbursementDetailPage() {
   if (!record && loading) {
     return (
       <AppShell title="Requests">
-        <p className="text-[13.5px] text-[#575B62]">Reading the request from Stellar Testnet…</p>
+        <p className="text-[13.5px] text-[#4B544E]">Reading the request from Stellar Testnet…</p>
       </AppShell>
     );
   }
@@ -163,7 +163,7 @@ export function DisbursementDetailPage() {
         <div className="max-w-xl space-y-4">
           <Link
             to="/disbursements"
-            className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#0B6E75] hover:text-[#08565c]"
+            className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#27664F] hover:text-[#153D32]"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to requests
           </Link>
@@ -187,38 +187,38 @@ export function DisbursementDetailPage() {
       title="Requests"
       breadcrumb={
         <>
-          <Link to="/disbursements" className="hover:text-[#0E0E10]">
+          <Link to="/disbursements" className="hover:text-[#202923]">
             Requests
           </Link>{" "}
-          / <span className="font-medium text-[#0E0E10]">#{record.id.toString()}</span>
+          / <span className="font-medium text-[#202923]">#{record.id.toString()}</span>
         </>
       }
     >
       <div className="space-y-6">
         <Link
           to="/disbursements"
-          className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#575B62] hover:text-[#0E0E10] transition-colors"
+          className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#4B544E] hover:text-[#202923] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to disbursements
         </Link>
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2 min-w-0">
-            <p className="flex flex-wrap items-center gap-2.5 text-[13px] text-[#575B62]">
+            <p className="flex flex-wrap items-center gap-2.5 text-[13px] text-[#4B544E]">
               <DisbursementStatusLabel record={record} threshold={threshold} />
-              <span className="font-mono text-[12px] text-[#737880]">#{record.id.toString()}</span>
+              <span className="font-mono text-[12px] text-[#66706A]">#{record.id.toString()}</span>
               <span aria-hidden="true">·</span>
               <span>{categoryLabelByCode(record.category)}</span>
             </p>
-            <h1 className="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-semibold tracking-[-0.035em] leading-[1.03] text-[#0E0E10]">
+            <h1 className="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-semibold tracking-[-0.035em] leading-[1.03] text-[#202923]">
               {record.purpose}
             </h1>
           </div>
           <div className="lg:text-right shrink-0">
-            <p className="text-[12px] text-[#737880]">Requested amount</p>
-            <p className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-bold tracking-[-0.03em] tabular-nums text-[#0B6E75]">
+            <p className="text-[12px] text-[#66706A]">Requested amount</p>
+            <p className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-bold tracking-[-0.03em] tabular-nums text-[#27664F]">
               {formatAssetAmount(asset, record.amount)}{" "}
-              <span className="text-[15px] font-medium text-[#737880] tracking-normal">{asset.code}</span>
+              <span className="text-[15px] font-medium text-[#66706A] tracking-normal">{asset.code}</span>
             </p>
           </div>
         </div>
@@ -230,52 +230,52 @@ export function DisbursementDetailPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 space-y-6">
-            <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 sm:p-6 space-y-5">
-              <h2 className="text-[17px] font-semibold text-[#0E0E10] border-b border-[#E5E5E0] pb-3">
+            <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-5">
+              <h2 className="text-[17px] font-semibold text-[#202923] border-b border-[#E7E3D6] pb-3">
                 Request details
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-[13.5px]">
                 <div className="space-y-1 sm:col-span-2">
-                  <p className="text-[12px] text-[#737880]">Settlement asset (immutable)</p>
-                  <p className="font-semibold text-[#0E0E10]">
+                  <p className="text-[12px] text-[#66706A]">Settlement asset (immutable)</p>
+                  <p className="font-semibold text-[#202923]">
                     {asset.code} — {asset.name} ({asset.fiatCurrency}, {asset.network})
                   </p>
-                  <p className="font-mono text-[11px] text-[#484C52] break-all">
+                  <p className="font-mono text-[11px] text-[#3A453F] break-all">
                     SAC {record.asset}
                   </p>
-                  <p className="font-mono text-[11px] text-[#484C52] break-all">Issuer {asset.issuer}</p>
+                  <p className="font-mono text-[11px] text-[#3A453F] break-all">Issuer {asset.issuer}</p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[12px] text-[#737880]">Recipient</p>
-                  <p className="font-semibold text-[#0E0E10]">{recipientLabel}</p>
-                  <p className="flex items-center gap-2 font-mono text-[12px] text-[#484C52]">
+                  <p className="text-[12px] text-[#66706A]">Recipient</p>
+                  <p className="font-semibold text-[#202923]">{recipientLabel}</p>
+                  <p className="flex items-center gap-2 font-mono text-[12px] text-[#3A453F]">
                     <span className="truncate">{record.recipient}</span>
                     <CopyButton text={record.recipient} label="Copy address" />
                   </p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[12px] text-[#737880]">Resolution reference</p>
-                  <p className="font-mono text-[14px] font-medium text-[#0E0E10]">
+                  <p className="text-[12px] text-[#66706A]">Resolution reference</p>
+                  <p className="font-mono text-[14px] font-medium text-[#202923]">
                     {record.resolution_ref}
                   </p>
-                  <p className="text-[12px] text-[#737880]">
+                  <p className="text-[12px] text-[#66706A]">
                     Category: {categoryLabelByCode(record.category)}
                   </p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[12px] text-[#737880]">Created by</p>
-                  <p className="font-semibold text-[#0E0E10]">{actorLabel(record.creator, fund)}</p>
-                  <p className="font-mono text-[12px] text-[#484C52] truncate">{record.creator}</p>
+                  <p className="text-[12px] text-[#66706A]">Created by</p>
+                  <p className="font-semibold text-[#202923]">{actorLabel(record.creator, fund)}</p>
+                  <p className="font-mono text-[12px] text-[#3A453F] truncate">{record.creator}</p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[12px] text-[#737880]">Timeline</p>
-                  <p className="text-[#0E0E10]">Created {formatDateTime(record.created_at)}</p>
+                  <p className="text-[12px] text-[#66706A]">Timeline</p>
+                  <p className="text-[#202923]">Created {formatDateTime(record.created_at)}</p>
                   {record.executed_at > 0n && (
-                    <p className="text-[#0E0E10]">Executed {formatDateTime(record.executed_at)}</p>
+                    <p className="text-[#202923]">Executed {formatDateTime(record.executed_at)}</p>
                   )}
                   {createdEvent?.txHash && (
-                    <p className="flex flex-wrap items-center gap-2 text-[12px] text-[#737880]">
+                    <p className="flex flex-wrap items-center gap-2 text-[12px] text-[#66706A]">
                       <span>Creation tx:</span>
                       <TxHashLink hash={createdEvent.txHash} />
                     </p>
@@ -283,18 +283,18 @@ export function DisbursementDetailPage() {
                 </div>
               </div>
 
-              <p className="rounded-[6px] bg-[#F7F7F5] px-3.5 py-2.5 text-[12.5px] leading-[1.55] text-[#575B62]">
+              <p className="rounded-[6px] bg-[#F7F6F0] px-3.5 py-2.5 text-[12.5px] leading-[1.55] text-[#4B544E]">
                 Financial fields are fixed at creation: no contract function can change the
                 recipient, amount, category, purpose or reference afterwards.
               </p>
             </div>
 
-            <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 sm:p-6 space-y-5">
-              <div className="flex items-center justify-between gap-3 border-b border-[#E5E5E0] pb-3">
-                <h2 className="text-[17px] font-semibold text-[#0E0E10]">Approval progress</h2>
+            <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-5">
+              <div className="flex items-center justify-between gap-3 border-b border-[#E7E3D6] pb-3">
+                <h2 className="text-[17px] font-semibold text-[#202923]">Approval progress</h2>
                 <Link
                   to="/verify"
-                  className="text-[13px] font-semibold text-[#0B6E75] hover:text-[#08565c]"
+                  className="text-[13px] font-semibold text-[#27664F] hover:text-[#153D32]"
                 >
                   Public verification
                 </Link>
@@ -306,7 +306,7 @@ export function DisbursementDetailPage() {
                 totalSignatories={fund?.signatories.length ?? 3}
               />
 
-              <ul className="divide-y divide-[#EEEEEA]">
+              <ul className="divide-y divide-[#F0EEE4]">
                 {(fund?.signatories ?? []).map((addr, i) => {
                   const approved = approvers?.includes(addr) ?? false;
                   const ev = eventFor("disbursement_approved", addr);
@@ -316,26 +316,26 @@ export function DisbursementDetailPage() {
                   return (
                     <li key={addr} className="py-3 flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[14px] font-semibold text-[#0E0E10]">
+                        <p className="text-[14px] font-semibold text-[#202923]">
                           {label}
                           {wallet.address === addr && (
-                            <span className="ml-2 text-[12px] font-medium text-[#0B6E75]">
+                            <span className="ml-2 text-[12px] font-medium text-[#27664F]">
                               (you)
                             </span>
                           )}
                         </p>
-                        <p className="font-mono text-[12px] text-[#737880]">
+                        <p className="font-mono text-[12px] text-[#66706A]">
                           {addr.slice(0, 8)}…{addr.slice(-4)}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
                         {ev?.txHash && <TxHashLink hash={ev.txHash} label="approval tx" />}
                         {approved ? (
-                          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0B6E75]">
+                          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#27664F]">
                             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" /> Approved
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#737880]">
+                          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#66706A]">
                             <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                             {record.status === 0 ? "Awaiting approval" : "No approval recorded"}
                           </span>
@@ -350,32 +350,32 @@ export function DisbursementDetailPage() {
 
           <div className="lg:col-span-5 space-y-6">
             {record.status === 1 && (
-              <div className="rounded-[10px] border border-[#B7DCD8] bg-[#E8F5F6]/70 p-5 sm:p-6 space-y-4">
-                <h2 className="flex items-center gap-2 text-[17px] font-semibold text-[#0B6E75]">
+              <div className="rounded-[10px] border border-[#C9D9CC] bg-[#DDE8DF]/70 p-5 sm:p-6 space-y-4">
+                <h2 className="flex items-center gap-2 text-[17px] font-semibold text-[#27664F]">
                   <BadgeCheck className="w-5 h-5" aria-hidden="true" /> Payment executed
                 </h2>
-                <p className="text-[13.5px] leading-[1.55] text-[#484C52]">
+                <p className="text-[13.5px] leading-[1.55] text-[#3A453F]">
                   The contract released the reserved funds to the approved recipient. The executor
                   could not alter the recipient or the amount.
                 </p>
                 <dl className="space-y-2 text-[13.5px]">
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#575B62]">Amount</dt>
-                    <dd className="font-mono font-medium text-[#0E0E10] tabular-nums">
+                    <dt className="text-[#4B544E]">Amount</dt>
+                    <dd className="font-mono font-medium text-[#202923] tabular-nums">
                       {formatAssetAmount(asset, record.amount)} {asset.code}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#575B62]">Executed at</dt>
-                    <dd className="text-[#0E0E10]">{formatDateTime(record.executed_at)}</dd>
+                    <dt className="text-[#4B544E]">Executed at</dt>
+                    <dd className="text-[#202923]">{formatDateTime(record.executed_at)}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#575B62]">Transaction</dt>
+                    <dt className="text-[#4B544E]">Transaction</dt>
                     <dd>
                       {paidEvent?.txHash ? (
                         <TxHashLink hash={paidEvent.txHash} label="payment tx" />
                       ) : (
-                        <span className="text-[12px] text-[#737880]">see explorer</span>
+                        <span className="text-[12px] text-[#66706A]">see explorer</span>
                       )}
                     </dd>
                   </div>
@@ -384,21 +384,21 @@ export function DisbursementDetailPage() {
             )}
 
             {record.status === 2 && (
-              <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 sm:p-6 space-y-2">
-                <h2 className="flex items-center gap-2 text-[17px] font-semibold text-[#0E0E10]">
+              <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-2">
+                <h2 className="flex items-center gap-2 text-[17px] font-semibold text-[#202923]">
                   <Ban className="w-5 h-5" aria-hidden="true" /> Request cancelled
                 </h2>
-                <p className="text-[13.5px] leading-[1.55] text-[#575B62]">
+                <p className="text-[13.5px] leading-[1.55] text-[#4B544E]">
                   The administrator cancelled this request before execution. Its reserved amount
                   was released back to the fund&apos;s available balance.
                 </p>
               </div>
             )}
             {pending && (
-              <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 sm:p-6 space-y-5">
-                <div className="border-b border-[#E5E5E0] pb-3">
-                  <h2 className="text-[17px] font-semibold text-[#0E0E10]">Authorisation actions</h2>
-                  <p className="mt-1 text-[12.5px] text-[#575B62]">
+              <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-5">
+                <div className="border-b border-[#E7E3D6] pb-3">
+                  <h2 className="text-[17px] font-semibold text-[#202923]">Authorisation actions</h2>
+                  <p className="mt-1 text-[12.5px] text-[#4B544E]">
                     Threshold: {record.approvals} of {threshold} approvals completed
                     {thresholdMet ? " — ready to execute" : ""}.
                   </p>
@@ -413,7 +413,7 @@ export function DisbursementDetailPage() {
                   >
                     Approve request
                   </Button>
-                  <p className="text-[12.5px] leading-[1.5] text-[#575B62]">
+                  <p className="text-[12.5px] leading-[1.5] text-[#4B544E]">
                     {!wallet.address
                       ? "Connect a designated signatory wallet to approve."
                       : !isSignatory
@@ -439,14 +439,14 @@ export function DisbursementDetailPage() {
                     <p
                       className={`rounded-[6px] px-3.5 py-2.5 text-[12px] leading-[1.5] ${
                         recipientCheck.hasTrustline && recipientCheck.authorized !== false
-                          ? "bg-[#E8F5F6] text-[#0B6E75]"
-                          : "bg-[#FDF5E6] text-[#A16207]"
+                          ? "bg-[#DDE8DF] text-[#27664F]"
+                          : "bg-[#F7EFDF] text-[#8A6428]"
                       }`}
                     >
                       {recipientCheck.message}
                     </p>
                   )}
-                  <p className="text-[12.5px] leading-[1.5] text-[#575B62]">
+                  <p className="text-[12.5px] leading-[1.5] text-[#4B544E]">
                     {!wallet.address
                       ? "Connect any wallet to submit execution (it pays the network fee)."
                       : !thresholdMet
@@ -456,10 +456,10 @@ export function DisbursementDetailPage() {
                 </div>
 
                 {isAdmin && (
-                  <div className="pt-4 border-t border-[#E5E5E0]">
+                  <div className="pt-4 border-t border-[#E7E3D6]">
                     {confirmCancel ? (
                       <div className="space-y-3">
-                        <p className="text-[13px] text-[#575B62]">
+                        <p className="text-[13px] text-[#4B544E]">
                           Cancel request #{record.id.toString()} and release{" "}
                           {formatAssetAmount(asset, record.amount)} {asset.code}? This cannot be undone.
                         </p>
@@ -500,15 +500,15 @@ export function DisbursementDetailPage() {
               </div>
             )}
 
-            <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5">
-              <p className="flex items-start gap-2 text-[12.5px] leading-[1.55] text-[#575B62]">
-                <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0 text-[#0B6E75]" aria-hidden="true" />
+            <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5">
+              <p className="flex items-start gap-2 text-[12.5px] leading-[1.55] text-[#4B544E]">
+                <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0 text-[#27664F]" aria-hidden="true" />
                 Every action on this page is verified against the deployed Soroban contract and
                 linked to its Stellar Testnet transaction.
               </p>
               <Link
                 to="/verify"
-                className="mt-3 inline-flex text-[13px] font-semibold text-[#0B6E75] hover:text-[#08565c] underline underline-offset-2"
+                className="mt-3 inline-flex text-[13px] font-semibold text-[#27664F] hover:text-[#153D32] underline underline-offset-2"
               >
                 Open public verification
               </Link>

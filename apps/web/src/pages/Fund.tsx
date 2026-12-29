@@ -19,7 +19,7 @@ import {
   WASM_SHA256,
 } from "../services/config";
 
-const COLORS = ["#D93B1E", "#0E0E10", "#0B6E75", "#7E8791", "#4B5057", "#DFDFD9"] as const;
+const COLORS = ["#27664F", "#202923", "#27664F", "#6F7A74", "#3D4640", "#E3E6DC"] as const;
 
 export function FundPage() {
   const { fund, stats, error } = useChainData();
@@ -31,7 +31,7 @@ export function FundPage() {
     return {
       label: a.label,
       assigned: parsed.ok ? parsed.value : 0n,
-      color: COLORS[i % COLORS.length] ?? "#DFDFD9",
+      color: COLORS[i % COLORS.length] ?? "#E3E6DC",
     };
   });
   const planTotal = plan.reduce((acc, p) => acc + p.assigned, 0n);
@@ -42,7 +42,7 @@ export function FundPage() {
       title="Fund"
       breadcrumb={
         <>
-          <span>Fund</span> / <span className="font-medium text-[#0E0E10]">{FUND_META.shortName}</span>
+          <span>Fund</span> / <span className="font-medium text-[#202923]">{FUND_META.shortName}</span>
         </>
       }
     >
@@ -51,10 +51,10 @@ export function FundPage() {
           <p className="text-[13px] font-medium text-[#C05621]">
             Community Development Agreement · fictional Testnet demonstration
           </p>
-          <h1 className="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-semibold tracking-[-0.035em] leading-[1.04] text-[#0E0E10]">
+          <h1 className="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-semibold tracking-[-0.035em] leading-[1.04] text-[#202923]">
             {FUND_META.fundName}
           </h1>
-          <p className="max-w-2xl text-[14.5px] leading-[1.6] text-[#575B62]">
+          <p className="max-w-2xl text-[14.5px] leading-[1.6] text-[#4B544E]">
             {FUND_META.context}
           </p>
         </div>
@@ -63,7 +63,7 @@ export function FundPage() {
         {error && <ErrorLine message={error} />}
 
         {stats && stats.length > 0 && (
-          <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E5E5E0] [&>*]:px-5 sm:[&>*]:px-6">
+          <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E7E3D6] [&>*]:px-5 sm:[&>*]:px-6">
             <MetricItem
               label="Approved settlement assets"
               value={`${stats.length}`}
@@ -90,14 +90,14 @@ export function FundPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 space-y-6">
-            <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 sm:p-6">
-              <h2 className="text-[17px] font-semibold text-[#0E0E10] border-b border-[#E5E5E0] pb-3">
+            <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6">
+              <h2 className="text-[17px] font-semibold text-[#202923] border-b border-[#E7E3D6] pb-3">
                 Supported settlement assets
               </h2>
               <div className="overflow-x-auto pt-2">
                 <table className="w-full min-w-[720px] text-left text-[12.5px]">
                   <thead>
-                    <tr className="text-[11.5px] text-[#575B62] border-b border-[#E5E5E0]">
+                    <tr className="text-[11.5px] text-[#4B544E] border-b border-[#E7E3D6]">
                       <th className="py-2.5 pr-3 font-medium">Asset</th>
                       <th className="py-2.5 px-3 font-medium">Issuer</th>
                       <th className="py-2.5 px-3 font-medium">Contract (SAC)</th>
@@ -106,18 +106,18 @@ export function FundPage() {
                       <th className="py-2.5 pl-3 font-medium text-right">Available</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEEEEA]">
+                  <tbody className="divide-y divide-[#F0EEE4]">
                     {(fund?.assets ?? []).map((sac) => {
                       const asset = assetForSac(sac);
                       const st = statsForAsset(stats, sac);
                       return (
                         <tr key={sac} className="align-top">
                           <td className="py-3 pr-3">
-                            <p className="font-semibold text-[#0E0E10]">
+                            <p className="font-semibold text-[#202923]">
                               {asset.code}{" "}
-                              <span className="font-normal text-[#737880]">· {asset.name}</span>
+                              <span className="font-normal text-[#66706A]">· {asset.name}</span>
                             </p>
-                            <p className="text-[11.5px] text-[#737880]">
+                            <p className="text-[11.5px] text-[#66706A]">
                               {asset.fiatCurrency} · {asset.network} · {asset.decimals} decimals
                             </p>
                             {asset.explorerUrl && (
@@ -125,25 +125,25 @@ export function FundPage() {
                                 href={asset.explorerUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-[11.5px] font-semibold text-[#0B6E75] underline underline-offset-2"
+                                className="text-[11.5px] font-semibold text-[#27664F] underline underline-offset-2"
                               >
                                 Asset on Stellar Expert ↗
                               </a>
                             )}
                           </td>
-                          <td className="py-3 px-3 font-mono text-[11px] text-[#484C52] break-all max-w-[150px]">
+                          <td className="py-3 px-3 font-mono text-[11px] text-[#3A453F] break-all max-w-[150px]">
                             {asset.issuer}
                           </td>
-                          <td className="py-3 px-3 font-mono text-[11px] text-[#484C52] break-all max-w-[160px]">
+                          <td className="py-3 px-3 font-mono text-[11px] text-[#3A453F] break-all max-w-[160px]">
                             {sac}
                           </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums text-[#0E0E10] whitespace-nowrap">
+                          <td className="py-3 px-3 text-right font-mono tabular-nums text-[#202923] whitespace-nowrap">
                             {st ? `${formatAssetAmount(asset, st.token_balance)} ${asset.code}` : "—"}
                           </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums text-[#0E0E10] whitespace-nowrap">
+                          <td className="py-3 px-3 text-right font-mono tabular-nums text-[#202923] whitespace-nowrap">
                             {st ? `${formatAssetAmount(asset, st.reserved)} ${asset.code}` : "—"}
                           </td>
-                          <td className="py-3 pl-3 text-right font-mono tabular-nums text-[#0E0E10] whitespace-nowrap">
+                          <td className="py-3 pl-3 text-right font-mono tabular-nums text-[#202923] whitespace-nowrap">
                             {st ? `${formatAssetAmount(asset, st.available)} ${asset.code}` : "—"}
                           </td>
                         </tr>
@@ -152,7 +152,7 @@ export function FundPage() {
                   </tbody>
                 </table>
               </div>
-              <p className="mt-3 text-[12px] leading-[1.55] text-[#737880]">
+              <p className="mt-3 text-[12px] leading-[1.55] text-[#66706A]">
                 The allowlist is fixed at contract initialization and identified by Stellar Asset
                 Contract address, not by asset code. Each asset has its own balance and
                 reservations. No FX conversion or combined fiat totals exist.
@@ -162,7 +162,7 @@ export function FundPage() {
                 return (
                   <p
                     key={`risk-${sac}`}
-                    className="mt-2 rounded-[6px] bg-[#FDF5E6] px-3.5 py-2.5 text-[12px] leading-[1.55] text-[#A16207]"
+                    className="mt-2 rounded-[6px] bg-[#F7EFDF] px-3.5 py-2.5 text-[12px] leading-[1.55] text-[#8A6428]"
                   >
                     <strong>{asset.code} issuer controls:</strong> auth required{" "}
                     {asset.issuerRiskMetadata.authRequired ? "yes" : "no"}, revocable{" "}
@@ -174,11 +174,11 @@ export function FundPage() {
               })}
             </div>
 
-            <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 sm:p-6">
-              <h2 className="text-[17px] font-semibold text-[#0E0E10] border-b border-[#E5E5E0] pb-3">
+            <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6">
+              <h2 className="text-[17px] font-semibold text-[#202923] border-b border-[#E7E3D6] pb-3">
                 Configuration details
               </h2>
-              <dl className="divide-y divide-[#EEEEEA] text-[13.5px]">
+              <dl className="divide-y divide-[#F0EEE4] text-[13.5px]">
                 {[
                   ["On-chain fund ID", fund?.fund_id ?? "—"],
                   ["Contract address", `${CONTRACT_ID.slice(0, 14)}…${CONTRACT_ID.slice(-8)}`],
@@ -195,18 +195,18 @@ export function FundPage() {
                   ["Wasm SHA-256", `${WASM_SHA256.slice(0, 16)}…`],
                 ].map(([label, value]) => (
                   <div key={label} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <dt className="text-[#575B62]">{label}</dt>
-                    <dd className="font-mono text-[12px] text-[#0E0E10] text-right">{value}</dd>
+                    <dt className="text-[#4B544E]">{label}</dt>
+                    <dd className="font-mono text-[12px] text-[#202923] text-right">{value}</dd>
                   </div>
                 ))}
                 <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <dt className="text-[#575B62]">Contract explorer</dt>
+                  <dt className="text-[#4B544E]">Contract explorer</dt>
                   <dd className="flex items-center gap-3">
                     <a
                       href={explorerContract(CONTRACT_ID)}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[13px] font-semibold text-[#0B6E75] underline underline-offset-2"
+                      className="text-[13px] font-semibold text-[#27664F] underline underline-offset-2"
                     >
                       Stellar Expert ↗
                     </a>
@@ -219,13 +219,13 @@ export function FundPage() {
                       key={`dep-${code}`}
                       className="flex flex-wrap items-center justify-between gap-3 py-3"
                     >
-                      <dt className="text-[#575B62]">Recorded {code} deposit ({rec.amount})</dt>
+                      <dt className="text-[#4B544E]">Recorded {code} deposit ({rec.amount})</dt>
                       <dd>
                         <a
                           href={explorerTx(rec.txHash)}
                           target="_blank"
                           rel="noreferrer"
-                          className="font-mono text-[11.5px] font-semibold text-[#0B6E75] underline underline-offset-2"
+                          className="font-mono text-[11.5px] font-semibold text-[#27664F] underline underline-offset-2"
                         >
                           {rec.txHash.slice(0, 10)}… ↗
                         </a>
@@ -235,49 +235,49 @@ export function FundPage() {
               </dl>
             </div>
 
-            <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 sm:p-6">
-              <h2 className="text-[17px] font-semibold text-[#0E0E10] border-b border-[#E5E5E0] pb-3">
+            <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6">
+              <h2 className="text-[17px] font-semibold text-[#202923] border-b border-[#E7E3D6] pb-3">
                 Designated signatories
               </h2>
-              <ul className="divide-y divide-[#EEEEEA]">
+              <ul className="divide-y divide-[#F0EEE4]">
                 <li className="py-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-[14px] font-semibold text-[#0E0E10]">{FUND_META.adminLabel}</p>
-                    <p className="font-mono text-[12px] text-[#737880] break-all">
+                    <p className="text-[14px] font-semibold text-[#202923]">{FUND_META.adminLabel}</p>
+                    <p className="font-mono text-[12px] text-[#66706A] break-all">
                       {fund?.admin ?? "—"}
                     </p>
                   </div>
-                  <span className="text-[12.5px] font-medium text-[#575B62]">
+                  <span className="text-[12.5px] font-medium text-[#4B544E]">
                     Administrator · creates requests
                   </span>
                 </li>
                 {(fund?.signatories ?? []).map((addr, i) => (
                   <li key={addr} className="py-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[14px] font-semibold text-[#0E0E10]">
+                      <p className="text-[14px] font-semibold text-[#202923]">
                         {(FUND_META.signatoryLabels as Record<string, string>)[`signatory${i + 1}`] ??
                           `Signatory ${i + 1}`}
                       </p>
-                      <p className="font-mono text-[12px] text-[#737880] break-all">{addr}</p>
+                      <p className="font-mono text-[12px] text-[#66706A] break-all">{addr}</p>
                     </div>
-                    <span className="text-[12.5px] font-medium text-[#0B6E75]">
+                    <span className="text-[12.5px] font-medium text-[#27664F]">
                       Designated signatory
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 rounded-[6px] bg-[#FDF5E6] px-3.5 py-2.5 text-[12.5px] text-[#A16207]">
+              <p className="mt-3 rounded-[6px] bg-[#F7EFDF] px-3.5 py-2.5 text-[12.5px] text-[#8A6428]">
                 {FUND_META.policyNote}
               </p>
             </div>
           </div>
 
           <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 sm:p-6 space-y-4">
-              <h2 className="text-[17px] font-semibold text-[#0E0E10]">
+            <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-4">
+              <h2 className="text-[17px] font-semibold text-[#202923]">
                 Allocation summary (USDC plan, display only)
               </h2>
-              <div className="flex h-2.5 w-full bg-[#E5E5E0] overflow-hidden rounded-[2px]" aria-hidden="true">
+              <div className="flex h-2.5 w-full bg-[#E7E3D6] overflow-hidden rounded-[2px]" aria-hidden="true">
                 {plan.map((p) => (
                   <div
                     key={p.label}
@@ -289,10 +289,10 @@ export function FundPage() {
                   />
                 ))}
               </div>
-              <ul className="divide-y divide-[#EEEEEA] text-[13.5px]">
+              <ul className="divide-y divide-[#F0EEE4] text-[13.5px]">
                 {plan.map((p) => (
                   <li key={p.label} className="py-2.5 flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-2.5 text-[#484C52]">
+                    <span className="flex items-center gap-2.5 text-[#3A453F]">
                       <span
                         className="inline-block w-2.5 h-2.5 rounded-[1px]"
                         style={{ backgroundColor: p.color }}
@@ -300,30 +300,30 @@ export function FundPage() {
                       />
                       {p.label}
                     </span>
-                    <span className="tabular-nums font-semibold text-[#0E0E10]">
+                    <span className="tabular-nums font-semibold text-[#202923]">
                       {formatAssetAmount(usdcAsset ?? assetForSac(""), p.assigned)} USDC
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="text-[12px] text-[#737880]">
+              <p className="text-[12px] text-[#66706A]">
                 Planning metadata — the contract enforces per-asset availability, not category
                 budgets.
               </p>
             </div>
 
-            <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 sm:p-6 space-y-3">
-              <h2 className="text-[17px] font-semibold text-[#0E0E10]">Governance note</h2>
-              <p className="text-[13.5px] leading-[1.6] text-[#575B62]">
+            <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-3">
+              <h2 className="text-[17px] font-semibold text-[#202923]">Governance note</h2>
+              <p className="text-[13.5px] leading-[1.6] text-[#4B544E]">
                 Every expenditure request drawn from this fund requires at least{" "}
-                <strong className="text-[#0E0E10]">{threshold} approvals</strong> from the{" "}
+                <strong className="text-[#202923]">{threshold} approvals</strong> from the{" "}
                 {fund?.signatories.length ?? 3} designated signatories before the contract
                 releases payment — the same rule for every approved stablecoin. The policy is
                 fixed at initialization; changing it requires a new fund contract.
               </p>
-              <p className="flex items-center gap-2 text-[12.5px] text-[#575B62]">
+              <p className="flex items-center gap-2 text-[12.5px] text-[#4B544E]">
                 <StellarMark className="w-3.5 h-3.5" /> Stellar Testnet
-                <span className="text-[#B7BCB4]">·</span>
+                <span className="text-[#B9C6BD]">·</span>
                 {(fund?.assets ?? []).map((sac) => assetForSac(sac).code).join(" · ") || "Testnet assets"}
               </p>
             </div>

@@ -148,19 +148,19 @@ export function NewDisbursementPage() {
       title="Requests"
       breadcrumb={
         <>
-          <Link to="/disbursements" className="hover:text-[#0E0E10]">
+          <Link to="/disbursements" className="hover:text-[#202923]">
             Requests
           </Link>{" "}
-          / <span className="font-medium text-[#0E0E10]">New request</span>
+          / <span className="font-medium text-[#202923]">New request</span>
         </>
       }
     >
       <div className="space-y-6">
         <div className="space-y-1.5">
-          <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#0E0E10]">
+          <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#202923]">
             Create a disbursement request
           </h1>
-          <p className="text-[14.5px] text-[#575B62] max-w-2xl">
+          <p className="text-[14.5px] text-[#4B544E] max-w-2xl">
             Submitting reserves the amount from the selected asset&apos;s available balance. The
             request — including its asset — is frozen once created and awaits {threshold} of{" "}
             {fund?.signatories.length ?? 3} signatory approvals on-chain.
@@ -170,8 +170,8 @@ export function NewDisbursementPage() {
         <TestnetNotice compact />
 
         {role.kind === "disconnected" && (
-          <div className="max-w-xl rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 space-y-4">
-            <p className="text-[13.5px] leading-[1.6] text-[#484C52]">
+          <div className="max-w-xl rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 space-y-4">
+            <p className="text-[13.5px] leading-[1.6] text-[#3A453F]">
               Connect the <strong>{FUND_META.adminLabel}</strong> wallet to create a request — the
               contract only accepts requests signed by the configured administrator
               {fund ? (
@@ -193,7 +193,7 @@ export function NewDisbursementPage() {
             <ErrorLine
               message={`Connected wallet ${shortAddr(wallet.address ?? "", 5)} is not the fund administrator. Request creation is restricted to the administrator wallet.`}
             />
-            <p className="text-[13.5px] text-[#575B62]">
+            <p className="text-[13.5px] text-[#4B544E]">
               Signatories approve from the request page. Executing a fully-approved payment is
               permissionless — any connected wallet can submit it.
             </p>
@@ -202,7 +202,7 @@ export function NewDisbursementPage() {
 
         {role.kind === "admin" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-7 rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 sm:p-6 space-y-5">
+            <div className="lg:col-span-7 rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-5">
               <div className="space-y-2">
                 <FieldLabel htmlFor="asset">Settlement asset (from the contract allowlist)</FieldLabel>
                 <select
@@ -221,9 +221,9 @@ export function NewDisbursementPage() {
                   })}
                 </select>
                 {selectedAsset && (
-                  <div className="rounded-[6px] bg-[#F7F7F5] px-3.5 py-2.5 text-[12px] leading-[1.55] text-[#575B62]">
+                  <div className="rounded-[6px] bg-[#F7F6F0] px-3.5 py-2.5 text-[12px] leading-[1.55] text-[#4B544E]">
                     <p>
-                      <span className="font-semibold text-[#0E0E10]">{selectedAsset.code}</span> ·{" "}
+                      <span className="font-semibold text-[#202923]">{selectedAsset.code}</span> ·{" "}
                       {selectedAsset.name} · {selectedAsset.fiatCurrency} · {selectedAsset.network}
                     </p>
                     <p className="font-mono text-[11px] break-all">
@@ -248,7 +248,7 @@ export function NewDisbursementPage() {
                     </option>
                   ))}
                 </select>
-                <p className="text-[12px] text-[#737880]">
+                <p className="text-[12px] text-[#66706A]">
                   A closed on-chain enum — the contract validates it itself.
                 </p>
               </div>
@@ -274,7 +274,7 @@ export function NewDisbursementPage() {
                   onChange={(e) => setAmountText(e.target.value)}
                   className={`${MONO_INPUT_CLASSES} tabular-nums`}
                 />
-                <p className="text-[12px] text-[#737880]">
+                <p className="text-[12px] text-[#66706A]">
                   Up to {selectedAsset?.decimals ?? 7} decimal places, validated for the selected
                   asset.
                 </p>
@@ -293,14 +293,14 @@ export function NewDisbursementPage() {
                   <p
                     className={`rounded-[6px] px-3.5 py-2.5 text-[12px] leading-[1.5] ${
                       recipientCheck.hasTrustline && recipientCheck.authorized !== false
-                        ? "bg-[#E8F5F6] text-[#0B6E75]"
-                        : "bg-[#FDF5E6] text-[#A16207]"
+                        ? "bg-[#DDE8DF] text-[#27664F]"
+                        : "bg-[#F7EFDF] text-[#8A6428]"
                     }`}
                   >
                     {recipientCheck.message}
                   </p>
                 )}
-                <p className="text-[12px] text-[#737880]">
+                <p className="text-[12px] text-[#66706A]">
                   Must be a valid Stellar account (G…). It cannot be the fund contract itself.
                 </p>
               </div>
@@ -334,51 +334,51 @@ export function NewDisbursementPage() {
             </div>
 
             <div className="lg:col-span-5 space-y-4">
-              <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 sm:p-6 space-y-4">
-                <h2 className="text-[17px] font-semibold text-[#0E0E10] border-b border-[#E5E5E0] pb-3">
+              <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-4">
+                <h2 className="text-[17px] font-semibold text-[#202923] border-b border-[#E7E3D6] pb-3">
                   Review before submitting
                 </h2>
                 <dl className="space-y-2.5 text-[13.5px]">
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#575B62]">Asset</dt>
-                    <dd className="text-[#0E0E10] font-semibold">
+                    <dt className="text-[#4B544E]">Asset</dt>
+                    <dd className="text-[#202923] font-semibold">
                       {selectedAsset ? `${selectedAsset.code} — ${selectedAsset.name}` : "—"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#575B62]">Category</dt>
-                    <dd className="text-[#0E0E10]">
+                    <dt className="text-[#4B544E]">Category</dt>
+                    <dd className="text-[#202923]">
                       {CATEGORY_LABELS[Category[category] ?? "Other"] ?? "Other"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#575B62]">Amount</dt>
-                    <dd className="font-mono font-medium tabular-nums text-[#0E0E10]">
+                    <dt className="text-[#4B544E]">Amount</dt>
+                    <dd className="font-mono font-medium tabular-nums text-[#202923]">
                       {parsedAmount.ok && selectedAsset
                         ? formatAssetWithCode(selectedAsset, parsedAmount.value)
                         : "—"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#575B62]">Recipient</dt>
-                    <dd className="font-mono text-[12px] text-[#0E0E10]">
+                    <dt className="text-[#4B544E]">Recipient</dt>
+                    <dd className="font-mono text-[12px] text-[#202923]">
                       {recipient.trim() ? shortAddr(recipient.trim(), 6) : "—"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#575B62]">Purpose</dt>
-                    <dd className="mt-0.5 text-[#0E0E10]">{purpose.trim() || "—"}</dd>
+                    <dt className="text-[#4B544E]">Purpose</dt>
+                    <dd className="mt-0.5 text-[#202923]">{purpose.trim() || "—"}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#575B62]">Resolution ref</dt>
-                    <dd className="font-mono text-[12px] text-[#0E0E10]">
+                    <dt className="text-[#4B544E]">Resolution ref</dt>
+                    <dd className="font-mono text-[12px] text-[#202923]">
                       {resolution.trim() || "—"}
                     </dd>
                   </div>
                 </dl>
 
                 {errors.length > 0 && (
-                  <ul className="space-y-1 rounded-[6px] border border-[#EAD9AE] bg-[#FDF5E6] px-3.5 py-2.5 text-[12.5px] text-[#A16207]">
+                  <ul className="space-y-1 rounded-[6px] border border-[#E9DCC2] bg-[#F7EFDF] px-3.5 py-2.5 text-[12.5px] text-[#8A6428]">
                     {errors.map((e) => (
                       <li key={e}>• {e}</li>
                     ))}
@@ -388,7 +388,7 @@ export function NewDisbursementPage() {
                 <Button className="w-full" onClick={() => void submit()} disabled={!ready} busy={busy}>
                   Submit to contract — wallet will sign
                 </Button>
-                <p className="text-[12px] leading-[1.5] text-[#737880]">
+                <p className="text-[12px] leading-[1.5] text-[#66706A]">
                   Submitting reserves {parsedAmount.ok && selectedAsset ? formatAssetAmount(selectedAsset, parsedAmount.value) : "the amount"}{" "}
                   {selectedAsset?.code ?? ""} and freezes the record. It then awaits {threshold}{" "}
                   signatory approval(s) before anyone can execute it.

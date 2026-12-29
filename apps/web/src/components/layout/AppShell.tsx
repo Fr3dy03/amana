@@ -80,7 +80,7 @@ function WalletBlock() {
           <Wallet className="w-3.5 h-3.5" aria-hidden="true" />
           Connect wallet
         </Button>
-        <p className="text-[11.5px] leading-snug text-[#737880]">
+        <p className="text-[11.5px] leading-snug text-[#66706A]">
           Signatory and administrator actions require a connected Testnet wallet.
         </p>
       </div>
@@ -90,17 +90,17 @@ function WalletBlock() {
   return (
     <div className="flex items-center justify-between gap-2 px-1">
       <div className="min-w-0">
-        <p className="font-mono text-[12px] text-[#0E0E10] truncate">
+        <p className="font-mono text-[12px] text-[#202923] truncate">
           {shortAddr(wallet.address, 5)}
         </p>
-        <p className="text-[11.5px] text-[#575B62] truncate">{roleLabel} · Testnet</p>
+        <p className="text-[11.5px] text-[#4B544E] truncate">{roleLabel} · Testnet</p>
       </div>
       <button
         type="button"
         onClick={() => void wallet.disconnect()}
         aria-label="Disconnect wallet"
         title="Disconnect wallet"
-        className="p-1.5 rounded-[6px] text-[#575B62] hover:text-[#0E0E10] hover:bg-[#ECECE8] cursor-pointer"
+        className="p-1.5 rounded-[6px] text-[#4B544E] hover:text-[#202923] hover:bg-[#EDEAE0] cursor-pointer"
       >
         <LogOut className="w-4 h-4" aria-hidden="true" />
       </button>
@@ -120,24 +120,24 @@ export function AppShell({ title, breadcrumb, actions, children }: AppShellProps
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#FFFFFF] border-r border-[#DDDDD7]">
-      <div className="px-5 pt-5 pb-4 border-b border-[#E5E5E0] space-y-4">
+    <div className="flex flex-col h-full bg-[#FDFCFA] border-r border-[#DDE8DF]">
+      <div className="px-5 pt-5 pb-4 border-b border-[#E7E3D6] space-y-4">
         <div className="flex items-center justify-between gap-2">
           <Link to="/" aria-label="Return to Amana landing page">
             <BrandLogo tone="dark" size="sm" />
           </Link>
           <button
             type="button"
-            className="lg:hidden p-1.5 text-[#575B62] hover:text-[#0E0E10] cursor-pointer"
+            className="lg:hidden p-1.5 text-[#4B544E] hover:text-[#202923] cursor-pointer"
             aria-label="Close workspace navigation"
             onClick={() => setDrawerOpen(false)}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="px-3.5 py-2.5 bg-[#ECECE8] border border-[#DDDDD7] rounded-[8px] space-y-0.5">
-          <p className="text-[11px] font-medium text-[#575B62]">Active fund</p>
-          <p className="text-[13px] font-semibold text-[#0E0E10] truncate">{FUND_META.shortName}</p>
+        <div className="px-3.5 py-2.5 bg-[#EDEAE0] border border-[#DDE8DF] rounded-[8px] space-y-0.5">
+          <p className="text-[11px] font-medium text-[#4B544E]">Active fund</p>
+          <p className="text-[13px] font-semibold text-[#202923] truncate">{FUND_META.shortName}</p>
         </div>
       </div>
 
@@ -152,12 +152,12 @@ export function AppShell({ title, breadcrumb, actions, children }: AppShellProps
               aria-current={active ? "page" : undefined}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-[7px] text-[13.5px] transition-colors whitespace-nowrap ${
                 active
-                  ? "bg-[#E8F5F6] text-[#0B6E75] font-semibold"
-                  : "text-[#484C52] hover:bg-[#F7F7F5] hover:text-[#0E0E10] font-medium"
+                  ? "bg-[#DDE8DF] text-[#27664F] font-semibold"
+                  : "text-[#3A453F] hover:bg-[#F7F6F0] hover:text-[#202923] font-medium"
               }`}
             >
               <Icon
-                className={`w-[16px] h-[16px] shrink-0 ${active ? "text-[#0B6E75]" : "text-[#737880]"}`}
+                className={`w-[16px] h-[16px] shrink-0 ${active ? "text-[#27664F]" : "text-[#66706A]"}`}
                 strokeWidth={active ? 2 : 1.7}
                 aria-hidden="true"
               />
@@ -167,9 +167,9 @@ export function AppShell({ title, breadcrumb, actions, children }: AppShellProps
         })}
       </nav>
 
-      <div className="px-3.5 py-4 border-t border-[#E5E5E0] space-y-3">
-        <div className="px-2.5 py-1.5 flex items-center gap-2 text-[11.5px] font-medium text-[#575B62]">
-          <StellarMark className="w-3.5 h-3.5 text-[#0B6E75]" />
+      <div className="px-3.5 py-4 border-t border-[#E7E3D6] space-y-3">
+        <div className="px-2.5 py-1.5 flex items-center gap-2 text-[11.5px] font-medium text-[#4B544E]">
+          <StellarMark className="w-3.5 h-3.5 text-[#27664F]" />
           <span>Live on Stellar Testnet</span>
         </div>
         <WalletBlock />
@@ -178,7 +178,7 @@ export function AppShell({ title, breadcrumb, actions, children }: AppShellProps
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F7F7F5] text-[#0E0E10]">
+    <div className="min-h-screen flex bg-[#F7F6F0] text-[#202923]">
       <aside className="hidden lg:block w-[244px] shrink-0 sticky top-0 h-screen no-print">
         {sidebarContent}
       </aside>
@@ -186,7 +186,7 @@ export function AppShell({ title, breadcrumb, actions, children }: AppShellProps
       {drawerOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex no-print">
           <div
-            className="fixed inset-0 bg-[#0E0E10]/40 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#202923]/40 backdrop-blur-[1px]"
             onClick={() => setDrawerOpen(false)}
             aria-hidden="true"
           />
@@ -197,23 +197,23 @@ export function AppShell({ title, breadcrumb, actions, children }: AppShellProps
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-[62px] bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#DDDDD7] px-4 sm:px-8 flex items-center justify-between gap-4 no-print">
+        <header className="sticky top-0 z-30 h-[62px] bg-[#FDFCFA]/95 backdrop-blur-md border-b border-[#DDE8DF] px-4 sm:px-8 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open workspace navigation"
-              className="lg:hidden inline-flex items-center justify-center w-9 h-9 text-[#0E0E10] hover:bg-[#ECECE8] rounded-[7px] cursor-pointer shrink-0"
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 text-[#202923] hover:bg-[#EDEAE0] rounded-[7px] cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="min-w-0 truncate text-[13.5px] text-[#575B62]">
-              {breadcrumb ?? <span className="font-medium text-[#0E0E10]">{title}</span>}
+            <div className="min-w-0 truncate text-[13.5px] text-[#4B544E]">
+              {breadcrumb ?? <span className="font-medium text-[#202923]">{title}</span>}
             </div>
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
-            <span className="hidden sm:inline-block text-[12px] text-[#575B62] whitespace-nowrap">
+            <span className="hidden sm:inline-block text-[12px] text-[#4B544E] whitespace-nowrap">
               Stellar Testnet
             </span>
             {actions}

@@ -7,7 +7,7 @@ const FAQ_ITEMS = [
     index: "01",
     question: "Is this handling real money?",
     answer:
-      "No. Amana runs on Stellar Testnet with test stablecoins (USDC and EURC) that have no monetary value. The transactions are real Testnet transactions — signed by real wallets and visible on Stellar Expert — but nothing here touches real funds.",
+      "No. Amana runs on Stellar Testnet with test stablecoins (USDC and EURC) that have no monetary value. The transactions are real Testnet transactions — signed with real Testnet keys and visible on Stellar Expert — but nothing here touches real funds.",
   },
   {
     index: "02",
@@ -25,7 +25,7 @@ const FAQ_ITEMS = [
     index: "04",
     question: "Do I need a wallet to inspect the books?",
     answer:
-      "No. The public verification page is read-only and requires no wallet or login. The activity trail can also be exported as CSV, and every record links to Stellar Expert.",
+      "No. The public verification page is read-only and requires no wallet or login. The activity trail can also be exported as CSV, and confirmed transactions link to Stellar Expert.",
   },
   {
     index: "05",
@@ -39,23 +39,23 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<string | null>("01");
 
   return (
-    <section id="faq" className="bg-[#F7F7F5] py-24 sm:py-28 border-t border-[#DDDDD7] scroll-mt-16">
+    <section id="faq" className="bg-[#F7F6F0] py-24 sm:py-28 border-t border-[#DDE8DF] scroll-mt-16">
       <div className="max-w-[960px] mx-auto px-5 sm:px-8 space-y-12">
         <Reveal>
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <h2 className="font-display text-[clamp(2rem,3.4vw,2.75rem)] font-semibold tracking-[-0.038em] text-[#0E0E10]">
+            <h2 className="font-display text-[clamp(2rem,3.4vw,2.75rem)] font-semibold tracking-[-0.038em] text-[#202923]">
               Questions, answered plainly.
             </h2>
-            <p className="text-[13.5px] text-[#575B62]">Testnet scope &amp; design choices</p>
+            <p className="text-[13.5px] text-[#4B544E]">Testnet scope &amp; design choices</p>
           </div>
         </Reveal>
 
         <Reveal delay={60}>
-          <div className="border-t border-[#C5C5BD]">
+          <div className="border-t border-[#C9D3CA]">
             {FAQ_ITEMS.map((item) => {
               const isOpen = openIndex === item.index;
               return (
-                <div key={item.index} className="border-b border-[#D6D6CF]">
+                <div key={item.index} className="border-b border-[#DDDCD0]">
                   <button
                     type="button"
                     aria-expanded={isOpen}
@@ -63,16 +63,16 @@ export function FaqSection() {
                     className="w-full py-6 flex items-center justify-between gap-6 text-left cursor-pointer group"
                   >
                     <span className="flex items-baseline gap-4 sm:gap-6">
-                      <span className="font-mono text-[12px] text-[#737880] tabular-nums shrink-0">
+                      <span className="font-mono text-[12px] text-[#66706A] tabular-nums shrink-0">
                         {item.index}
                       </span>
-                      <span className="text-[16px] sm:text-[17.5px] font-semibold text-[#0E0E10] group-hover:text-[#D93B1E] transition-colors">
+                      <span className="text-[16px] sm:text-[17.5px] font-semibold text-[#202923] group-hover:text-[#27664F] transition-colors">
                         {item.question}
                       </span>
                     </span>
                     <span
                       className={`shrink-0 transition-colors ${
-                        isOpen ? "text-[#D93B1E]" : "text-[#575B62] group-hover:text-[#0E0E10]"
+                        isOpen ? "text-[#27664F]" : "text-[#4B544E] group-hover:text-[#202923]"
                       }`}
                     >
                       {isOpen ? (
@@ -83,7 +83,7 @@ export function FaqSection() {
                     </span>
                   </button>
                   {isOpen && (
-                    <p className="pb-6 pl-9 sm:pl-12 pr-8 text-[15px] leading-[1.68] text-[#575B62] max-w-[64ch] animate-amana-in">
+                    <p className="pb-6 pl-9 sm:pl-12 pr-8 text-[15px] leading-[1.68] text-[#4B544E] max-w-[64ch] animate-amana-in">
                       {item.answer}
                     </p>
                   )}
