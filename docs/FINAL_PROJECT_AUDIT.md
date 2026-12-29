@@ -38,6 +38,7 @@ based on an unverified assumption.
 | Rust unit tests | `cargo test` | **23 passed, 0 failed** |
 | Rust Wasm integration tests | `cargo test --features wasm-tests` | **2 passed, 0 failed** (`wasm_artifact_multi_asset_lifecycle`, `wasm_artifact_rejects_unapproved_asset`) |
 | Clippy | `cargo clippy --all-targets` | exit 0; 3 `too_many_arguments` warnings on contract entrypoints (Soroban interface), no errors |
+| Contract Wasm rebuild | `npm run contract:build` | pass; rebuilt `amana_fund.wasm` is 19,596 bytes with sha256 `3c06be88…6ab2e205`, equal to the deployed Wasm |
 | Frontend typecheck | `npm run typecheck` | pass, exit 0 |
 | Frontend production build | `npm run build` | pass, exit 0 (Vite built in ~1.6–2.7 s; chunk-size warning only) |
 | On-chain re-verification | `npm run e2e:verify` | **ALL CHECKS PASSED**: contract state, USDC/EURC metadata (SAC symbol/decimals), per-asset invariants, every recorded transaction hash (all SUCCESS, ledgers 6502427–6502821) |
