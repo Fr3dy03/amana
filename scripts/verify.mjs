@@ -1,33 +1,34 @@
-// AMANA — read-only on-chain verification (no keys, no wallet required).
+// AMANA — read-only multi-asset on-chain verification (no keys, no wallet).
 //
-// Re-reads the deployed contract state, checks the accounting invariants,
+// Re-reads the deployed contract state, checks the asset allowlist and token
+// metadata, verifies the accounting invariants independently for each asset,
 // lists disbursements + approvals, and re-fetches every recorded transaction
 // hash from Stellar RPC to confirm SUCCESS status.
 //
 // Usage: node scripts/verify.mjs   (exits non-zero on any mismatch)
 
-import { rpc } from "@stellar/stellar-sdk";
+import { rpc, Account, TransactionBuilder, Operation, BASE_FEE, scValToNative, Address } from "@stellar/stellar-sdk";
 import { Client } from "@amana/contract-client";
+import { existsSync, readFileSync } from "node:fs";
 import {
   RPC_URL,
   NETWORK_PASSPHRASE,
+  ASSETS,
   USDC_SAC,
-  USDC_CODE,
-  USDC_ISSUER,
+  EURC_SAC,
   ONE_USDC,
   readDeployment,
   DEMO_RUN_PATH,
-  formatUsdc,
+  formatUnits,
   explorerTx,
   explorerContract,
+  assetBySac,
 } from "./lib/common.mjs";
-import { existsSync, readFileSync } from "node:fs";
 
-const status = (ok) => (ok ? "PASS" : "FAIL");
 let failures = 0;
 function check(label, cond, detail = "") {
   if (!cond) failures += 1;
-  console.log(`  [${status(cond)}] ${label}${detail ? ` — ${detail}` : ""}`);
+  console.log(`  [${cond ? "PASS" : "FAIL"}] ${label}${detail ? ` — ${detail}` : ""}`);
 }
 
 async function viewResult(promise) {
@@ -40,17 +41,25 @@ async function viewResult(promise) {
   return res;
 }
 
+/** Simulate a read-only contract call on any contract (used for SAC metadata). */
+async function simulateView(server, source, contractId, fn, args = []) {
+  const account = new Account(source, "0");
+  const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: NETWORK_PASSPHRASE })
+    .addOperation(Operation.invokeContractFunction({ contract: contractId, function: fn, args }))
+    .setTimeout(30)
+    .build();
+  const sim = await server.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(sim)) throw new Error(`${fn} simulation error: ${sim.error}`);
+  return scValToNative(sim.result.retval);
+}
+
 async function main() {
   const dep = readDeployment();
   const contractId = dep.contractId;
   const server = new rpc.Server(RPC_URL);
-  const client = new Client({
-    contractId,
-    rpcUrl: RPC_URL,
-    networkPassphrase: NETWORK_PASSPHRASE,
-  });
+  const client = new Client({ contractId, rpcUrl: RPC_URL, networkPassphrase: NETWORK_PASSPHRASE });
 
-  console.log("=== AMANA on-chain verification ===");
+  console.log("=== AMANA multi-asset on-chain verification ===");
   console.log(`Contract: ${contractId}`);
   console.log(`Explorer: ${explorerContract(contractId)}`);
 
@@ -59,68 +68,140 @@ async function main() {
   console.log("\n[fund]");
   check("fund_id present", typeof fund.fund_id === "string" && fund.fund_id.length > 0, fund.fund_id);
   check("admin matches deployment", fund.admin === dep.accounts.admin);
-  check("token is official Testnet USDC SAC", fund.token === USDC_SAC, fund.token);
-  check("signatories match deployment", fund.signatories.length === 3 &&
-    fund.signatories.includes(dep.accounts.signatory1) &&
-    fund.signatories.includes(dep.accounts.signatory2) &&
-    fund.signatories.includes(dep.accounts.signatory3));
+  check(
+    "asset allowlist is exactly [USDC SAC, EURC SAC]",
+    fund.assets.length === 2 && fund.assets.includes(USDC_SAC) && fund.assets.includes(EURC_SAC),
+    fund.assets.join(", "),
+  );
+  check(
+    "signatories match deployment",
+    fund.signatories.length === 3 &&
+      fund.signatories.includes(dep.accounts.signatory1) &&
+      fund.signatories.includes(dep.accounts.signatory2) &&
+      fund.signatories.includes(dep.accounts.signatory3),
+  );
   check("threshold is 2-of-3", fund.threshold === 2 && fund.signatories.length === 3);
-  console.log(`  Token: ${USDC_CODE} (issuer ${USDC_ISSUER})`);
 
-  // 2) Live stats vs token contract balance.
+  // 2) Verified asset metadata (SAC on-chain reads).
+  console.log("\n[assets]");
+  for (const asset of ASSETS) {
+    const symbol = await simulateView(server, dep.accounts.admin, asset.sacAddress, "symbol");
+    const decimals = await simulateView(server, dep.accounts.admin, asset.sacAddress, "decimals");
+    const name = await simulateView(server, dep.accounts.admin, asset.sacAddress, "name");
+    check(`${asset.code} SAC symbol == ${asset.code}`, symbol === asset.code, String(symbol));
+    check(`${asset.code} SAC decimals == ${asset.decimals}`, decimals === asset.decimals, String(decimals));
+    check(
+      `${asset.code} SAC name contains issuer`,
+      typeof name === "string" && name.includes(asset.issuer),
+      String(name),
+    );
+    check(
+      `${asset.code} is registered in deployment.assets with matching SAC`,
+      (dep.assets ?? []).some((a) => a.sacAddress === asset.sacAddress && a.decimals === asset.decimals),
+    );
+    console.log(`      ${asset.code}: issuer ${asset.issuer} · SAC ${asset.sacAddress}`);
+  }
+
+  // 3) Per-asset accounting invariants vs live SAC balances.
   const stats = await viewResult(client.get_stats());
   console.log("\n[accounting]");
-  console.log(`  Token balance: ${formatUsdc(stats.token_balance)} USDC`);
-  console.log(`  Reserved: ${formatUsdc(stats.reserved)} USDC | Available: ${formatUsdc(stats.available)} USDC`);
-  console.log(`  Total deposited: ${formatUsdc(stats.total_deposited)} | Total paid: ${formatUsdc(stats.total_paid)}`);
-  check("available == balance - reserved", stats.available === stats.token_balance - stats.reserved);
-  check("balance >= reserved", stats.token_balance >= stats.reserved);
+  check("get_stats returns one entry per approved asset", stats.length === 2, `${stats.length} entries`);
 
-  // 3) Disbursement records and accounting reconciliation.
-  const count = Number(stats.disbursement_count);
+  // Load all disbursement records once.
   const all = [];
-  for (let start = 1; start <= count; start += 50) {
-    const page = await viewResult(client.list_disbursements({ start_id: BigInt(start), limit: 50 }));
+  let started = 1;
+  for (;;) {
+    const page = await viewResult(client.list_disbursements({ start_id: BigInt(started), limit: 50 }));
+    if (page.length === 0) break;
     all.push(...page);
+    // list_disbursements walks ids up to the counter; stop when a page is short.
+    if (page.length < 50) break;
+    started += page.length;
   }
   console.log(`\n[disbursements] ${all.length} on-chain record(s)`);
-  let pendingSum = 0n;
-  let paidSum = 0n;
-  let pending = 0;
-  let paid = 0;
-  for (const d of all) {
-    const approvers = await viewResult(client.get_approvals({ request_id: d.id }));
-    const st = ["Pending", "Paid", "Cancelled"][d.status] ?? `?(${d.status})`;
-    console.log(
-      `  #${d.id} ${st} — ${formatUsdc(d.amount)} USDC — cat=${d.category} — approvals ${approvers.length}/${fund.threshold} — ref=${d.resolution_ref}`,
+
+  for (const asset of ASSETS) {
+    const st = stats.find((s) => s.asset === asset.sacAddress);
+    if (!st) {
+      check(`${asset.code} has an accounting entry`, false);
+      continue;
+    }
+    const sacBalance = await simulateView(
+      server,
+      dep.accounts.admin,
+      asset.sacAddress,
+      "balance",
+      [new Address(contractId).toScVal()],
     );
-    console.log(`      recipient ${d.recipient}`);
-    if (d.status === 0) {
-      pending += 1;
-      pendingSum += d.amount;
-    } else if (d.status === 1) {
-      paid += 1;
-      paidSum += d.amount;
+    console.log(
+      `  ${asset.code}: balance ${formatUnits(st.token_balance, 7)} · reserved ${formatUnits(st.reserved, 7)} · available ${formatUnits(st.available, 7)} · deposited ${formatUnits(st.total_deposited, 7)} · paid ${formatUnits(st.total_paid, 7)}`,
+    );
+    check(`${asset.code} live balance == SAC balance(contract)`, BigInt(sacBalance) === BigInt(st.token_balance));
+    check(`${asset.code} available == balance - reserved`, st.available === st.token_balance - st.reserved);
+    check(`${asset.code} balance >= reserved`, st.token_balance >= st.reserved);
+    check(`${asset.code} reserved >= 0 and paid >= 0`, st.reserved >= 0n && st.total_paid >= 0n);
+
+    const records = all.filter((d) => d.asset === asset.sacAddress);
+    let pendingSum = 0n;
+    let paidSum = 0n;
+    let pending = 0;
+    let paid = 0;
+    for (const d of records) {
+      const approvers = await viewResult(client.get_approvals({ request_id: d.id }));
+      const statusName = ["Pending", "Paid", "Cancelled"][d.status] ?? `?(${d.status})`;
+      console.log(
+        `    #${d.id} ${statusName} — ${formatUnits(d.amount, 7)} ${asset.code} — cat=${d.category} — approvals ${approvers.length}/${fund.threshold} — ref=${d.resolution_ref}`,
+      );
+      if (d.status === 0) {
+        pending += 1;
+        pendingSum += d.amount;
+      } else if (d.status === 1) {
+        paid += 1;
+        paidSum += d.amount;
+      }
+    }
+    check(
+      `${asset.code} reserved == sum of pending amounts`,
+      pendingSum === st.reserved,
+      `${formatUnits(pendingSum, 7)} vs ${formatUnits(st.reserved, 7)}`,
+    );
+    check(
+      `${asset.code} total_paid == sum of paid amounts`,
+      paidSum === st.total_paid,
+      `${formatUnits(paidSum, 7)} vs ${formatUnits(st.total_paid, 7)}`,
+    );
+    check(`${asset.code} pending/paid counters match records`, pending === st.pending_count && paid === st.paid_count);
+    const unattributed = st.token_balance - (st.total_deposited - st.total_paid);
+    if (unattributed !== 0n) {
+      console.log(`    note: unattributed ${asset.code} balance = ${formatUnits(unattributed, 7)} (direct transfer outside deposit())`);
     }
   }
-  check("reserved == sum of pending amounts", pendingSum === stats.reserved, `${formatUsdc(pendingSum)} vs ${formatUsdc(stats.reserved)}`);
-  check("total_paid == sum of paid amounts", paidSum === stats.total_paid, `${formatUsdc(paidSum)} vs ${formatUsdc(stats.total_paid)}`);
-  check("pending/paid counters match records", pending === stats.pending_count && paid === stats.paid_count);
+  check("no disbursement uses an unapproved asset", all.every((d) => assetBySac(d.asset) !== null));
 
   // 4) Re-fetch every recorded tx hash from RPC.
   const hashes = new Map();
   const addHash = (label, hash) => {
-    if (hash) hashes.set(hash, label);
+    if (typeof hash === "string" && /^[0-9a-f]{64}$/.test(hash)) hashes.set(hash, label);
   };
   addHash("upload-wasm", dep.uploadWasmTxHash);
   addHash("deploy-contract", dep.deployTxHash);
   addHash("initialize", dep.initializeTxHash);
-  for (const [k, v] of Object.entries(dep.demo ?? {})) {
-    if (k.endsWith("TxHash") && typeof v === "string") addHash(`demo:${k}`, v);
+  const demo = dep.demo ?? {};
+  addHash("demo:swap", demo.swapTxHash);
+  for (const [role, map] of Object.entries(demo.trustlines ?? {})) {
+    for (const [code, hash] of Object.entries(map ?? {})) {
+      addHash(`trustline:${role}:${code}`, hash);
+    }
   }
+  for (const [code, rec] of Object.entries(demo.deposits ?? {})) {
+    addHash(`deposit:${code}`, rec?.txHash);
+  }
+  for (const s of demo.eurcSweeps ?? []) addHash(`eurc-sweep:${s.index}`, s.txHash);
   if (existsSync(DEMO_RUN_PATH)) {
     const run = JSON.parse(readFileSync(DEMO_RUN_PATH, "utf8"));
-    for (const [k, v] of Object.entries(run.summary?.txHashes ?? {})) addHash(`scenario:${k}`, v);
+    for (const [name, sc] of Object.entries(run.scenarios ?? {})) {
+      for (const [k, v] of Object.entries(sc.txHashes ?? {})) addHash(`${name}:${k}`, v);
+    }
   }
   console.log(`\n[transactions] re-checking ${hashes.size} recorded hash(es) via RPC`);
   for (const [hash, label] of hashes) {
@@ -128,6 +209,33 @@ async function main() {
     const ok = tx.status === "SUCCESS";
     check(`${label} ${hash.slice(0, 10)}… → ${tx.status}`, ok, ok ? `ledger ${tx.ledger}` : "");
     if (ok) console.log(`      ${explorerTx(hash)}`);
+  }
+
+  // 5) Demo scenario expectations (when recorded).
+  if (existsSync(DEMO_RUN_PATH)) {
+    const run = JSON.parse(readFileSync(DEMO_RUN_PATH, "utf8"));
+    console.log("\n[demo scenarios]");
+    for (const [name, sc] of Object.entries(run.scenarios ?? {})) {
+      console.log(`  ${name}: ${sc.status ?? "unknown"}${sc.reason ? ` — ${sc.reason}` : ""}`);
+    }
+    const usdcRec = run.scenarios?.usdc;
+    if (usdcRec?.status === "completed") {
+      const usdcStat = stats.find((s) => s.asset === USDC_SAC);
+      check(
+        "USDC scenario: contract USDC == recorded post-payment balance",
+        formatUnits(usdcStat.token_balance, 7) === usdcRec.balances.contractAfter,
+        `${formatUnits(usdcStat.token_balance, 7)} vs ${usdcRec.balances.contractAfter}`,
+      );
+    }
+    const eurcRec = run.scenarios?.eurc;
+    if (eurcRec?.status === "completed") {
+      const eurcStat = stats.find((s) => s.asset === EURC_SAC);
+      check(
+        "EURC scenario: contract EURC == recorded post-payment balance",
+        formatUnits(eurcStat.token_balance, 7) === eurcRec.balances.contractAfter,
+        `${formatUnits(eurcStat.token_balance, 7)} vs ${eurcRec.balances.contractAfter}`,
+      );
+    }
   }
 
   console.log(failures === 0 ? "\nALL CHECKS PASSED" : `\n${failures} CHECK(S) FAILED`);

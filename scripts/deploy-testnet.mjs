@@ -1,4 +1,4 @@
-// AMANA — deploy the amana_fund contract to Stellar Testnet and initialize it.
+// AMANA — deploy the multi-asset amana_fund contract to Stellar Testnet and initialize it.
 //
 // Prerequisites:
 //   1. `npm run contract:build` (writes the Wasm artifact)
@@ -21,9 +21,9 @@ import {
   WASM_PATH,
   RPC_URL,
   NETWORK_PASSPHRASE,
-  USDC_CODE,
-  USDC_ISSUER,
+  ASSETS,
   USDC_SAC,
+  EURC_SAC,
   EXPLORER_BASE,
   keypairFromCli,
   sha256Hex,
@@ -55,7 +55,6 @@ async function main() {
   const s3 = keypairFromCli("amana-s3");
   const recipient = keypairFromCli("amana-recipient");
   const signer = basicNodeSigner(admin, NETWORK_PASSPHRASE);
-  const server = new rpc.Server(RPC_URL);
 
   // 1) Upload the Wasm (content-addressed by sha256).
   log("upload", "Uploading Wasm to Testnet...");
@@ -89,11 +88,12 @@ async function main() {
   log("deploy", `Contract ID: ${contractId}`);
   log("deploy", explorerTx(deployTxHash));
 
-  // 3) Initialize the fund: admin, USDC SAC, signatories, threshold 2-of-3.
-  log("init", "Initializing fund (admin, USDC SAC, 3 signatories, threshold 2)...");
+  // 3) Initialize the fund: admin, immutable asset allowlist (USDC + EURC SACs),
+  //    signatories, threshold 2-of-3.
+  log("init", "Initializing fund (admin, [USDC SAC, EURC SAC], 3 signatories, threshold 2)...");
   const initTx = await deployedClient.initialize({
     admin: admin.publicKey(),
-    token: USDC_SAC,
+    assets: [USDC_SAC, EURC_SAC],
     fund_id: FUND_ID,
     signatories: [s1.publicKey(), s2.publicKey(), s3.publicKey()],
     threshold: THRESHOLD,
@@ -107,7 +107,13 @@ async function main() {
   if (fund.admin !== admin.publicKey()) throw new Error("admin mismatch after init");
   if (fund.threshold !== THRESHOLD) throw new Error("threshold mismatch after init");
   if (fund.signatories.length !== 3) throw new Error("signatory count mismatch after init");
-  log("check", `Fund ${fund.fund_id} verified on-chain: 3 signatories, threshold ${fund.threshold}`);
+  if (fund.assets.length !== 2 || !fund.assets.includes(USDC_SAC) || !fund.assets.includes(EURC_SAC)) {
+    throw new Error("asset allowlist mismatch after init");
+  }
+  log(
+    "check",
+    `Fund ${fund.fund_id} verified on-chain: 3 signatories, threshold ${fund.threshold}, assets=${fund.assets.join(", ")}`,
+  );
 
   const deployment = {
     network: "testnet",
@@ -123,12 +129,11 @@ async function main() {
     uploadWasmTxHash,
     deployTxHash,
     initializeTxHash,
-    token: {
-      code: USDC_CODE,
-      issuer: USDC_ISSUER,
-      sacContractId: USDC_SAC,
-      note: "Official Stellar Testnet USDC (Circle issuer); no Amana token is issued.",
-    },
+    assets: ASSETS.map((a) => ({
+      ...a,
+      network: "testnet",
+      enabled: true,
+    })),
     accounts: {
       admin: admin.publicKey(),
       signatory1: s1.publicKey(),
@@ -141,6 +146,8 @@ async function main() {
       signatories: 3,
       note: "Demonstration setting (2-of-3) — not a legal prescription for any jurisdiction.",
       signerRotation: "Not supported in this MVP: the policy is fixed at initialize.",
+      assetPolicy:
+        "Immutable allowlist fixed at initialize; enabling/disabling an asset requires a new deployment.",
     },
     links: {
       contract: explorerContract(contractId),

@@ -17,13 +17,83 @@ export const NETWORK_PASSPHRASE = Networks.TESTNET;
 export const EXPLORER_BASE = "https://stellar.expert/explorer/testnet";
 
 // Official Stellar Testnet USDC (Circle) — re-verified against the network
-// before deployment by scripts/verify.mjs (SAC decimals()/symbol()).
+// before deployment by scripts/verify.mjs (SAC decimals()/symbol()/name()).
 export const USDC_CODE = "USDC";
 export const USDC_ISSUER = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
 export const USDC_SAC = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
 
-/** 1 USDC in base units (7 decimals, i128-safe BigInt). */
+// Official Stellar Testnet EURC (Circle) — SAC derived via
+// `stellar contract id asset --asset EURC:<issuer> --network testnet`.
+export const EURC_CODE = "EURC";
+export const EURC_ISSUER = "GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO";
+export const EURC_SAC = "CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ";
+
+/** 1 unit in base units for the approved assets (7 decimals, verified on-chain). */
 export const ONE_USDC = 10_000_000n;
+export const ONE_EURC = 10_000_000n;
+
+/** Testnet-only issuer flags observed on Horizon (2026-12-29) for documentation. */
+export const USDC_ISSUER_FLAGS = {
+  authRequired: false,
+  authRevocable: true,
+  authImmutable: false,
+  clawbackEnabled: false,
+};
+export const EURC_ISSUER_FLAGS = {
+  authRequired: false,
+  authRevocable: false,
+  authImmutable: false,
+  clawbackEnabled: false,
+};
+
+/**
+ * Verified asset registry for the Testnet demo. Authorisation always uses the
+ * SAC address (`sacAddress`); codes are display metadata only.
+ */
+export const ASSETS = [
+  {
+    assetId: "USDC",
+    code: USDC_CODE,
+    name: "USD Coin",
+    issuer: USDC_ISSUER,
+    sacAddress: USDC_SAC,
+    network: "testnet",
+    decimals: 7,
+    fiatCurrency: "USD",
+    enabled: true,
+    explorerUrl: `${EXPLORER_BASE}/asset/USDC-${USDC_ISSUER}`,
+    issuerRiskMetadata: {
+      ...USDC_ISSUER_FLAGS,
+      issuerControlled: true,
+      note: "Issuer-controlled asset: the issuer can freeze/deauthorise a holder (auth revocable is enabled). Amana does not guarantee redeemability or a peg.",
+    },
+  },
+  {
+    assetId: "EURC",
+    code: EURC_CODE,
+    name: "Euro Coin",
+    issuer: EURC_ISSUER,
+    sacAddress: EURC_SAC,
+    network: "testnet",
+    decimals: 7,
+    fiatCurrency: "EUR",
+    enabled: true,
+    explorerUrl: `${EXPLORER_BASE}/asset/EURC-${EURC_ISSUER}`,
+    issuerRiskMetadata: {
+      ...EURC_ISSUER_FLAGS,
+      issuerControlled: true,
+      note: "Issuer-controlled asset: the issuer sets account authorisation policy. Amana does not guarantee redeemability or a peg.",
+    },
+  },
+];
+
+export function assetBySac(sac) {
+  return ASSETS.find((a) => a.sacAddress === sac) ?? null;
+}
+
+export function assetByCode(code) {
+  return ASSETS.find((a) => a.code === code) ?? null;
+}
 
 export const WASM_PATH = join(
   ROOT,
@@ -37,25 +107,38 @@ export const WASM_PATH = join(
 export const DEPLOYMENT_PATH = join(ROOT, "deployments", "testnet", "deployment.json");
 export const DEMO_RUN_PATH = join(ROOT, "deployments", "testnet", "demo-run.json");
 
-/** Format base units as a human USDC string using BigInt math only. */
-export function formatUsdc(baseUnits) {
+/** Format base units as a human string with BigInt math only. */
+export function formatUnits(baseUnits, decimals = 7) {
   const v = BigInt(baseUnits);
+  const unit = 10n ** BigInt(decimals);
   const negative = v < 0n;
   const abs = negative ? -v : v;
-  const whole = abs / ONE_USDC;
-  const frac = (abs % ONE_USDC).toString().padStart(7, "0").replace(/0+$/, "");
+  const whole = abs / unit;
+  const frac = (abs % unit).toString().padStart(decimals, "0").replace(/0+$/, "");
   const body = frac.length > 0 ? `${whole}.${frac}` : `${whole}`;
   return negative ? `-${body}` : body;
 }
 
+/** Parse a decimal string into base units (BigInt) for the given decimals. */
+export function parseUnits(text, decimals = 7) {
+  const trimmed = String(text).trim();
+  const pattern = new RegExp(`^(\\d+)(?:\\.(\\d{1,${decimals}}))?$`);
+  const m = pattern.exec(trimmed);
+  if (!m) throw new Error(`Invalid amount for ${decimals} decimals: ${text}`);
+  const unit = 10n ** BigInt(decimals);
+  const whole = BigInt(m[1]);
+  const frac = BigInt((m[2] ?? "").padEnd(decimals, "0"));
+  return whole * unit + frac;
+}
+
+/** Format base units as a human USDC string using BigInt math only. */
+export function formatUsdc(baseUnits) {
+  return formatUnits(baseUnits, 7);
+}
+
 /** Parse a decimal USDC string ("250", "250.5") into base units (BigInt). */
 export function parseUsdc(text) {
-  const trimmed = String(text).trim();
-  const m = /^(\d+)(?:\.(\d{1,7}))?$/.exec(trimmed);
-  if (!m) throw new Error(`Invalid USDC amount: ${text}`);
-  const whole = BigInt(m[1]);
-  const frac = BigInt((m[2] ?? "").padEnd(7, "0"));
-  return whole * ONE_USDC + frac;
+  return parseUnits(text, 7);
 }
 
 /** Resolve a disposable Testnet keypair from the Stellar CLI identity store. */
