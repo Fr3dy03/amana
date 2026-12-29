@@ -7,13 +7,13 @@ const FAQ_ITEMS = [
     index: "01",
     question: "Is this handling real money?",
     answer:
-      "No. Amana runs on Stellar Testnet with test USDC that has no monetary value. The transactions are real Testnet transactions — signed by real wallets and visible on Stellar Expert — but nothing here touches real funds.",
+      "No. Amana runs on Stellar Testnet with test stablecoins (USDC and EURC) that have no monetary value. The transactions are real Testnet transactions — signed by real wallets and visible on Stellar Expert — but nothing here touches real funds.",
   },
   {
     index: "02",
     question: "What does the smart contract actually enforce?",
     answer:
-      "The approval threshold, the stored recipient and amount, fund reservations, and replay protection. Below the threshold, execution is refused with ThresholdNotMet. A paid request can never be paid again, and there is no function that edits a request after it is created.",
+      "The approved asset allowlist, the approval threshold, the stored asset, recipient and amount, per-asset fund reservations, and replay protection. Below the threshold, execution is refused with ThresholdNotMet. A paid request can never be paid again, a request's asset can never be changed, and there is no function that edits a request after it is created.",
   },
   {
     index: "03",

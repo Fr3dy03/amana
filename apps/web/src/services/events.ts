@@ -16,6 +16,8 @@ export interface AuditEvent {
   ledger: number;
   closedAt: string;
   txHash: string;
+  /** SAC address of the asset involved (all financial events carry it). */
+  asset?: string;
   requestId?: bigint;
   amount?: bigint;
   actor?: string;
@@ -28,6 +30,7 @@ export interface AuditEvent {
   totalDeposited?: bigint;
   fundId?: string;
   actorRole?: string;
+  assetCount?: number;
 }
 
 export interface AuditTrailResult {
@@ -45,11 +48,26 @@ const KIND_BY_NAME: Record<string, AuditEventKind> = {
   DisbursementCancelled: "disbursement_cancelled",
 };
 
+type Raw = Record<string, unknown>;
+
+const asString = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
+const asBigInt = (v: unknown): bigint | undefined => {
+  if (typeof v === "bigint") return v;
+  if (typeof v === "number") return BigInt(v);
+  return undefined;
+};
+const asNumber = (v: unknown): number | undefined => {
+  if (typeof v === "number") return v;
+  if (typeof v === "bigint") return Number(v);
+  return undefined;
+};
+
 function toAuditEvent(ev: rpc.Api.EventResponse): AuditEvent | null {
   const parsed = readClient().parseEvent(ev.topic, ev.value);
   if (!parsed) return null;
   const kind = KIND_BY_NAME[parsed.name];
   if (!kind) return null;
+  const d = parsed.data as Raw;
 
   const base: AuditEvent = {
     key: ev.id,
@@ -60,52 +78,59 @@ function toAuditEvent(ev: rpc.Api.EventResponse): AuditEvent | null {
   };
 
   switch (parsed.name) {
-    case "FundInitialized":
+    case "FundInitialized": {
+      const assets = Array.isArray(d.assets) ? d.assets : [];
       return {
         ...base,
-        actor: parsed.data.admin,
-        threshold: parsed.data.threshold,
-        fundId: parsed.data.fund_id,
+        actor: asString(d.admin),
+        threshold: asNumber(d.threshold),
+        fundId: asString(d.fund_id),
+        assetCount: assets.length,
       };
+    }
     case "Deposit":
       return {
         ...base,
-        actor: parsed.data.from,
-        amount: parsed.data.amount,
-        totalDeposited: parsed.data.total_deposited,
+        asset: asString(d.asset),
+        actor: asString(d.from),
+        amount: asBigInt(d.amount),
+        totalDeposited: asBigInt(d.total_deposited),
       };
     case "DisbursementCreated":
       return {
         ...base,
-        requestId: parsed.data.id,
-        category: parsed.data.category,
-        actor: parsed.data.creator,
-        recipient: parsed.data.recipient,
-        amount: parsed.data.amount,
-        purpose: parsed.data.purpose,
-        resolutionRef: parsed.data.resolution_ref,
+        requestId: asBigInt(d.id),
+        asset: asString(d.asset),
+        category: asNumber(d.category),
+        actor: asString(d.creator),
+        recipient: asString(d.recipient),
+        amount: asBigInt(d.amount),
+        purpose: asString(d.purpose),
+        resolutionRef: asString(d.resolution_ref),
       };
     case "DisbursementApproved":
       return {
         ...base,
-        requestId: parsed.data.id,
-        actor: parsed.data.signer,
-        approvals: parsed.data.approvals,
-        threshold: parsed.data.threshold,
+        requestId: asBigInt(d.id),
+        actor: asString(d.signer),
+        approvals: asNumber(d.approvals),
+        threshold: asNumber(d.threshold),
       };
     case "DisbursementPaid":
       return {
         ...base,
-        requestId: parsed.data.id,
-        recipient: parsed.data.recipient,
-        amount: parsed.data.amount,
+        requestId: asBigInt(d.id),
+        asset: asString(d.asset),
+        recipient: asString(d.recipient),
+        amount: asBigInt(d.amount),
       };
     case "DisbursementCancelled":
       return {
         ...base,
-        requestId: parsed.data.id,
-        actor: parsed.data.caller,
-        amount: parsed.data.amount,
+        requestId: asBigInt(d.id),
+        asset: asString(d.asset),
+        actor: asString(d.caller),
+        amount: asBigInt(d.amount),
       };
     default:
       return null;
@@ -117,9 +142,7 @@ function toAuditEvent(ev: rpc.Api.EventResponse): AuditEvent | null {
  * Falls back to the RPC retention window if the deployment ledger has aged out.
  */
 export async function fetchAuditEvents(): Promise<AuditTrailResult> {
-  const filters = [
-    { type: "contract" as const, contractIds: [CONTRACT_ID] },
-  ];
+  const filters = [{ type: "contract" as const, contractIds: [CONTRACT_ID] }];
   let startLedger: number | undefined;
   let complete = true;
 
@@ -148,7 +171,6 @@ export async function fetchAuditEvents(): Promise<AuditTrailResult> {
         : await server.getEvents({ startLedger, filters, limit: 100 });
     } catch (err) {
       if (page === 0 && !cursor) {
-        // startLedger likely outside retention: retry from the retained window.
         complete = false;
         const latest = await server.getLatestLedger();
         resp = await server.getEvents({

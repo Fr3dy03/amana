@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "../ui/Reveal";
 import { useChainData } from "../../hooks/useChainData";
-import { formatUsdc, parseUsdcInput } from "../../services/format";
+import { assetByCode, assetForSac, formatAssetAmount, parseAssetAmount } from "../../services/assets";
 import { FUND_META } from "../../services/config";
 
 /**
@@ -12,10 +12,11 @@ import { FUND_META } from "../../services/config";
  */
 export function ReconciliationSandbox() {
   const { stats } = useChainData();
-  const [draftText, setDraftText] = useState("250");
-
-  const parsed = useMemo(() => parseUsdcInput(draftText), [draftText]);
-  const available = stats?.available ?? null;
+  const [draftText, setDraftText] = useState("200");
+  const usdcAsset = assetByCode("USDC") ?? assetForSac("");
+  const usdcStats = stats?.find((s) => s.asset === usdcAsset.sacAddress) ?? null;
+  const available = usdcStats?.available ?? null;
+  const parsed = useMemo(() => parseAssetAmount(usdcAsset, draftText), [draftText, usdcAsset]);
   const draft = parsed.ok ? parsed.value : 0n;
   const remaining = available !== null ? available - draft : null;
   const over = remaining !== null && parsed.ok && remaining < 0n;
@@ -47,14 +48,14 @@ export function ReconciliationSandbox() {
                   over ? "text-[#D93B1E]" : "text-[#0E0E10]"
                 }`}
               >
-                {remaining !== null ? formatUsdc(remaining < 0n ? -remaining : remaining) : "—"}{" "}
+                {remaining !== null ? formatAssetAmount(usdcAsset, remaining < 0n ? -remaining : remaining) : "—"}{" "}
                 <span className="text-[18px] font-medium text-[#737880] tracking-normal">USDC</span>
               </p>
               <p className="font-mono text-[12px] text-[#737880] tabular-nums">
                 {over
                   ? "exceeds available balance"
                   : available !== null
-                    ? `of ${formatUsdc(available)} USDC available`
+                    ? `of ${formatAssetAmount(usdcAsset, available)} USDC available`
                     : "reading live balance…"}
               </p>
             </div>

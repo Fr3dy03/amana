@@ -6,7 +6,7 @@ import { Button, INPUT_CLASSES, TxHashLink } from "../components/ui/controls";
 import { useChainData } from "../hooks/useChainData";
 import { describeAuditEvent, shortDateTime } from "../services/describe";
 import { buildAuditCsv, downloadTextFile, auditCsvFilename } from "../services/csv";
-import { formatUsdc } from "../services/format";
+import { assetForSac, formatAssetWithCode } from "../services/assets";
 
 type Group = "all" | "deposit" | "created" | "approved" | "paid" | "cancelled";
 
@@ -31,10 +31,12 @@ const KIND_TO_GROUP: Record<string, Group> = {
 export function ActivityPage() {
   const { fund, events, disbursements, eventsComplete, loading } = useChainData();
   const [group, setGroup] = useState<Group>("all");
+  const [assetFilter, setAssetFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [exported, setExported] = useState(false);
 
   const pending = useMemo(() => disbursements.filter((d) => d.status === 0), [disbursements]);
+  const assetSacs = fund?.assets ?? [];
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -43,14 +45,19 @@ export function ActivityPage() {
       .map((ev) => ({ ev, d: describeAuditEvent(ev, fund) }))
       .filter(({ ev, d }) => {
         if (group !== "all" && KIND_TO_GROUP[ev.kind] !== group) return false;
+        if (assetFilter !== "all") {
+          // Asset-specific events must match; asset-agnostic events (init, approvals) are hidden in a single-asset view.
+          if (ev.asset !== assetFilter) return false;
+        }
         if (!q) return true;
         return (
           d.title.toLowerCase().includes(q) ||
           d.detail.toLowerCase().includes(q) ||
-          (d.amount ?? "").toLowerCase().includes(q)
+          (d.amount ?? "").toLowerCase().includes(q) ||
+          (d.assetCode ?? "").toLowerCase().includes(q)
         );
       });
-  }, [events, fund, group, query]);
+  }, [events, fund, group, assetFilter, query]);
 
   function exportCsv() {
     const csv = buildAuditCsv(events, disbursements);
@@ -75,13 +82,14 @@ export function ActivityPage() {
             Activity and audit trail
           </h1>
           <p className="text-[14.5px] text-[#575B62]">
-            Chronological log of contract events, each tied to its Stellar Testnet transaction.
+            Chronological log of contract events, each tied to its Stellar Testnet transaction and
+            to the original asset.
           </p>
         </div>
 
         <TestnetNotice
           compact
-          message="Every row below is rebuilt from contract events on Stellar Testnet and links to its transaction hash."
+          message="Every row below is rebuilt from contract events on Stellar Testnet, preserves the asset identity, and links to its transaction hash."
         />
 
         {!eventsComplete && (
@@ -95,12 +103,15 @@ export function ActivityPage() {
         {pending.length > 0 && (
           <div className="rounded-[10px] border border-[#EAD9AE] bg-[#FDF5E6]/60 px-4 py-3 text-[13px] text-[#A16207] space-y-1">
             <p className="font-semibold">Pending — reserved, not yet paid</p>
-            {pending.map((d) => (
-              <p key={d.id.toString()}>
-                Request #{d.id.toString()} · {d.purpose} ·{" "}
-                <span className="font-mono tabular-nums">{formatUsdc(d.amount)} USDC</span>
-              </p>
-            ))}
+            {pending.map((d) => {
+              const asset = assetForSac(d.asset);
+              return (
+                <p key={d.id.toString()}>
+                  Request #{d.id.toString()} · {d.purpose} ·{" "}
+                  <span className="font-mono tabular-nums">{formatAssetWithCode(asset, d.amount)}</span>
+                </p>
+              );
+            })}
           </div>
         )}
 
@@ -113,29 +124,51 @@ export function ActivityPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search events, actors, or descriptions"
+            placeholder="Search events, assets, actors, or descriptions"
             aria-label="Search activity"
             className={`${INPUT_CLASSES} pl-10`}
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter events">
-          {GROUPS.map((g) => (
-            <button
-              key={g.key}
-              type="button"
-              role="tab"
-              aria-selected={group === g.key}
-              onClick={() => setGroup(g.key)}
-              className={`px-3.5 py-1.5 rounded-[5px] text-[13px] font-medium transition-colors cursor-pointer ${
-                group === g.key
-                  ? "bg-[#0E0E10] text-[#FFFFFF]"
-                  : "bg-[#ECECE8] text-[#484C52] hover:text-[#0E0E10]"
-              }`}
-            >
-              {g.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter events">
+            {GROUPS.map((g) => (
+              <button
+                key={g.key}
+                type="button"
+                role="tab"
+                aria-selected={group === g.key}
+                onClick={() => setGroup(g.key)}
+                className={`px-3.5 py-1.5 rounded-[5px] text-[13px] font-medium transition-colors cursor-pointer ${
+                  group === g.key
+                    ? "bg-[#0E0E10] text-[#FFFFFF]"
+                    : "bg-[#ECECE8] text-[#484C52] hover:text-[#0E0E10]"
+                }`}
+              >
+                {g.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter events by asset">
+            {[{ sac: "all", code: "All assets" }, ...assetSacs.map((sac) => ({ sac, code: assetForSac(sac).code }))].map(
+              (a) => (
+                <button
+                  key={a.sac}
+                  type="button"
+                  role="tab"
+                  aria-selected={assetFilter === a.sac}
+                  onClick={() => setAssetFilter(a.sac)}
+                  className={`px-3.5 py-1.5 rounded-[5px] text-[13px] font-medium transition-colors cursor-pointer border ${
+                    assetFilter === a.sac
+                      ? "border-[#0B6E75] bg-[#E8F5F6] text-[#0B6E75]"
+                      : "border-[#DDDDD7] bg-[#FFFFFF] text-[#575B62] hover:text-[#0E0E10]"
+                  }`}
+                >
+                  {a.code}
+                </button>
+              ),
+            )}
+          </div>
         </div>
 
         {rows.length === 0 && !loading ? (
@@ -146,10 +179,11 @@ export function ActivityPage() {
         ) : (
           <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] text-left">
+              <table className="w-full min-w-[920px] text-left">
                 <thead>
                   <tr className="bg-[#F7F7F5] border-b border-[#DDDDD7] text-[12px] text-[#575B62]">
                     <th className="px-5 py-3 font-medium">Event</th>
+                    <th className="px-5 py-3 font-medium">Asset</th>
                     <th className="px-5 py-3 font-medium">Amount</th>
                     <th className="px-5 py-3 font-medium">Date</th>
                     <th className="px-5 py-3 font-medium">Origin</th>
@@ -162,6 +196,15 @@ export function ActivityPage() {
                       <td className="px-5 py-4 max-w-[380px]">
                         <p className="font-semibold text-[#0E0E10]">{d.title}</p>
                         <p className="mt-0.5 text-[12.5px] leading-[1.5] text-[#575B62]">{d.detail}</p>
+                      </td>
+                      <td className="px-5 py-4 whitespace-nowrap">
+                        {d.assetCode ? (
+                          <span className="inline-flex items-center rounded-[4px] border border-[#C5C5BD] px-2 py-0.5 text-[12px] font-semibold text-[#0E0E10]">
+                            {d.assetCode}
+                          </span>
+                        ) : (
+                          <span className="text-[#B7BCB4]">—</span>
+                        )}
                       </td>
                       <td className="px-5 py-4 font-mono font-medium text-[#0E0E10] tabular-nums whitespace-nowrap">
                         {d.amount ?? "—"}
@@ -186,10 +229,10 @@ export function ActivityPage() {
         )}
 
         <p className="text-[12.5px] text-[#737880] max-w-[86ch]">
-          The CSV export contains one row per confirmed on-chain event (with its transaction
-          hash) plus clearly-labelled rows for pending requests that have not been paid. Pending
-          rows carry the status “pending — reserved, not yet paid” and are never counted as
-          completed payments.
+          The CSV export contains one row per confirmed on-chain event (with its transaction hash)
+          plus clearly-labelled rows for pending requests that have not been paid. Every row keeps
+          the asset code, asset contract address, formatted amount and base units. Pending rows
+          carry the status “pending — reserved, not yet paid”.
         </p>
       </div>
     </AppShell>

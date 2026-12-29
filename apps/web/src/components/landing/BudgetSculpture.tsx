@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "../ui/Reveal";
 import { useChainData } from "../../hooks/useChainData";
-import { formatUsdc, parseUsdcInput } from "../../services/format";
+import { assetByCode, assetForSac, formatAssetAmount, parsePlanAmountUsdc } from "../../services/assets";
 import { FUND_META } from "../../services/config";
 import { categoryLabelByCode } from "../../services/categories";
 
@@ -12,15 +12,20 @@ const COLORS = ["#D93B1E", "#0E0E10", "#0B6E75", "#7E8791", "#4B5057", "#DFDFD9"
 export function BudgetSculpture() {
   const { disbursements, stats } = useChainData();
   const [activeIdx, setActiveIdx] = useState(0);
+  const usdcAsset = assetByCode("USDC") ?? assetForSac("");
+  const usdcSac = usdcAsset.sacAddress;
+  const usdcStats = stats?.find((s) => s.asset === usdcSac) ?? null;
+  const fmt = (v: bigint) => formatAssetAmount(usdcAsset, v);
 
   const segments = useMemo(() => {
     const rows = FUND_META.allocations.map((a, i) => {
-      const parsed = parseUsdcInput(a.assignedUsdc);
+      const parsed = parsePlanAmountUsdc(a.assignedUsdc);
       const assigned = parsed.ok ? parsed.value : 0n;
       let spent = 0n;
       let reserved = 0n;
       for (const d of disbursements) {
         if (categoryLabelByCode(d.category) !== a.label) continue;
+        if (d.asset !== usdcSac) continue; // USDC plan; other assets never mixed in
         if (d.status === 1) spent += d.amount;
         else if (d.status === 0) reserved += d.amount;
       }
@@ -40,7 +45,7 @@ export function BudgetSculpture() {
       ...r,
       share: total > 0n ? Number((r.assigned * 100n) / total) : 0,
     }));
-  }, [disbursements]);
+  }, [disbursements, usdcSac]);
 
   const active = segments[activeIdx] ?? segments[0];
   const totalAssigned = segments.reduce((acc, s) => acc + s.assigned, 0n);
@@ -59,7 +64,7 @@ export function BudgetSculpture() {
             </div>
             <div className="md:text-right">
               <p className="font-display font-bold text-[clamp(2.2rem,4vw,3.25rem)] leading-none tracking-[-0.04em] text-[#0E0E10] tabular-nums">
-                {formatUsdc(stats?.total_deposited ?? totalAssigned)}{" "}
+                {fmt(usdcStats?.total_deposited ?? totalAssigned)}{" "}
                 <span className="text-[18px] font-medium text-[#737880] tracking-normal">USDC</span>
               </p>
               <p className="font-mono text-[12px] text-[#737880] mt-1.5 tabular-nums">
@@ -129,10 +134,10 @@ export function BudgetSculpture() {
                 <div>
                   <p className="text-[12px] text-[#737880]">Planned budget</p>
                   <p className="font-mono text-[20px] font-medium text-[#0E0E10] mt-1 tabular-nums">
-                    {formatUsdc(active.assigned)} USDC
+                    {fmt(active.assigned)} USDC
                   </p>
                   <p className="font-mono text-[11.5px] text-[#737880] mt-0.5 tabular-nums">
-                    spent {formatUsdc(active.spent)} · reserved {formatUsdc(active.reserved)}
+                    spent {fmt(active.spent)} · reserved {fmt(active.reserved)}
                   </p>
                 </div>
                 <div>

@@ -36,8 +36,8 @@ export function LandingPage() {
               >
                 <p className="text-[15px] sm:text-[16px] leading-[1.52] text-[#575B62] max-w-[44ch] lg:text-right text-balance">
                   Amana manages community development funds on Stellar: planned allocations,
-                  multi-signatory approvals, and USDC disbursements the contract only releases
-                  once the threshold is met.
+                  multi-signatory approvals, and multi-stablecoin disbursements (USDC, EURC) the
+                  contract only releases once the threshold is met.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-5">

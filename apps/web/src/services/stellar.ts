@@ -1,11 +1,12 @@
 import { rpc } from "@stellar/stellar-sdk";
 import {
   Client,
+  type AssetStats,
   type Disbursement,
   type FundConfig,
-  type FundStats,
 } from "@amana/contract-client";
-import { CONTRACT_ID, RPC_URL, NETWORK_PASSPHRASE } from "./config";
+import { CONTRACT_ID, RPC_URL, NETWORK_PASSPHRASE, HORIZON_URL } from "./config";
+import type { AssetInfo } from "./assets";
 
 /** Shared Soroban RPC server (public Stellar Testnet endpoint). */
 export const server = new rpc.Server(RPC_URL);
@@ -60,7 +61,7 @@ const ERROR_HUMAN: Record<string, string> = {
   InvalidRecipient: "The recipient address cannot be the fund contract itself.",
   InvalidInput: "Some of the text fields are empty or too long.",
   InsufficientAvailable:
-    "The fund's available balance is too low for this amount (pending requests reserve funds).",
+    "The fund's available balance for this asset is too low for this amount (pending requests reserve funds per asset).",
   Unauthorized: "This wallet is not authorised to perform that action.",
   RequestNotFound: "That disbursement request does not exist on-chain.",
   NotPending: "This request is no longer pending (it was already paid or cancelled).",
@@ -68,10 +69,12 @@ const ERROR_HUMAN: Record<string, string> = {
   ThresholdNotMet:
     "Execution refused by the contract: the required signatory threshold has not been reached.",
   DuplicateRequest:
-    "An identical request (same recipient, amount and resolution) is already pending.",
+    "An identical request (same asset, recipient, amount and resolution) is already pending.",
   InsufficientBalance: "The fund balance is insufficient for this payment.",
   CancellationNotAllowed: "Only the fund administrator can cancel requests.",
   InvalidToken: "The configured token contract is not a valid SEP-41 token.",
+  InvalidAssets: "The approved asset list is invalid (empty, duplicated or too large).",
+  AssetNotApproved: "This asset is not on the fund's approved stablecoin allowlist.",
 };
 
 /** Turn any thrown error into an understandable sentence. */
@@ -100,8 +103,15 @@ export async function fetchFundConfig(): Promise<FundConfig> {
   return unwrapContractResult(tx.result);
 }
 
-export async function fetchStats(): Promise<FundStats> {
+/** Per-asset accounting snapshots for every approved asset (never summed). */
+export async function fetchStats(): Promise<AssetStats[]> {
   const tx = await readClient().get_stats();
+  const list = unwrapContractResult(tx.result);
+  return Array.isArray(list) ? list : [];
+}
+
+export async function fetchAssetStats(sac: string): Promise<AssetStats> {
+  const tx = await readClient().get_asset_stats({ asset: sac });
   return unwrapContractResult(tx.result);
 }
 
@@ -111,16 +121,16 @@ export async function fetchDisbursement(id: bigint): Promise<Disbursement> {
 }
 
 export async function fetchAllDisbursements(): Promise<Disbursement[]> {
-  const stats = await fetchStats();
-  const count = Number(stats.disbursement_count);
   const out: Disbursement[] = [];
-  for (let start = 1; start <= count; start += 50) {
+  for (let start = 1; start <= 500; start += 50) {
     const tx = await readClient().list_disbursements({
       start_id: BigInt(start),
       limit: 50,
     });
     const page = unwrapContractResult(tx.result);
     out.push(...page);
+    // list_disbursements walks ids up to the current counter; a short page ends it.
+    if (page.length < 50) break;
   }
   return out;
 }
@@ -128,4 +138,86 @@ export async function fetchAllDisbursements(): Promise<Disbursement[]> {
 export async function fetchApprovals(requestId: bigint): Promise<string[]> {
   const tx = await readClient().get_approvals({ request_id: requestId });
   return unwrapContractResult(tx.result);
+}
+
+// ---------------------------------------------------------------------------
+// Recipient pre-flight (Horizon, advisory only — the SAC transfer decides)
+// ---------------------------------------------------------------------------
+
+export interface RecipientAssetCheck {
+  accountExists: boolean;
+  hasTrustline: boolean;
+  authorized: boolean | null;
+  message: string;
+}
+
+interface HorizonBalance {
+  asset_type: string;
+  asset_code?: string;
+  asset_issuer?: string;
+  balance?: string;
+  is_authorized?: boolean;
+}
+
+/**
+ * Check whether a recipient account can receive the selected asset.
+ * Advisory only: the contract's SAC transfer remains authoritative.
+ */
+export async function checkRecipientAsset(
+  address: string,
+  asset: AssetInfo,
+): Promise<RecipientAssetCheck> {
+  try {
+    const res = await fetch(`${HORIZON_URL}/accounts/${address}`);
+    if (res.status === 404) {
+      return {
+        accountExists: false,
+        hasTrustline: false,
+        authorized: null,
+        message:
+          "Recipient account does not exist on Testnet yet. Fund it first (the payment will fail otherwise).",
+      };
+    }
+    if (!res.ok) {
+      return {
+        accountExists: false,
+        hasTrustline: false,
+        authorized: null,
+        message: `Could not check the recipient account (Horizon HTTP ${res.status}).`,
+      };
+    }
+    const json = (await res.json()) as { balances?: HorizonBalance[] };
+    const line = (json.balances ?? []).find(
+      (b) => b.asset_code === asset.code && b.asset_issuer === asset.issuer,
+    );
+    if (!line) {
+      return {
+        accountExists: true,
+        hasTrustline: false,
+        authorized: null,
+        message: `Recipient has no ${asset.code} trustline. They must add a trustline for ${asset.code} (issuer ${asset.issuer.slice(0, 6)}…${asset.issuer.slice(-4)}) before the payout can succeed.`,
+      };
+    }
+    if (line.is_authorized === false) {
+      return {
+        accountExists: true,
+        hasTrustline: true,
+        authorized: false,
+        message: `Recipient's ${asset.code} trustline is not authorised by the issuer. The payout will fail until the issuer authorises it.`,
+      };
+    }
+    return {
+      accountExists: true,
+      hasTrustline: true,
+      authorized: true,
+      message: `Recipient can receive ${asset.code}: trustline present${line.balance ? ` (balance ${line.balance})` : ""}.`,
+    };
+  } catch (err) {
+    return {
+      accountExists: false,
+      hasTrustline: false,
+      authorized: null,
+      message: `Could not check the recipient account: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
 }

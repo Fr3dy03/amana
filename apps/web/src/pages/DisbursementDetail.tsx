@@ -23,8 +23,15 @@ import { TxProgressPanel } from "../components/ui/tx";
 import { useChainData, roleFor } from "../hooks/useChainData";
 import { useWallet } from "../services/wallet";
 import { runTx, type TxProgress } from "../services/tx";
-import { describeError, fetchApprovals, fetchDisbursement } from "../services/stellar";
-import { formatDateTime, formatUsdc } from "../services/format";
+import {
+  checkRecipientAsset,
+  describeError,
+  fetchApprovals,
+  fetchDisbursement,
+  type RecipientAssetCheck,
+} from "../services/stellar";
+import { formatDateTime } from "../services/format";
+import { assetForSac, formatAssetAmount } from "../services/assets";
 import { categoryLabelByCode } from "../services/categories";
 import { actorLabel } from "../services/describe";
 import { FUND_META, POLICY } from "../services/config";
@@ -66,6 +73,23 @@ export function DisbursementDetailPage() {
   const [progress, setProgress] = useState<TxProgress | null>(null);
   const [activeAction, setActiveAction] = useState<ActionKind | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [recipientCheck, setRecipientCheck] = useState<RecipientAssetCheck | null>(null);
+
+  // Recipient pre-flight for the request's own asset (advisory; the SAC transfer decides).
+  useEffect(() => {
+    if (!record || record.status !== 0) {
+      setRecipientCheck(null);
+      return;
+    }
+    let cancelled = false;
+    const assetForCheck = assetForSac(record.asset);
+    void checkRecipientAsset(record.recipient, assetForCheck).then((res) => {
+      if (!cancelled) setRecipientCheck(res);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [record, lastLoadedAt]);
 
   const role = roleFor(wallet.address, fund);
   const eventFor = useCallback(
@@ -156,6 +180,7 @@ export function DisbursementDetailPage() {
   const isAdmin = role.kind === "admin";
   const busy = activeAction !== null;
   const recipientLabel = actorLabel(record.recipient, fund);
+  const asset = assetForSac(record.asset);
 
   return (
     <AppShell
@@ -192,15 +217,15 @@ export function DisbursementDetailPage() {
           <div className="lg:text-right shrink-0">
             <p className="text-[12px] text-[#737880]">Requested amount</p>
             <p className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-bold tracking-[-0.03em] tabular-nums text-[#0B6E75]">
-              {formatUsdc(record.amount)}{" "}
-              <span className="text-[15px] font-medium text-[#737880] tracking-normal">USDC</span>
+              {formatAssetAmount(asset, record.amount)}{" "}
+              <span className="text-[15px] font-medium text-[#737880] tracking-normal">{asset.code}</span>
             </p>
           </div>
         </div>
 
         <TestnetNotice
           compact
-          message="Signatory approvals and payment release below execute as real transactions on Stellar Testnet — with test USDC that has no monetary value."
+          message={`Signatory approvals and payment release below execute as real transactions on Stellar Testnet — with test ${asset.code} that has no monetary value.`}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -211,6 +236,16 @@ export function DisbursementDetailPage() {
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-[13.5px]">
+                <div className="space-y-1 sm:col-span-2">
+                  <p className="text-[12px] text-[#737880]">Settlement asset (immutable)</p>
+                  <p className="font-semibold text-[#0E0E10]">
+                    {asset.code} — {asset.name} ({asset.fiatCurrency}, {asset.network})
+                  </p>
+                  <p className="font-mono text-[11px] text-[#484C52] break-all">
+                    SAC {record.asset}
+                  </p>
+                  <p className="font-mono text-[11px] text-[#484C52] break-all">Issuer {asset.issuer}</p>
+                </div>
                 <div className="space-y-1">
                   <p className="text-[12px] text-[#737880]">Recipient</p>
                   <p className="font-semibold text-[#0E0E10]">{recipientLabel}</p>
@@ -327,7 +362,7 @@ export function DisbursementDetailPage() {
                   <div className="flex justify-between gap-3">
                     <dt className="text-[#575B62]">Amount</dt>
                     <dd className="font-mono font-medium text-[#0E0E10] tabular-nums">
-                      {formatUsdc(record.amount)} USDC
+                      {formatAssetAmount(asset, record.amount)} {asset.code}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
@@ -400,6 +435,17 @@ export function DisbursementDetailPage() {
                     <Play className="w-4 h-4" aria-hidden="true" />
                     {thresholdMet ? "Execute payment" : "Attempt execution (will be refused)"}
                   </Button>
+                  {recipientCheck && (
+                    <p
+                      className={`rounded-[6px] px-3.5 py-2.5 text-[12px] leading-[1.5] ${
+                        recipientCheck.hasTrustline && recipientCheck.authorized !== false
+                          ? "bg-[#E8F5F6] text-[#0B6E75]"
+                          : "bg-[#FDF5E6] text-[#A16207]"
+                      }`}
+                    >
+                      {recipientCheck.message}
+                    </p>
+                  )}
                   <p className="text-[12.5px] leading-[1.5] text-[#575B62]">
                     {!wallet.address
                       ? "Connect any wallet to submit execution (it pays the network fee)."
@@ -415,7 +461,7 @@ export function DisbursementDetailPage() {
                       <div className="space-y-3">
                         <p className="text-[13px] text-[#575B62]">
                           Cancel request #{record.id.toString()} and release{" "}
-                          {formatUsdc(record.amount)} USDC? This cannot be undone.
+                          {formatAssetAmount(asset, record.amount)} {asset.code}? This cannot be undone.
                         </p>
                         <div className="flex gap-2">
                           <Button

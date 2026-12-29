@@ -14,12 +14,13 @@ import { TxHashLink } from "../components/ui/controls";
 import { useChainData, roleFor } from "../hooks/useChainData";
 import { useWallet } from "../services/wallet";
 import { describeAuditEvent, shortDateTime } from "../services/describe";
-import { formatDateTime, formatUsdc } from "../services/format";
+import { formatDateTime } from "../services/format";
+import { assetForSac, formatAssetAmount, formatAssetWithCode } from "../services/assets";
 import { categoryLabelByCode } from "../services/categories";
 import { FUND_META, POLICY } from "../services/config";
 
 export function DashboardPage() {
-  const { fund, stats, disbursements, events, loading, error } = useChainData();
+  const { fund, stats, disbursements, events, error } = useChainData();
   const wallet = useWallet();
   const role = roleFor(wallet.address, fund);
 
@@ -37,6 +38,7 @@ export function DashboardPage() {
         : "The community fund, at a glance.";
 
   const recent = [...events].reverse().slice(0, 5);
+  const statList = stats ?? [];
 
   return (
     <AppShell
@@ -58,7 +60,7 @@ export function DashboardPage() {
               {greeting}
             </h1>
             <p className="text-[14.5px] text-[#575B62]">
-              {FUND_META.fundName} · live on Stellar Testnet
+              {FUND_META.fundName} · multi-stablecoin fund on Stellar Testnet
             </p>
           </div>
           <Link
@@ -72,37 +74,74 @@ export function DashboardPage() {
         <TestnetNotice />
         {error && <ErrorLine message={`Could not read on-chain state: ${error}`} />}
 
-        {stats && (
-          <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E5E5E0] [&>*]:px-5 sm:[&>*]:px-6">
-            <MetricItem
-              label="Fund balance"
-              value={`${formatUsdc(stats.token_balance)} USDC`}
-              note="Held by the fund contract"
-              highlight
-            />
-            <MetricItem
-              label="Available"
-              value={`${formatUsdc(stats.available)} USDC`}
-              note="Balance minus reservations"
-            />
-            <MetricItem
-              label="Pending disbursement"
-              value={`${formatUsdc(stats.reserved)} USDC`}
-              note={
-                stats.pending_count > 0
-                  ? `${stats.pending_count} request(s) awaiting approvals`
-                  : "No pending requests"
-              }
-            />
-            <MetricItem
-              label="Successfully disbursed"
-              value={`${formatUsdc(stats.total_paid)} USDC`}
-              note={
-                stats.paid_count > 0
-                  ? `${stats.paid_count} executed payment(s)`
-                  : "No completed payments yet"
-              }
-            />
+        {statList.length > 0 && (
+          <div className="space-y-3">
+            <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#737880]">
+              Asset-specific fund balance
+            </h2>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {statList.map((st) => {
+                const asset = assetForSac(st.asset);
+                return (
+                  <div
+                    key={st.asset}
+                    className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] overflow-hidden"
+                  >
+                    <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-3.5 border-b border-[#E5E5E0] bg-[#F7F7F5]">
+                      <div className="min-w-0">
+                        <p className="text-[15px] font-semibold text-[#0E0E10]">
+                          {asset.code}{" "}
+                          <span className="text-[12.5px] font-medium text-[#737880]">
+                            · {asset.name} · {asset.network}
+                          </span>
+                        </p>
+                        <p className="font-mono text-[11px] text-[#737880] truncate">
+                          SAC {st.asset}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-[4px] border border-[#C5C5BD] px-2 py-0.5 text-[11px] font-medium text-[#575B62]">
+                        {asset.fiatCurrency}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 divide-x divide-[#E5E5E0] [&>*]:px-4 sm:[&>*]:px-5 [&>*]:py-3.5">
+                      <MetricItem
+                        label="Balance"
+                        value={formatAssetWithCode(asset, st.token_balance)}
+                        note="Held by the contract"
+                        highlight
+                      />
+                      <MetricItem
+                        label="Available"
+                        value={formatAssetWithCode(asset, st.available)}
+                        note="Balance minus reserved"
+                      />
+                      <MetricItem
+                        label="Reserved"
+                        value={formatAssetWithCode(asset, st.reserved)}
+                        note={
+                          st.pending_count > 0
+                            ? `${st.pending_count} pending request(s)`
+                            : "No pending requests"
+                        }
+                      />
+                      <MetricItem
+                        label="Disbursed"
+                        value={formatAssetWithCode(asset, st.total_paid)}
+                        note={
+                          st.paid_count > 0
+                            ? `${st.paid_count} paid payment(s)`
+                            : "No payments yet"
+                        }
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-[12px] text-[#737880]">
+              Each approved stablecoin is accounted for separately. Amana never adds different
+              currencies together.
+            </p>
           </div>
         )}
 
@@ -119,7 +158,7 @@ export function DashboardPage() {
                 </Link>
               </div>
 
-              {pending.length === 0 && !loading ? (
+              {pending.length === 0 && !error ? (
                 <EmptyState
                   title="Nothing awaiting approval"
                   description="New expenditure requests will appear here with their live approval progress."
@@ -128,6 +167,7 @@ export function DashboardPage() {
                 <ul className="space-y-3">
                   {pending.map((d) => {
                     const key = statusKeyFor(d, threshold);
+                    const asset = assetForSac(d.asset);
                     return (
                       <li
                         key={d.id.toString()}
@@ -149,8 +189,10 @@ export function DashboardPage() {
                           </div>
                           <div className="text-right shrink-0">
                             <p className="font-display text-[22px] font-semibold tracking-[-0.02em] tabular-nums text-[#0E0E10]">
-                              {formatUsdc(d.amount)}{" "}
-                              <span className="text-[13px] font-medium text-[#737880]">USDC</span>
+                              {formatAssetAmount(asset, d.amount)}{" "}
+                              <span className="text-[13px] font-medium text-[#737880]">
+                                {asset.code}
+                              </span>
                             </p>
                             <p className="text-[12px] text-[#575B62]">
                               {key === "ready_for_execution"
@@ -198,23 +240,39 @@ export function DashboardPage() {
                   Fund profile
                 </Link>
               </div>
-              {stats ? (
-                <dl className="divide-y divide-[#EEEEEA] text-[13.5px]">
-                  {[
-                    ["Contract balance (current)", `${formatUsdc(stats.token_balance)} USDC`],
-                    ["Reserved for pending requests", `${formatUsdc(stats.reserved)} USDC`],
-                    ["Available to commit", `${formatUsdc(stats.available)} USDC`],
-                    ["Total deposited", `${formatUsdc(stats.total_deposited)} USDC`],
-                    ["Total disbursed", `${formatUsdc(stats.total_paid)} USDC`],
-                  ].map(([label, value]) => (
-                    <div key={label} className="flex items-center justify-between gap-4 py-2.5">
-                      <dt className="text-[#575B62]">{label}</dt>
-                      <dd className="font-mono text-[13px] font-medium text-[#0E0E10] tabular-nums">
-                        {value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+              {statList.length > 0 ? (
+                <div className="pt-1 space-y-4">
+                  {statList.map((st) => {
+                    const asset = assetForSac(st.asset);
+                    const rows: [string, string][] = [
+                      ["Contract balance (current)", formatAssetWithCode(asset, st.token_balance)],
+                      ["Reserved for pending requests", formatAssetWithCode(asset, st.reserved)],
+                      ["Available to commit", formatAssetWithCode(asset, st.available)],
+                      ["Total deposited", formatAssetWithCode(asset, st.total_deposited)],
+                      ["Total disbursed", formatAssetWithCode(asset, st.total_paid)],
+                    ];
+                    return (
+                      <div key={st.asset}>
+                        <p className="pt-2 pb-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#737880]">
+                          {asset.code} — {asset.name}
+                        </p>
+                        <dl className="divide-y divide-[#EEEEEA] text-[13.5px]">
+                          {rows.map(([label, value]) => (
+                            <div
+                              key={label}
+                              className="flex items-center justify-between gap-4 py-2.5"
+                            >
+                              <dt className="text-[#575B62]">{label}</dt>
+                              <dd className="font-mono text-[13px] font-medium text-[#0E0E10] tabular-nums">
+                                {value}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    );
+                  })}
+                </div>
               ) : (
                 <p className="pt-3 text-[13px] text-[#737880]">Reading on-chain state…</p>
               )}

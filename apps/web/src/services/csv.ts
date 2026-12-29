@@ -1,7 +1,8 @@
 import type { Disbursement } from "@amana/contract-client";
 import type { AuditEvent } from "./events";
 import { CATEGORY_LABELS, FUND_META } from "./config";
-import { explorerTx, formatUsdc } from "./format";
+import { explorerTx } from "./format";
+import { assetForSac, formatAssetAmount } from "./assets";
 
 function csvCell(value: string | number | bigint | undefined | null): string {
   if (value === undefined || value === null) return "";
@@ -16,7 +17,10 @@ const HEADER = [
   "timestamp_utc",
   "record_type",
   "disbursement_id",
-  "amount_usdc",
+  "asset_code",
+  "asset_contract",
+  "amount",
+  "amount_base_units",
   "status",
   "actor",
   "recipient",
@@ -47,6 +51,7 @@ function categoryLabel(code: number | undefined): string {
  * Build the audit-trail CSV from CONFIRMED on-chain events, plus one clearly
  * marked row per PENDING (reserved, not yet paid) disbursement so that
  * pending requests can never be mistaken for completed payments.
+ * Every row preserves the original asset and amount (base units + formatted).
  */
 export function buildAuditCsv(events: AuditEvent[], disbursements: Disbursement[]): string {
   const lines: string[] = [HEADER.join(",")];
@@ -55,11 +60,15 @@ export function buildAuditCsv(events: AuditEvent[], disbursements: Disbursement[
   };
 
   for (const ev of events) {
+    const asset = ev.asset ? assetForSac(ev.asset) : undefined;
     push([
       ev.closedAt,
       ev.kind,
       ev.requestId !== undefined ? ev.requestId.toString() : "",
-      ev.amount !== undefined ? formatUsdc(ev.amount) : "",
+      asset?.code ?? "",
+      ev.asset ?? "",
+      ev.amount !== undefined && asset ? formatAssetAmount(asset, ev.amount) : "",
+      ev.amount !== undefined ? ev.amount.toString() : "",
       "confirmed",
       ev.actor ?? "",
       ev.recipient ?? "",
@@ -81,11 +90,15 @@ export function buildAuditCsv(events: AuditEvent[], disbursements: Disbursement[
   for (const d of disbursements) {
     if (d.status !== 0) continue; // only Pending rows here; paid/cancelled come from events
     const tx = createTxByRequest.get(d.id.toString()) ?? "";
+    const asset = assetForSac(d.asset);
     push([
       "",
       "disbursement_pending",
       d.id.toString(),
-      formatUsdc(d.amount),
+      asset.code,
+      d.asset,
+      formatAssetAmount(asset, d.amount),
+      d.amount.toString(),
       "pending — reserved, not yet paid",
       d.creator,
       d.recipient,

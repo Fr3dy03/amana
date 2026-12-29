@@ -70,6 +70,12 @@ export function LandingFooter() {
               <UsdcMark className="w-3.5 h-3.5" />
               <span>USDC</span>
             </span>
+            <span className="inline-flex items-center gap-1.5 text-[#C8CBD2]">
+              <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#0B6E75] text-[#FFFFFF] text-[8px] font-bold">
+                €
+              </span>
+              <span>EURC</span>
+            </span>
             <span className="font-mono text-[11.5px] text-[#737680]">
               contract {shortAddr(CONTRACT_ID, 6)} · Testnet
             </span>

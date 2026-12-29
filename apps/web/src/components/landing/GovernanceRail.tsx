@@ -22,7 +22,7 @@ const STAGES: Stage[] = [
     summary:
       "Committees record purpose, category and meeting reference before any request is drafted.",
     artifact: "MBCF-RES-001",
-    detail: "Borehole Pump Repair · 250 USDC · Water",
+    detail: "Borehole Pump Repair · 200 USDC · Water",
     ctaLabel: "See allocations",
     ctaHref: "/allocations",
   },

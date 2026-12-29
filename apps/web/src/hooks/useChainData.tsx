@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Disbursement, FundConfig, FundStats } from "@amana/contract-client";
+import type { AssetStats, Disbursement, FundConfig } from "@amana/contract-client";
 import {
   describeError,
   fetchAllDisbursements,
@@ -19,7 +19,8 @@ import { fetchAuditEvents, type AuditEvent } from "../services/events";
 
 export interface ChainData {
   fund: FundConfig | null;
-  stats: FundStats | null;
+  /** Per-asset accounting snapshots for every approved asset (never summed). */
+  stats: AssetStats[] | null;
   disbursements: Disbursement[];
   events: AuditEvent[];
   eventsComplete: boolean;
@@ -30,13 +31,19 @@ export interface ChainData {
   refresh: () => Promise<void>;
 }
 
+/** Find the accounting snapshot for one asset SAC address. */
+export function statsForAsset(stats: AssetStats[] | null, sac: string): AssetStats | null {
+  if (!stats) return null;
+  return stats.find((s) => s.asset === sac) ?? null;
+}
+
 const ChainDataContext = createContext<ChainData | null>(null);
 
 const REFRESH_INTERVAL_MS = 15_000;
 
 export function ChainDataProvider({ children }: { children: ReactNode }) {
   const [fund, setFund] = useState<FundConfig | null>(null);
-  const [stats, setStats] = useState<FundStats | null>(null);
+  const [stats, setStats] = useState<AssetStats[] | null>(null);
   const [disbursements, setDisbursements] = useState<Disbursement[]>([]);
   const [events, setEvents] = useState<AuditEvent[]>([]);
   const [eventsComplete, setEventsComplete] = useState(true);

@@ -1,22 +1,27 @@
 import { AppShell } from "../components/layout/AppShell";
 import { TestnetNotice } from "../components/ui/data";
-import { useChainData } from "../hooks/useChainData";
-import { formatUsdc, parseUsdcInput } from "../services/format";
+import { useChainData, statsForAsset } from "../hooks/useChainData";
+import { assetByCode, assetForSac, formatAssetAmount, parsePlanAmountUsdc } from "../services/assets";
 import { categoryLabelByCode } from "../services/categories";
 import { FUND_META } from "../services/config";
 
 const COLORS = ["#D93B1E", "#0E0E10", "#0B6E75", "#7E8791", "#4B5057", "#DFDFD9"] as const;
 
 export function AllocationsPage() {
-  const { disbursements, stats } = useChainData();
+  const { fund, disbursements, stats } = useChainData();
+  const usdcSac = fund?.assets.find((sac) => assetForSac(sac).code === "USDC") ?? fund?.assets[0] ?? "";
+  const usdcAsset = usdcSac ? assetForSac(usdcSac) : assetByCode("USDC");
+  const usdcStats = usdcSac ? statsForAsset(stats, usdcSac) : null;
+  const fmt = (v: bigint) => (usdcAsset ? formatAssetAmount(usdcAsset, v) : v.toString());
 
   const rows = FUND_META.allocations.map((a, i) => {
-    const parsed = parseUsdcInput(a.assignedUsdc);
+    const parsed = parsePlanAmountUsdc(a.assignedUsdc);
     const assigned = parsed.ok ? parsed.value : 0n;
     let spent = 0n;
     let reserved = 0n;
     for (const d of disbursements) {
       if (categoryLabelByCode(d.category) !== a.label) continue;
+      if (d.asset !== usdcSac) continue; // the plan is USDC-denominated; other assets are never mixed in
       if (d.status === 1) spent += d.amount;
       else if (d.status === 0) reserved += d.amount;
     }
@@ -47,9 +52,10 @@ export function AllocationsPage() {
             Fund allocations
           </h1>
           <p className="max-w-2xl text-[14.5px] leading-[1.6] text-[#575B62]">
-            The committee&apos;s planning budgets, reconciled against on-chain spending. The plan
-            is display metadata — the contract enforces fund-wide availability and reservations, not
-            per-category caps.
+            The committee&apos;s USDC planning budgets, reconciled against on-chain USDC spending.
+            The plan is display metadata — the contract enforces per-asset availability and
+            reservations, not per-category caps. Other approved assets are reported separately and
+            never added to this USDC plan.
           </p>
         </div>
 
@@ -88,8 +94,8 @@ export function AllocationsPage() {
                     </div>
                   </div>
                   <p className="font-mono text-[13px] text-[#484C52] tabular-nums whitespace-nowrap">
-                    <span className="font-semibold text-[#0E0E10]">{formatUsdc(committed)}</span>{" "}
-                    committed of {formatUsdc(r.assigned)} planned
+                    <span className="font-semibold text-[#0E0E10]">{fmt(committed)}</span>{" "}
+                    committed of {fmt(r.assigned)} planned USDC
                   </p>
                 </div>
 
@@ -110,13 +116,13 @@ export function AllocationsPage() {
                   <span>
                     Spent:{" "}
                     <span className="font-mono font-medium text-[#0E0E10] tabular-nums">
-                      {formatUsdc(r.spent)}
+                      {fmt(r.spent)}
                     </span>
                   </span>
                   <span>
                     Reserved:{" "}
                     <span className="font-mono font-medium text-[#0E0E10] tabular-nums">
-                      {formatUsdc(r.reserved)}
+                      {fmt(r.reserved)}
                     </span>
                   </span>
                   <span>
@@ -126,7 +132,7 @@ export function AllocationsPage() {
                         remaining < 0n ? "text-[#B82D14]" : "text-[#0E0E10]"
                       }`}
                     >
-                      {formatUsdc(remaining)}
+                      {fmt(remaining)}
                     </span>
                   </span>
                 </div>
@@ -138,36 +144,36 @@ export function AllocationsPage() {
         <div className="rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-[13px]">
             <div>
-              <p className="text-[#737880]">Planned budget</p>
+              <p className="text-[#737880]">Planned budget (USDC)</p>
               <p className="font-display mt-1 text-[22px] font-semibold tabular-nums text-[#0E0E10]">
-                {formatUsdc(totals.assigned)} USDC
+                {fmt(totals.assigned)} USDC
               </p>
             </div>
             <div>
-              <p className="text-[#737880]">Spent (paid on-chain)</p>
+              <p className="text-[#737880]">Spent (paid USDC on-chain)</p>
               <p className="font-display mt-1 text-[22px] font-semibold tabular-nums text-[#0E0E10]">
-                {formatUsdc(totals.spent)} USDC
+                {fmt(totals.spent)} USDC
               </p>
             </div>
             <div>
-              <p className="text-[#737880]">Reserved (pending)</p>
+              <p className="text-[#737880]">Reserved (pending USDC)</p>
               <p className="font-display mt-1 text-[22px] font-semibold tabular-nums text-[#0E0E10]">
-                {formatUsdc(totals.reserved)} USDC
+                {fmt(totals.reserved)} USDC
               </p>
             </div>
             <div>
-              <p className="text-[#737880]">Live contract balance</p>
+              <p className="text-[#737880]">Live USDC contract balance</p>
               <p className="font-display mt-1 text-[22px] font-semibold tabular-nums text-[#0B6E75]">
-                {stats ? formatUsdc(stats.token_balance) : "—"} USDC
+                {usdcStats ? fmt(usdcStats.token_balance) : "—"} USDC
               </p>
             </div>
           </div>
           <p className="mt-4 border-t border-[#E5E5E0] pt-3 text-[12px] text-[#737880]">
-            All names, categories and budgets are fictional demonstration data. 1 USDC ={" "}
-            10<sup>7</sup> base units on-chain.
+            All names, categories and budgets are fictional demonstration data. Amounts use the
+            asset&apos;s verified on-chain decimals (USDC: 7 decimals). No currency conversion is
+            applied anywhere.
           </p>
         </div>
-
       </div>
     </AppShell>
   );

@@ -146,7 +146,7 @@ export function TestnetNotice({ message, compact = false }: { message?: string; 
         </span>
         <span>
           {message ??
-            "Live on-chain state. Amounts are test USDC with no monetary value, and all names are fictional demonstration data."}
+            "Live on-chain state. Amounts are test stablecoins (USDC, EURC) with no monetary value, and all names are fictional demonstration data."}
         </span>
       </p>
     </div>

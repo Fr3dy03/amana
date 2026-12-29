@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Category } from "@amana/contract-client";
 import { StrKey } from "@stellar/stellar-sdk";
@@ -11,10 +11,17 @@ import {
   MONO_INPUT_CLASSES,
 } from "../components/ui/controls";
 import { TxProgressPanel } from "../components/ui/tx";
-import { useChainData, roleFor } from "../hooks/useChainData";
+import { useChainData, roleFor, statsForAsset } from "../hooks/useChainData";
 import { useWallet } from "../services/wallet";
 import { runTx, type TxProgress } from "../services/tx";
-import { formatUsdc, parseUsdcInput, shortAddr } from "../services/format";
+import { shortAddr } from "../services/format";
+import {
+  assetForSac,
+  formatAssetAmount,
+  formatAssetWithCode,
+  parseAssetAmount,
+} from "../services/assets";
+import { checkRecipientAsset, type RecipientAssetCheck } from "../services/stellar";
 import { CATEGORY_LABELS, CONTRACT_ID, FUND_META, POLICY } from "../services/config";
 
 const CATEGORY_OPTIONS = [
@@ -36,6 +43,15 @@ export function NewDisbursementPage() {
   const { fund, stats, refresh } = useChainData();
   const navigate = useNavigate();
 
+  const approvedSacs = useMemo(() => fund?.assets ?? [], [fund]);
+  const [assetSac, setAssetSac] = useState<string>("");
+  useEffect(() => {
+    if (!assetSac && approvedSacs.length > 0) setAssetSac(approvedSacs[0] ?? "");
+  }, [approvedSacs, assetSac]);
+
+  const selectedAsset = assetSac ? assetForSac(assetSac) : null;
+  const selectedStats = selectedAsset ? statsForAsset(stats, selectedAsset.sacAddress) : null;
+
   const [category, setCategory] = useState<number>(Category.Water);
   const [amountText, setAmountText] = useState("");
   const [recipient, setRecipient] = useState("");
@@ -43,17 +59,44 @@ export function NewDisbursementPage() {
   const [resolution, setResolution] = useState("");
   const [progress, setProgress] = useState<TxProgress | null>(null);
   const [busy, setBusy] = useState(false);
+  const [recipientCheck, setRecipientCheck] = useState<RecipientAssetCheck | null>(null);
 
   const threshold = fund?.threshold ?? POLICY.threshold;
   const role = roleFor(wallet.address, fund);
-  const parsedAmount = useMemo(() => parseUsdcInput(amountText), [amountText]);
+  const parsedAmount = useMemo(
+    () =>
+      selectedAsset
+        ? parseAssetAmount(selectedAsset, amountText)
+        : { ok: false as const, error: "Select an approved settlement asset" },
+    [amountText, selectedAsset],
+  );
+
+  // Advisory recipient pre-flight: account exists? trustline for the selected asset?
+  useEffect(() => {
+    const trimmed = recipient.trim();
+    if (!selectedAsset || !StrKey.isValidEd25519PublicKey(trimmed)) {
+      setRecipientCheck(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void checkRecipientAsset(trimmed, selectedAsset).then((res) => {
+        if (!cancelled) setRecipientCheck(res);
+      });
+    }, 350);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [recipient, selectedAsset]);
 
   const errors = useMemo(() => {
     const list: string[] = [];
+    if (!selectedAsset) list.push("Select an approved settlement asset.");
     if (!parsedAmount.ok) list.push(parsedAmount.error);
-    else if (stats && parsedAmount.value > stats.available) {
+    else if (selectedStats && parsedAmount.value > selectedStats.available && selectedAsset) {
       list.push(
-        `Exceeds the fund's available balance (${formatUsdc(stats.available)} USDC available).`,
+        `Exceeds the fund's available ${selectedAsset.code} balance (${formatAssetWithCode(selectedAsset, selectedStats.available)} available).`,
       );
     }
     if (recipient.trim().length === 0) list.push("Recipient address is required.");
@@ -68,12 +111,12 @@ export function NewDisbursementPage() {
       list.push("Resolution reference must be 64 characters or fewer.");
     }
     return list;
-  }, [parsedAmount, recipient, purpose, resolution, stats]);
+  }, [parsedAmount, recipient, purpose, resolution, selectedStats, selectedAsset]);
 
-  const ready = errors.length === 0 && !busy;
+  const ready = errors.length === 0 && !busy && selectedAsset !== null;
 
   async function submit() {
-    if (!parsedAmount.ok || !wallet.address) return;
+    if (!parsedAmount.ok || !wallet.address || !selectedAsset) return;
     setBusy(true);
     try {
       const res = await runTx({
@@ -81,6 +124,7 @@ export function NewDisbursementPage() {
         build: (client) =>
           client.create_disbursement({
             creator: wallet.address as string,
+            asset: selectedAsset.sacAddress,
             recipient: recipient.trim(),
             amount: parsedAmount.value,
             category,
@@ -98,8 +142,6 @@ export function NewDisbursementPage() {
       setBusy(false);
     }
   }
-
-  const available = stats ? formatUsdc(stats.available) : "—";
 
   return (
     <AppShell
@@ -119,9 +161,9 @@ export function NewDisbursementPage() {
             Create a disbursement request
           </h1>
           <p className="text-[14.5px] text-[#575B62] max-w-2xl">
-            Submitting reserves the amount from the fund&apos;s available balance. The request is
-            frozen once created and awaits {threshold} of {fund?.signatories.length ?? 3}{" "}
-            signatory approvals on-chain.
+            Submitting reserves the amount from the selected asset&apos;s available balance. The
+            request — including its asset — is frozen once created and awaits {threshold} of{" "}
+            {fund?.signatories.length ?? 3} signatory approvals on-chain.
           </p>
         </div>
 
@@ -161,6 +203,37 @@ export function NewDisbursementPage() {
         {role.kind === "admin" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-7 rounded-[10px] border border-[#DDDDD7] bg-[#FFFFFF] p-5 sm:p-6 space-y-5">
+              <div className="space-y-2">
+                <FieldLabel htmlFor="asset">Settlement asset (from the contract allowlist)</FieldLabel>
+                <select
+                  id="asset"
+                  value={assetSac}
+                  onChange={(e) => setAssetSac(e.target.value)}
+                  className={INPUT_CLASSES}
+                >
+                  {approvedSacs.map((sac) => {
+                    const a = assetForSac(sac);
+                    return (
+                      <option key={sac} value={sac}>
+                        {a.code} — {a.name} ({a.fiatCurrency})
+                      </option>
+                    );
+                  })}
+                </select>
+                {selectedAsset && (
+                  <div className="rounded-[6px] bg-[#F7F7F5] px-3.5 py-2.5 text-[12px] leading-[1.55] text-[#575B62]">
+                    <p>
+                      <span className="font-semibold text-[#0E0E10]">{selectedAsset.code}</span> ·{" "}
+                      {selectedAsset.name} · {selectedAsset.fiatCurrency} · {selectedAsset.network}
+                    </p>
+                    <p className="font-mono text-[11px] break-all">
+                      SAC {selectedAsset.sacAddress}
+                    </p>
+                    <p>Issuer {selectedAsset.issuer}</p>
+                  </div>
+                )}
+              </div>
+
               <div className="space-y-1.5">
                 <FieldLabel htmlFor="category">Expenditure category</FieldLabel>
                 <select
@@ -181,18 +254,30 @@ export function NewDisbursementPage() {
               </div>
 
               <div className="space-y-1.5">
-                <FieldLabel htmlFor="amount" hint={`Available: ${available} USDC`}>
-                  Amount (USDC)
+                <FieldLabel
+                  htmlFor="amount"
+                  hint={
+                    selectedAsset && selectedStats
+                      ? `Available: ${formatAssetWithCode(selectedAsset, selectedStats.available)}`
+                      : selectedAsset
+                        ? `Available: … ${selectedAsset.code}`
+                        : undefined
+                  }
+                >
+                  Amount ({selectedAsset?.code ?? "asset"})
                 </FieldLabel>
                 <input
                   id="amount"
                   inputMode="decimal"
-                  placeholder="250"
+                  placeholder={selectedAsset?.code === "EURC" ? "8" : "200"}
                   value={amountText}
                   onChange={(e) => setAmountText(e.target.value)}
                   className={`${MONO_INPUT_CLASSES} tabular-nums`}
                 />
-                <p className="text-[12px] text-[#737880]">Up to 7 decimal places.</p>
+                <p className="text-[12px] text-[#737880]">
+                  Up to {selectedAsset?.decimals ?? 7} decimal places, validated for the selected
+                  asset.
+                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -204,6 +289,17 @@ export function NewDisbursementPage() {
                   onChange={(e) => setRecipient(e.target.value)}
                   className={MONO_INPUT_CLASSES}
                 />
+                {recipientCheck && (
+                  <p
+                    className={`rounded-[6px] px-3.5 py-2.5 text-[12px] leading-[1.5] ${
+                      recipientCheck.hasTrustline && recipientCheck.authorized !== false
+                        ? "bg-[#E8F5F6] text-[#0B6E75]"
+                        : "bg-[#FDF5E6] text-[#A16207]"
+                    }`}
+                  >
+                    {recipientCheck.message}
+                  </p>
+                )}
                 <p className="text-[12px] text-[#737880]">
                   Must be a valid Stellar account (G…). It cannot be the fund contract itself.
                 </p>
@@ -244,6 +340,12 @@ export function NewDisbursementPage() {
                 </h2>
                 <dl className="space-y-2.5 text-[13.5px]">
                   <div className="flex justify-between gap-3">
+                    <dt className="text-[#575B62]">Asset</dt>
+                    <dd className="text-[#0E0E10] font-semibold">
+                      {selectedAsset ? `${selectedAsset.code} — ${selectedAsset.name}` : "—"}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
                     <dt className="text-[#575B62]">Category</dt>
                     <dd className="text-[#0E0E10]">
                       {CATEGORY_LABELS[Category[category] ?? "Other"] ?? "Other"}
@@ -252,7 +354,9 @@ export function NewDisbursementPage() {
                   <div className="flex justify-between gap-3">
                     <dt className="text-[#575B62]">Amount</dt>
                     <dd className="font-mono font-medium tabular-nums text-[#0E0E10]">
-                      {parsedAmount.ok ? `${formatUsdc(parsedAmount.value)} USDC` : "—"}
+                      {parsedAmount.ok && selectedAsset
+                        ? formatAssetWithCode(selectedAsset, parsedAmount.value)
+                        : "—"}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
@@ -285,7 +389,8 @@ export function NewDisbursementPage() {
                   Submit to contract — wallet will sign
                 </Button>
                 <p className="text-[12px] leading-[1.5] text-[#737880]">
-                  Submitting reserves the amount and freezes the record. It then awaits {threshold}{" "}
+                  Submitting reserves {parsedAmount.ok && selectedAsset ? formatAssetAmount(selectedAsset, parsedAmount.value) : "the amount"}{" "}
+                  {selectedAsset?.code ?? ""} and freezes the record. It then awaits {threshold}{" "}
                   signatory approval(s) before anyone can execute it.
                 </p>
               </div>
@@ -297,4 +402,3 @@ export function NewDisbursementPage() {
     </AppShell>
   );
 }
-

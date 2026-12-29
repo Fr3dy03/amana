@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check, Lock } from "lucide-react";
 import { StellarMark } from "../ui/brand";
 import { useChainData } from "../../hooks/useChainData";
-import { formatUsdc } from "../../services/format";
+import { assetForSac, formatAssetAmount, assetByCode } from "../../services/assets";
 import { categoryLabelByCode } from "../../services/categories";
 import { FUND_META, POLICY } from "../../services/config";
 import demoRun from "../../config/demo-run.json";
@@ -92,12 +92,16 @@ export function LifecycleConsole() {
   const threshold = fund?.threshold ?? POLICY.threshold;
   const signerCount = fund?.signatories.length ?? POLICY.signatories;
 
-  const amountText = record ? formatUsdc(record.amount) : "250.00";
+  const recordAsset = record ? assetForSac(record.asset) : assetByCode("USDC") ?? assetForSac("");
+  const amountText = record ? formatAssetAmount(recordAsset, record.amount) : "200.00";
+  const amountCode = recordAsset.code;
   const stroops = record
     ? record.amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-    : "2,500,000,000";
-  const balance = stats ? formatUsdc(stats.token_balance) : "—";
-  const reserved = stats ? formatUsdc(stats.reserved) : "—";
+    : "2,000,000,000";
+  const usdcSac = assetByCode("USDC")?.sacAddress ?? "";
+  const usdcStats = stats?.find((s) => s.asset === usdcSac) ?? stats?.[0] ?? null;
+  const balance = usdcStats ? formatAssetAmount(assetForSac(usdcStats.asset), usdcStats.token_balance) : "—";
+  const reserved = usdcStats ? formatAssetAmount(assetForSac(usdcStats.asset), usdcStats.reserved) : "—";
 
   return (
     <div className="w-full rounded-[10px] bg-[#0E0E10] text-[#F7F7F5] overflow-hidden border border-[#1E1E24] shadow-[0_24px_60px_-24px_rgba(14,14,16,0.38)]">
@@ -153,7 +157,7 @@ export function LifecycleConsole() {
                   {amountText}
                 </span>
                 <span className="font-display text-[clamp(1.1rem,2vw,1.5rem)] font-medium text-[#8C909A]">
-                  USDC
+                  {amountCode}
                 </span>
               </div>
               <p className="font-mono text-[12px] text-[#787C86] tabular-nums pt-0.5">

@@ -1,6 +1,6 @@
 import type { FundConfig } from "@amana/contract-client";
 import type { AuditEvent } from "./events";
-import { formatUsdc } from "./format";
+import { formatAssetWithCode, assetForSac } from "./assets";
 import { FUND_META, ACCOUNTS } from "./config";
 import { categoryLabelByCode } from "./categories";
 
@@ -20,21 +20,29 @@ export function actorLabel(address: string | undefined, fund: FundConfig | null)
 export interface EventDescription {
   title: string;
   detail: string;
+  /** Formatted amount WITH the asset code, e.g. "200.00 USDC". */
   amount?: string;
+  /** Asset code for filtering, when the event is asset-specific. */
+  assetCode?: string;
+  /** SAC address for filtering, when the event is asset-specific. */
+  asset?: string;
   txHash: string;
   date: string;
 }
 
 /** Plain-language description of one on-chain audit event. */
 export function describeAuditEvent(ev: AuditEvent, fund: FundConfig | null): EventDescription {
-  const amount = ev.amount !== undefined ? `${formatUsdc(ev.amount)} USDC` : undefined;
+  const asset = ev.asset ? assetForSac(ev.asset) : undefined;
+  const amount =
+    ev.amount !== undefined && asset ? formatAssetWithCode(asset, ev.amount) : undefined;
+  const assetCode = asset?.code;
   switch (ev.kind) {
     case "fund_initialized":
       return {
         title: "Fund initialized",
         detail: `${ev.fundId ?? ""} configured with a ${ev.threshold ?? "?"}-of-${
           fund?.signatories.length ?? "?"
-        } approval threshold`,
+        } approval threshold${ev.assetCount !== undefined ? ` and ${ev.assetCount} approved settlement assets` : ""}`,
         txHash: ev.txHash,
         date: ev.closedAt,
       };
@@ -43,16 +51,20 @@ export function describeAuditEvent(ev: AuditEvent, fund: FundConfig | null): Eve
         title: "Contribution received",
         detail: `${amount ?? ""} deposited into the fund contract by ${actorLabel(ev.actor, fund)}`,
         amount,
+        assetCode,
+        asset: ev.asset,
         txHash: ev.txHash,
         date: ev.closedAt,
       };
     case "disbursement_created":
       return {
         title: "Disbursement request created",
-        detail: `${ev.purpose ?? "Request"} submitted under ${categoryLabelByCode(
+        detail: `${ev.purpose ?? "Request"} submitted in ${assetCode ?? "an approved asset"} under ${categoryLabelByCode(
           ev.category ?? 7,
         )} with reference ${ev.resolutionRef ?? "—"}`,
         amount,
+        assetCode,
+        asset: ev.asset,
         txHash: ev.txHash,
         date: ev.closedAt,
       };
@@ -72,6 +84,8 @@ export function describeAuditEvent(ev: AuditEvent, fund: FundConfig | null): Eve
           ev.requestId?.toString() ?? "?"
         }`,
         amount,
+        assetCode,
+        asset: ev.asset,
         txHash: ev.txHash,
         date: ev.closedAt,
       };
@@ -82,6 +96,9 @@ export function describeAuditEvent(ev: AuditEvent, fund: FundConfig | null): Eve
           ev.actor,
           fund,
         )}; ${amount ?? "reserved funds"} released`,
+        amount,
+        assetCode,
+        asset: ev.asset,
         txHash: ev.txHash,
         date: ev.closedAt,
       };

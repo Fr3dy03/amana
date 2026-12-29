@@ -4,20 +4,56 @@
   "rpcUrl": "https://soroban-testnet.stellar.org",
   "horizonUrl": "https://horizon-testnet.stellar.org",
   "explorerBase": "https://stellar.expert/explorer/testnet",
-  "deployedAt": "2026-12-28T13:49:12.681Z",
-  "contractId": "CCW3AISYI7ZOXU2V2YNENGOZ3TPHHOCDTQ7RNC24W7LGTP5FAUZPUGED",
+  "deployedAt": "2026-12-29T09:16:20.360Z",
+  "contractId": "CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3",
   "fundId": "MBCF-DEMO-001",
-  "wasmSha256": "756ff7a57c7e2154be4397dcd7f5067d5c91500b5418461195594664ff5ab28a",
-  "wasmSizeBytes": 16814,
-  "uploadWasmTxHash": "2eb47b0dbc1dfbb253c545af383acbee8224aeab6c0c3d4d381a85802d5678c5",
-  "deployTxHash": "1ce7596cd15fa692b0cfd3d8f48f4d86f31b1414af01b43451103cb9e854a1ad",
-  "initializeTxHash": "dcd9d312c21517fa5eead81b83935902d75b4ea90c3dc95103689ee35eb9868a",
-  "token": {
-    "code": "USDC",
-    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
-    "sacContractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
-    "note": "Official Stellar Testnet USDC (Circle issuer); no Amana token is issued."
-  },
+  "wasmSha256": "3c06be88f4915dff3ea77f95baf718128812ccf5577a7ef01c8205866ab2e205",
+  "wasmSizeBytes": 19596,
+  "uploadWasmTxHash": "d22f7cadcdf7b76c8483621655ff3dcf43ed778263058611abcc31304a4ff715",
+  "deployTxHash": "2dbbfc03a9bcb050d5dec03d8e54393bf728f3ad0388db2dd82cb0b499de2274",
+  "initializeTxHash": "58d5f9ff1d327845a96abc3471685508a5d0e7ad1bcf65c4365af1f736eea87a",
+  "assets": [
+    {
+      "assetId": "USDC",
+      "code": "USDC",
+      "name": "USD Coin",
+      "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "sacAddress": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "network": "testnet",
+      "decimals": 7,
+      "fiatCurrency": "USD",
+      "enabled": true,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/asset/USDC-GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+      "issuerRiskMetadata": {
+        "authRequired": false,
+        "authRevocable": true,
+        "authImmutable": false,
+        "clawbackEnabled": false,
+        "issuerControlled": true,
+        "note": "Issuer-controlled asset: the issuer can freeze/deauthorise a holder (auth revocable is enabled). Amana does not guarantee redeemability or a peg."
+      }
+    },
+    {
+      "assetId": "EURC",
+      "code": "EURC",
+      "name": "Euro Coin",
+      "issuer": "GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO",
+      "sacAddress": "CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ",
+      "network": "testnet",
+      "decimals": 7,
+      "fiatCurrency": "EUR",
+      "enabled": true,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/asset/EURC-GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO",
+      "issuerRiskMetadata": {
+        "authRequired": false,
+        "authRevocable": false,
+        "authImmutable": false,
+        "clawbackEnabled": false,
+        "issuerControlled": true,
+        "note": "Issuer-controlled asset: the issuer sets account authorisation policy. Amana does not guarantee redeemability or a peg."
+      }
+    }
+  ],
   "accounts": {
     "admin": "GDYRWIDBJAMPAJV6BB6CPUYKQJPIA7RZKABNH5H4DN2M6RLSVN7VAYAL",
     "signatory1": "GB35EQLRMVDKYMHSKR3I7BMYENEEIQZKSR5PXXGLMHICWH6SCB24HGZU",
@@ -29,20 +65,39 @@
     "threshold": 2,
     "signatories": 3,
     "note": "Demonstration setting (2-of-3) — not a legal prescription for any jurisdiction.",
-    "signerRotation": "Not supported in this MVP: the policy is fixed at initialize."
+    "signerRotation": "Not supported in this MVP: the policy is fixed at initialize.",
+    "assetPolicy": "Immutable allowlist fixed at initialize; enabling/disabling an asset requires a new deployment."
   },
   "links": {
-    "contract": "https://stellar.expert/explorer/testnet/contract/CCW3AISYI7ZOXU2V2YNENGOZ3TPHHOCDTQ7RNC24W7LGTP5FAUZPUGED",
-    "uploadWasmTx": "https://stellar.expert/explorer/testnet/tx/2eb47b0dbc1dfbb253c545af383acbee8224aeab6c0c3d4d381a85802d5678c5",
-    "deployTx": "https://stellar.expert/explorer/testnet/tx/1ce7596cd15fa692b0cfd3d8f48f4d86f31b1414af01b43451103cb9e854a1ad",
-    "initializeTx": "https://stellar.expert/explorer/testnet/tx/dcd9d312c21517fa5eead81b83935902d75b4ea90c3dc95103689ee35eb9868a"
+    "contract": "https://stellar.expert/explorer/testnet/contract/CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3",
+    "uploadWasmTx": "https://stellar.expert/explorer/testnet/tx/d22f7cadcdf7b76c8483621655ff3dcf43ed778263058611abcc31304a4ff715",
+    "deployTx": "https://stellar.expert/explorer/testnet/tx/2dbbfc03a9bcb050d5dec03d8e54393bf728f3ad0388db2dd82cb0b499de2274",
+    "initializeTx": "https://stellar.expert/explorer/testnet/tx/58d5f9ff1d327845a96abc3471685508a5d0e7ad1bcf65c4365af1f736eea87a"
   },
   "demo": {
-    "trustlineAdminTx": "340a3c778e835cc884c412eedf1323ff65b61512d0023f527fd802472ff0870c",
-    "trustlineRecipientTx": "89ec2616c15521dadf2ac8c1f630fa1675c23371713c16cd86f1e58481833ed3",
-    "swapXlmSpent": "700",
-    "swapTxHash": "0507da90049f7033630035470739003f162be4275dc4604ea57519ba735000e5",
-    "depositTxHash": "43a3fc6940ca10fd80c439fa1445c82f5d8173cd9c1f3f7452621d249b5eb0ad",
-    "depositedUsdc": "1000"
+    "trustlines": {
+      "admin": {},
+      "recipient": {
+        "EURC": "3a28d6c9d3592c59cbd0941d9daf027a3b62292c4bab6623892eed11b5b03bd9"
+      },
+      "signatories": {
+        "signatory1-USDC": "8b8127b9c4fb7468628fdb932911b8fabca3777294291e0b198522b4fe2c8c94",
+        "signatory1-EURC": "52552ebea71460cdbfafd7cd9dd50fe0ddd1400ebba2e8d8803feb5e1bac6b55",
+        "signatory2-USDC": "ffe9c4dea50ffcc19add616227b676142915ae9e194cf4da64b8b7d8eed1f7cc",
+        "signatory2-EURC": "0cb6c724e0ef04c47ddcf75a0cab5b066db9be608764ecaa34390d67bccdeed8",
+        "signatory3-USDC": "a8b66c7872644f36a6530bb3e714654e46a8ab4058fca1543a0a6e4b5cf45fbf",
+        "signatory3-EURC": "1e0558e0c4da114820e20352b556dbc96881610c29063b6ff30badd4f518c5f6"
+      }
+    },
+    "deposits": {
+      "USDC": {
+        "amount": "600",
+        "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+        "txHash": "b13968aa257ebae3acbb18144e412fedb68d6f27db7367dce78f8accfe259a38",
+        "totalDeposited": "600"
+      }
+    },
+    "swapTxHash": "f7d41ab9bd1833940cc8dd870a2ba0f9a6ec72333fb8fd023546f5d8214d1257",
+    "swapXlmSpent": "348"
   }
 }
