@@ -12,7 +12,7 @@ Audit of the existing product presentation before the Veto-inspired presentation
 | Guide | `/guide` — recorded run + hashes + "try it" steps. It uses workspace chrome, not a documentation layout. |
 | Documentation | Markdown files in `docs/` only (repository reading). **There is no `/docs` interface in the app.** |
 | Design system | Tailwind v4 theme: Archivo display + Manrope body + IBM Plex Mono; chalk `#F7F7F5`, obsidian `#0E0E10`, vermilion `#D93B1E`, teal `#0B6E75`. No serif, no green identity. |
-| Contract / Testnet | Multi-asset contract `CB34AHUQ…YW3` live; USDC 400 balance (600 deposited / 200 paid), EURC 0.20 balance (0.40 deposited / 0.20 paid). |
+| Contract / Testnet | Multi-asset contract `CB34AHUQ…YW3` live; USDC 400 balance (600 deposited / 200 paid), EURC 5.20 balance (10.40 deposited / 5.20 paid). |
 | Supported assets | Circle Testnet USDC and EURC SACs, immutable allowlist. |
 | Wallet | Stellar Wallets Kit v2; connect/approve/execute UI wired; browser-wallet signing not exercised in this audit. |
 | Screenshots | Six older PNGs in `docs/screenshots/` (landing, dashboard, requests, request detail, activity, verify) from the previous palette. |
@@ -48,7 +48,7 @@ Audit of the existing product presentation before the Veto-inspired presentation
 
 ## 5. Honest constraints recorded
 
-- EURC demo amounts are small (0.4 deposited, 0.2 paid) because the Circle Testnet faucet is in a major outage; this is stated on the pages that show the demo.
+- EURC demo amounts are scaled to Circle's Testnet faucet (20 EURC per claim): 10.4 deposited / 5.2 paid in total (0.4 / 0.2 pilot + 10 / 5 main); this is stated on the pages that show the demo.
 - Browser-wallet signing was not exercised; the UI states this boundary honestly.
 - No automatic currency conversion exists anywhere.
 - No legal/regulatory compliance claim is made.

@@ -1,4 +1,4 @@
-# AMANA — Multi-Asset Architecture
+# AMANA — Multi-stablecoin design
 
 **One fund. Multiple currencies. Accountable disbursements.**
 
@@ -6,7 +6,7 @@
 
 - **Implemented and deployed:** contract `CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3` on Stellar Testnet, initialized with the immutable allowlist `[USDC SAC CBIELTK6…DAMA, EURC SAC CCUUDM43…4MCGZ]`, 3 signatories, threshold 2. Typed client, scripts, frontend and docs updated.
 - **Tested:** 23 Rust unit tests, 2 Wasm tests, strict typecheck, production build, on-chain `e2e:verify`.
-- **On Testnet:** USDC deposit 600 and payout 200 completed (contract holds 400 USDC). EURC: Circle faucet is down, so the admin bought 0.4634750 EURC with 50 USDC on the SDEX; 0.4 EURC deposited, 0.2 EURC paid (contract holds 0.2 EURC). Cross-asset refusal (`InsufficientAvailable`) recorded.
+- **On Testnet:** USDC deposit 600 and payout 200 completed (contract holds 400 USDC). EURC: 10.4 EURC deposited in total (a 0.4 EURC pilot tranche bought on the SDEX during the faucet outage, then 10 EURC from a 20 EURC Circle faucet claim swept to the admin) and 5.2 EURC paid (0.2 pilot + 5); the contract holds 5.2 EURC. Cross-asset refusal (`InsufficientAvailable`) recorded.
 - **Issuer flags observed (Testnet, 2026-12-29):** USDC auth_required=false, auth_revocable=true, clawback=false; EURC false/false/false.
 - Details: `ASSET_REGISTRY.md`, `ASSET_VERIFICATION.md`, `MULTI_ASSET_TEST_RESULTS.md`.
 
@@ -26,7 +26,7 @@ One `amana_fund` contract holds an **immutable allowlist of approved Stellar Ass
 | Issuer | `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` | `GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO` |
 | SAC | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` | `CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ` |
 | Decimals | 7 (probed on-chain at `initialize`) | 7 (probed on-chain at `initialize`) |
-| Issuer flags | auth_required=false, revocable=false, clawback=false | same |
+| Issuer flags | auth_required=false, revocable=true, clawback=false | auth_required=false, revocable=false, clawback=false |
 
 Verification method: `docs/ASSET_VERIFICATION.md`. Registry: `docs/ASSET_REGISTRY.md`.
 

@@ -11,7 +11,7 @@ Approved settlement assets: USDC (`CBIELTK6…DAMA`) and EURC (`CCUUDM43…4MCGZ
 npm install && npm run dev     # http://localhost:5173
 ```
 
-- **Landing** — live lifecycle console, allocation sculpture, draft planner (simulation only), FAQ.
+- **Landing** — live lifecycle console, reconciliation sandbox (simulation only), FAQ.
 - **Dashboard** — separate USDC and EURC cards: balance, available, reserved, disbursed. No combined total anywhere.
 - **Fund** — supported settlement assets table: code, name, issuer, SAC address, network, balance, reserved, available, issuer-control notes.
 - **Requests** — list/filter by status and asset; open request detail.
@@ -34,9 +34,11 @@ npm install && npm run dev     # http://localhost:5173
 
 Verified result: recipient received 200 USDC; fund contract holds 400 USDC (600 deposited − 200 paid); EURC unchanged.
 
-### Scenario B — EURC payment (completed, scaled small)
+### Scenario B — EURC payments (completed, two rounds)
 
-Circle's Testnet faucet is in a major outage (2026-12-29) and the faucet payment never arrived. The admin bought a small amount of the official EURC on the SDEX with USDC, then ran the EURC flow with the real asset.
+EURC on Testnet comes from Circle's faucet (20 EURC per claim). The first pass ran while the faucet was in a major outage, so a 0.4 EURC pilot tranche was bought on the SDEX. The faucet claim later arrived — 20 EURC claimed to a disposable address and swept to the admin — and 10 EURC was deposited and disbursed at 5 EURC.
+
+**Pilot round — 0.4 EURC deposited, 0.2 EURC paid**
 
 | Step | Tx |
 |---|---|
@@ -47,20 +49,33 @@ Circle's Testnet faucet is in a major outage (2026-12-29) and the faucet payment
 | Signatory B approves | `779324173a47ebf622791f5cd5ad7b255c8b22dafdf4d2b60f2ae4f7d44c9d65` |
 | Execute payment (0.2 EURC) | `b21144857176b39d34a630d3db986c89251da1555e04facbd7f239cee105dc85` |
 
-Verified result: recipient received 0.2 EURC; fund contract holds 0.2 EURC (0.4 deposited − 0.2 paid); USDC unchanged at 400.
+Verified result: recipient received 0.2 EURC; fund contract held 0.2 EURC (0.4 deposited − 0.2 paid); USDC unchanged at 400.
 
-Amount deviation: the demo deposits 0.4 EURC and pays 0.2 EURC (not 20/8 and not 400/150), because the faucet is down and DEX liquidity is thin.
+**Faucet-funded round — 10 EURC deposited, 5 EURC paid**
+
+| Step | Tx |
+|---|---|
+| Sweep 20 EURC faucet claim (#1) to admin | `c133441faf021139d45e772fb9854e948fd1e34a15c052b43d8c8eb718b9a8d2` |
+| Deposit 10 EURC (cumulative 10.4) | `7dcfd7d73ab6f1355bb872dda8d2a9594501b7bfd9034f5a542455e25f1fb777` |
+| Create request #3 — 5 EURC "Community Equipment" (`MBCF-RES-004`, Enterprise) | `4bdf0cc9697a95a9d495fb946512e7e5f0ec93bd07be321688a6350de7012935` |
+| Signatory A approves | `d4dd6018dad58cc4958fbe7ef138bb885820991e3f28f268ef2d367b13069e92` |
+| Signatory B approves | `d119426f11c1ed835f019386c05b2c2db532b1ba5e387d7e2e5a6134076be82a` |
+| Execute payment (5 EURC) | `32d798ad68630678977d22955b0d31ea2b5c08b18e63a6a922f80d08f64b61e2` |
+
+Verified result: recipient received 5 EURC (balance 0.2 → 5.2); fund contract holds 5.2 EURC (10.4 deposited − 5.2 paid); USDC unchanged at 400.
+
+Amount deviation: the brief's 400 EURC deposit / 150 EURC payout is scaled to Circle's faucet limit of 20 EURC per claim (10 deposited / 5 paid; 0.4 / 0.2 in the pilot round while the faucet was down).
 
 ### Scenario C — cross-asset protection
 
-Completed with Scenario B. It attempted a 1.2 EURC request (1 EURC above the 0.2 EURC available) while 400 USDC was available; the contract refused with `InsufficientAvailable`, so a USDC balance can never satisfy an EURC liability. The refusal happened at contract simulation: no transaction, no state change.
+Re-run after the faucet-funded round. It attempted a 6.2 EURC request (1 EURC above the 5.2 EURC available) while 400 USDC was available; the contract refused with `InsufficientAvailable`, so a USDC balance can never satisfy an EURC liability. The refusal happened at contract simulation: no transaction, no state change. (Same refusal with 1.2 EURC vs 0.2 available during the pilot round.)
 
 ## 3. Try it with a wallet
 
-1. Connect a Stellar wallet on **Testnet** (Freighter, xBull, Albedo, LOBSTR, Hana, Rabet). You start as an observer.
+1. Connect a Stellar wallet on **Testnet** (Varial, xBull, Albedo, LOBSTR, Hana, Rabet). You start as an observer.
 2. Open a pending request and press "Attempt execution (will be refused)" below threshold → the contract refuses `ThresholdNotMet`.
 3. The administrator wallet creates requests with an **asset selector** limited to the contract's approved allowlist. Before submission the form checks the recipient account exists and has a trustline for the selected asset (advisory; the SAC transfer is authoritative).
-4. Signatories approve from the request page — the asset identity (`200.00 USDC` / `0.20 EURC`) and its SAC address are shown above the approve button.
+4. Signatories approve from the request page — the asset identity (`200.00 USDC` / `5.00 EURC`) and its SAC address are shown above the approve button.
 
 ## 4. Verify independently
 
@@ -72,4 +87,4 @@ Every hash above is also re-checked from Stellar RPC by that command and linked 
 
 ## 5. Honest limits
 
-Testnet only; test tokens have no value. Immutable asset allowlist and signer policy (changes need a new deployment). No FX or combined valuation. Issuer-controlled assets (USDC has revocable auth on Testnet); recipients need a trustline. EURC demo amounts are small because the faucet is down. Full list in `docs/KNOWN_LIMITATIONS.md`.
+Testnet only; test tokens have no value. Immutable asset allowlist and signer policy (changes need a new deployment). No FX or combined valuation. Issuer-controlled assets (USDC has revocable auth on Testnet); recipients need a trustline. EURC demo amounts are scaled to Circle's faucet limit (20 EURC per claim). Full list in `docs/KNOWN_LIMITATIONS.md`.

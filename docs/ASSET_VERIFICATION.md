@@ -45,11 +45,10 @@
 | Issuer flags | auth_required = false · auth_revocable = false · auth_immutable = false · clawback = false |
 | Authorised holders | ~5,988 (Horizon, 2026-12-29) |
 | Explorer | https://stellar.expert/explorer/testnet/asset/EURC-GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO |
-| Deposited in demo? | **Yes** — 0.4 EURC (funded with a 50 USDC → 0.4634750 EURC SDEX swap; faucet is down) |
+| Deposited in demo? | **Yes** — 10.4 EURC total: a 0.4 EURC pilot tranche from a 50 USDC SDEX swap, then 10 EURC from a 20 EURC Circle faucet claim swept to the admin |
 
-## EURC funding status (small, DEX-sourced)
+## EURC funding rounds
 
-- Circle's Testnet faucet is in `major_outage` (status page, 2026-12-29): the issuer account `GB3Q6QDZ…` has not changed since 2026-10-21, and no faucet payment reached any of the 20 claim addresses (claim #1 `GBQG7DFX…VIAI2U` shows two transactions only: account creation + trustline).
-- SDEX liquidity for EURC is very thin: 0 EURC sell offers against USDC/XLM; strict-send paths saturate at about 1.3 EURC total. Some accounts trade a separate token, `EURCAllow` (issuer `GA6HVG…`), for EURC; we did not use it.
-- To unblock the demo, the admin bought the official EURC with 50 USDC on the SDEX: 50 USDC → 0.4634750 EURC, tx `dca5410dde8bb25dfb4a556022605044dd9da775c267591df8d8dee5568e6557`. Then deposited 0.4 EURC into the fund.
-- No fake EURC or EURC-like token was created or used. Identity verified on-chain; real EURC deposit, payout (0.2 EURC) and cross-asset refusal are recorded on Testnet.
+- First pass (2026-12-29): Circle's Testnet faucet was reporting `major_outage` and no claim address had received anything, so a 0.4 EURC pilot tranche was bought with 50 USDC on the SDEX (`dca5410dde8bb25dfb4a556022605044dd9da775c267591df8d8dee5568e6557`) and deposited. The pilot payout (0.2 EURC) and the first cross-asset refusal ran against real Circle EURC.
+- Faucet claim: the Circle faucet later dispensed **20 EURC** to claim address #1 (`GBQG7DFX…VIAI2U`), one of the disposable addresses prepared by `scripts/eurc-claims.mjs` (its key lives only in git-ignored `scripts/.state/eurc-claims.json`). The claim was swept to the fund admin (`c133441faf021139d45e772fb9854e948fd1e34a15c052b43d8c8eb718b9a8d2`) and **10 EURC** deposited into the fund (`7dcfd7d73ab6f1355bb872dda8d2a9594501b7bfd9034f5a542455e25f1fb777`). Request #3 then paid **5 EURC** and the recipient balance rose 0.2 → 5.2 EURC.
+- SDEX liquidity for EURC is very thin (strict-send paths saturate at about 1.3 EURC). A separate token `EURCAllow` (issuer `GA6HVG…`) exists on Testnet and was not used. No fake EURC or EURC-like token was created or used; only the Circle Testnet EURC issuer `GB3Q6QDZ…` was accepted.

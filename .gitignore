@@ -44,3 +44,15 @@ Thumbs.db
 # Pre-existing discovery research (kept on disk, excluded from the AMANA product repo)
 stellar-hacks-customer-product-discovery/
 stellar-hacks-product-discovery/
+
+# Local scratch / investigation artifacts (not part of the product repo)
+.freebuff/
+anchor.toml
+/claims.*
+/sweep.*
+/eurc-*.json
+/preview3.*
+contracts/amana_fund/mt.*
+*.tsbuildinfo
+
+head_lib.txt

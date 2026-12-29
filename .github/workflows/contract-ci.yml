@@ -1,0 +1,30 @@
+name: Contract CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: rustup target add wasm32v1-none
+      - name: Install Stellar CLI
+        run: cargo install --locked stellar-cli
+      - name: Format check
+        run: cargo fmt --check
+        working-directory: contracts/amana_fund
+      - name: Clippy
+        run: cargo clippy -- -D warnings
+        working-directory: contracts/amana_fund
+      - name: Build Wasm (requires the Stellar CLI)
+        run: npm run contract:build
+      - name: Unit tests
+        run: npm run contract:test
+      - name: Wasm tests
+        run: npm run contract:test:wasm

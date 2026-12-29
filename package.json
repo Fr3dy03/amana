@@ -20,7 +20,8 @@
     "contract:test": "cd contracts/amana_fund && cargo test",
     "contract:test:wasm": "cd contracts/amana_fund && cargo test --features wasm-tests",
     "e2e:verify": "node scripts/verify.mjs",
-    "e2e:demo": "node scripts/demo-scenario.mjs"
+    "e2e:demo": "node scripts/demo-scenario.mjs",
+    "docs:check": "node scripts/check-docs.mjs"
   },
   "engines": {
     "node": ">=22.12"

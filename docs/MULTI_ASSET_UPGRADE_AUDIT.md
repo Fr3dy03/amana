@@ -1,6 +1,6 @@
 # AMANA — Multi-Asset Upgrade Audit (Phase 1)
 
-> **Status (2026-12-29):** Phases 1–8 executed. Contract upgraded (immutable allowlist, per-asset accounting), 25 tests pass, USDC and EURC deposit/payout recorded on Testnet, frontend and docs updated. Because Circle's Testnet faucet is down, EURC is scaled small (0.4 deposited, 0.2 paid) and was bought on the SDEX with 50 USDC. See `docs/MULTI_ASSET_TEST_RESULTS.md` and `docs/MULTI_ASSET_ARCHITECTURE.md` for the final state.
+> **Status (2026-12-29):** Phases 1–8 executed. Contract upgraded (immutable allowlist, per-asset accounting), 25 tests pass, USDC and EURC deposit/payout recorded on Testnet, frontend and docs updated. EURC is scaled to Circle's Testnet faucet (20 EURC per claim): a 0.4 EURC pilot tranche bought on the SDEX during the faucet outage, then 10 EURC from a 20 EURC faucet claim swept to the admin — 5.2 EURC paid in total (0.2 pilot + 5). See `docs/MULTI_ASSET_TEST_RESULTS.md` and `docs/MULTI_STABLECOIN.md` for the final state.
 
 **Date:** 2026-12-28 21:20–21:45 UTC · **Deadline:** 2026-12-29 20:00 UTC (**~22 h remaining** at audit)
 **Branch:** `feat/amana-testnet-mvp` · working tree clean at audit start.
@@ -16,7 +16,7 @@
 | Scripts | `deploy-testnet.mjs`, `setup-demo.mjs` (SDEX swap + deposit), `demo-scenario.mjs`, `verify.mjs`, `sync-deployment.mjs`, `lib/common.mjs`. **Working against Testnet.** |
 | Data | No backend/database. `apps/web/src/config/{deployment,fund.config,demo-run}.json`; on-chain state authoritative; `useChainData` (15 s refresh) + `fetchApprovals`; audit trail from `getEvents`. |
 | Money maths | `bigint` base units (`formatUsdc`/`parseUsdcInput` hardcode 10^7) — **OK for USDC, must generalise per-asset decimals.** |
-| Docs | README + 15 docs (CONTRACT_SPECIFICATION, SECURITY, QA_PLAN, DEMO_GUIDE, TESTNET_DEPLOYMENT, KNOWN_LIMITATIONS, TECHNICAL_DECISIONS TD-01…18, …). |
+| Docs | README + the docs set in `docs/` (see `docs/README.md`). |
 
 ### Live Testnet deployment (v1, single-asset)
 Contract `CCW3AISYI7ZOXU2V2YNENGOZ3TPHHOCDTQ7RNC24W7LGTP5FAUZPUGED` · USDC SAC `CBIELTK6…DAMA` · 3 signatories, threshold 2 · balance 750 USDC · request #1 Paid (2/2).
@@ -52,7 +52,7 @@ Wallet layer (`wallet.tsx`), `tx.ts` lifecycle, `useChainData` refresh pattern, 
 - `create_disbursement(..., asset: Address, ...)` — asset allowlisted + immutable in the record; reserves `Reserved(asset)`; dedupe includes asset.
 - `execute_disbursement(id)` / `cancel_disbursement` — operate in the request's asset; per-asset reserved updates; events carry the asset.
 - Views: `get_assets()`, `get_balance(asset)`, `get_asset_stats(asset) -> AssetStats`, `get_fund()` (assets in config), `get_disbursement` gains `asset`.
-- Errors: `InvalidAsset`, `AssetNotApproved` (+ existing set).
+- Errors: `InvalidAssets`, `InvalidToken`, `AssetNotApproved` (+ existing set).
 - Fresh deployment (new contract id); old v1 untouched as history.
 
 ## 5. Frontend changes (same design system)
@@ -87,7 +87,7 @@ Wallet layer (`wallet.tsx`), `tx.ts` lifecycle, `useChainData` refresh pattern, 
 4. Fresh deployment → new contract id + docs/deployment.json updates; v1 hashes remain historical.
 5. Time: ~22 h left; risk concentrated in EURC funding.
 
-## 9. Defaults taken (non-blocking, documented in MULTI_ASSET_ARCHITECTURE.md)
+## 9. Defaults taken (non-blocking, documented in MULTI_STABLECOIN.md)
 
 - Immutable asset allowlist at `initialize` (no admin asset mutation in MVP).
 - Asset identity = SAC address everywhere; codes for display only.

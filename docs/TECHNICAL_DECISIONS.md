@@ -53,7 +53,7 @@ Each decision: context → choice → why. Newest last.
 
 ## TD-11 — Wallet integration: Stellar Wallets Kit v2 (stable), v3 beta not used
 **Context:** npm `@creit.tech/stellar-wallets-kit` latest stable is 2.8.0 (v3 is beta under `next`).
-**Choice:** v2 stable with its documented API; support Freighter, xBull, Albedo, LOBSTR, Hana, Rabet via built-in modal.
+**Choice:** v2 stable with its documented API; supported wallets via Stellar Wallets Kit v2: Varial, xBull, Albedo, LOBSTR, Hana, Rabet.
 **Why:** Prompt requires a compatible current version; beta dependencies risk demo failure. Exact API confirmed from the installed package's own typings.
 
 ## TD-12 — Typed contract client via `stellar contract bindings typescript`
@@ -88,7 +88,7 @@ Each decision: context → choice → why. Newest last.
 
 ## TD-18 — Frontend design system ported from the supplied AMANA design
 **Context:** The supplied `C:\Users\HP\Documents\amana` project contains a complete, higher-craft design system ("Swiss-Industrial": chalk/obsidian/vermilion/mineral-teal palette, Archivo + Manrope + IBM Plex Mono, hairline hierarchy, restrained radii). Its code runs on a preview state adapter with simulated data.
-**Choice:** Port that design system (tokens, primitives, landing compositions, sidebar shell) into `apps/web`, wiring every component to the live on-chain data layer, and rewrite all copy in our own words. Preview-mode wording was replaced with accurate Testnet-live wording; simulated hero interactions became a stepper over the *recorded* on-chain lifecycle, and the draft planner states honestly that nothing is submitted.
+**Choice:** Port that design system (tokens, primitives, landing compositions, sidebar shell) into `apps/web`, wiring every component to the live on-chain data layer, and rewrite all copy in our own words. Preview-mode wording was replaced with accurate Testnet-live wording; simulated hero interactions became a stepper over the *recorded* on-chain lifecycle, 
 **Why:** It matches the quality bar of competing hackathon submissions while keeping AMANA's own identity (no competitor design was copied) and keeps every claim accurate to what the contract actually does.
 
 

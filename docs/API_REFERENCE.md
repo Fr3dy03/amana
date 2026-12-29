@@ -1,11 +1,10 @@
-# AMANA — Integration Guide
+# AMANA — API reference
 
 How the web app, scripts and any future integrator talk to the multi-asset `amana_fund` contract.
 
 ## 1. Contract interface
 
-Generated typed client: `packages/contract-client` (built from `contracts/amana_fund/target/wasm32v1-none/release/amana_fund.wasm` with
-`stellar contract bindings typescript`; `parseEvent` helper added for event decoding).
+The typed client lives in `packages/contract-client` (built from the contract Wasm with `stellar contract bindings typescript`; a `parseEvent` helper is added for event decoding).
 
 Key calls (`asset` = SAC contract address):
 
@@ -14,18 +13,43 @@ initialize({ admin, assets, fund_id, signatories, threshold })
 deposit({ asset, from, amount })                       // -> cumulative deposited for that asset
 create_disbursement({ creator, asset, recipient, amount, category, purpose, resolution_ref }) // -> id
 approve_disbursement({ signer, request_id })           // -> approvals after
-execute_disbursement({ request_id })                   // -> Disbursement (Permissionless)
+execute_disbursement({ request_id })                   // -> Disbursement (permissionless)
 cancel_disbursement({ caller, request_id })            // admin only
 get_fund()                                             // FundConfig incl. assets
 get_assets()                                           // approved SAC addresses
+get_signatories()                                      // signatory addresses
 get_stats()                                            // AssetStats[] — one per asset, never summed
-get_asset_stats({ asset })                             // AssetStats
-get_balance({ asset })                                 // live SAC balance
+get_asset_stats({ asset })                             // AssetStats for one asset
+get_balance({ asset })                                 // live SAC balance for one asset
 list_disbursements({ start_id, limit })                // pages of <= 50
 get_disbursement({ id }), get_approvals({ request_id }), has_approved({ request_id, signer })
 ```
 
 Rust results are `Result<T, Error>`; the generated JS client returns the unwrapped value on success and throws on simulation error (`unwrapContractResult` in `apps/web/src/services/stellar.ts` handles the simulated `Result` objects).
+
+Errors (numeric code from the contract):
+
+| Code | Name |
+|---|---|
+| 1 | `AlreadyInitialized` |
+| 2 | `NotInitialized` |
+| 3 | `InvalidThreshold` |
+| 4 | `InvalidSignatories` |
+| 5 | `InvalidAmount` |
+| 6 | `InvalidRecipient` |
+| 7 | `InvalidInput` |
+| 8 | `InsufficientAvailable` |
+| 9 | `Unauthorized` |
+| 10 | `RequestNotFound` |
+| 11 | `NotPending` |
+| 12 | `AlreadyApproved` |
+| 13 | `ThresholdNotMet` |
+| 14 | `DuplicateRequest` |
+| 15 | `InsufficientBalance` |
+| 16 | `CancellationNotAllowed` |
+| 17 | `InvalidToken` |
+| 18 | `InvalidAssets` |
+| 19 | `AssetNotApproved` |
 
 ## 2. Frontend data model
 
@@ -85,7 +109,7 @@ Decoded by `Client.parseEvent(topics, value)` → `{ name, data }` with `name` o
 
 ## 6. Adding a new stablecoin (future)
 
-1. Verify the asset's issuer, SAC address, decimals and issuer flags (see `ASSET_VERIFICATION.md`).
+1. Verify the asset's issuer, SAC address, decimals and issuer flags (see [ASSET_VERIFICATION.md](ASSET_VERIFICATION.md)).
 2. Add the metadata entry to `ASSETS` in `scripts/lib/common.mjs`.
 3. Deploy a new fund contract initialized with the extended allowlist (immutable; no contract code change).
 4. Regenerate/sync nothing else: the web app reads the allowlist from the contract (`fund.assets`) and the metadata from the registry. Requests, approvals, accounting and events are already asset-generic.
