@@ -446,6 +446,9 @@ export function VerifyPage() {
                 const paidEvent = events.find(
                   (e) => e.requestId === d.id && e.kind === "disbursement_paid",
                 );
+                const approvalEvents = events.filter(
+                  (e) => e.requestId === d.id && e.kind === "disbursement_approved",
+                );
                 return (
                   <li
                     key={d.id.toString()}
@@ -488,6 +491,36 @@ export function VerifyPage() {
                       totalSignatories={signerCount}
                       compact
                     />
+
+                    {approvers.length > 0 && (
+                      <div className="rounded-[6px] border border-[#E7E3D6] bg-[#F7F6F0] px-3.5 py-2.5 text-[12px] text-[#4B544E]">
+                        <p className="font-medium text-[#202923]">Signatory approvals</p>
+                        <ul className="mt-1 space-y-1">
+                          {approvers.map((addr) => {
+                            const ev = approvalEvents.find((e) => e.actor === addr);
+                            return (
+                              <li
+                                key={addr}
+                                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
+                              >
+                                <span className="break-all font-mono text-[11px] text-[#3A453F]">
+                                  {addr}
+                                </span>
+                                {ev?.txHash ? (
+                                  <span className="inline-flex items-center gap-1.5 text-[11.5px]">
+                                    approval tx <TxHashLink hash={ev.txHash} />
+                                  </span>
+                                ) : (
+                                  <span className="text-[11.5px] text-[#66706A]">
+                                    on-chain approval recorded
+                                  </span>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
 
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#66706A]">
                       <span className="break-all font-mono text-[11px]">

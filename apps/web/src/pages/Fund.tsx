@@ -1,7 +1,9 @@
 import { AppShell } from "../components/layout/AppShell";
 import { ErrorLine, MetricItem, TestnetNotice } from "../components/ui/data";
 import { CopyButton } from "../components/ui/controls";
+import { DepositPanel } from "../components/DepositPanel";
 import { StellarMark } from "../components/ui/brand";
+import { AssetLogo } from "../components/ui/AssetLogo";
 import { useChainData, statsForAsset } from "../hooks/useChainData";
 import { explorerContract, explorerTx } from "../services/format";
 import {
@@ -48,7 +50,7 @@ export function FundPage() {
     >
       <div className="space-y-6">
         <div className="space-y-2">
-          <p className="text-[13px] font-medium text-[#C05621]">
+          <p className="text-[13px] font-medium text-[#8A6428]">
             Community Development Agreement · fictional Testnet demonstration
           </p>
           <h1 className="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-semibold tracking-[-0.035em] leading-[1.04] text-[#202923]">
@@ -94,63 +96,75 @@ export function FundPage() {
               <h2 className="text-[17px] font-semibold text-[#202923] border-b border-[#E7E3D6] pb-3">
                 Supported settlement assets
               </h2>
-              <div className="overflow-x-auto pt-2">
-                <table className="w-full min-w-[720px] text-left text-[12.5px]">
-                  <thead>
-                    <tr className="text-[11.5px] text-[#4B544E] border-b border-[#E7E3D6]">
-                      <th className="py-2.5 pr-3 font-medium">Asset</th>
-                      <th className="py-2.5 px-3 font-medium">Issuer</th>
-                      <th className="py-2.5 px-3 font-medium">Contract (SAC)</th>
-                      <th className="py-2.5 px-3 font-medium text-right">Balance</th>
-                      <th className="py-2.5 px-3 font-medium text-right">Reserved</th>
-                      <th className="py-2.5 pl-3 font-medium text-right">Available</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0EEE4]">
-                    {(fund?.assets ?? []).map((sac) => {
-                      const asset = assetForSac(sac);
-                      const st = statsForAsset(stats, sac);
-                      return (
-                        <tr key={sac} className="align-top">
-                          <td className="py-3 pr-3">
-                            <p className="font-semibold text-[#202923]">
+              <div className="divide-y divide-[#E7E3D6]">
+                {(fund?.assets ?? []).map((sac) => {
+                  const asset = assetForSac(sac);
+                  const st = statsForAsset(stats, sac);
+                  return (
+                    <div key={sac} className="space-y-3 py-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <AssetLogo code={asset.code} className="h-8 w-8" />
+                          <div className="min-w-0">
+                            <p className="text-[14px] font-semibold text-[#202923]">
                               {asset.code}{" "}
                               <span className="font-normal text-[#66706A]">· {asset.name}</span>
                             </p>
                             <p className="text-[11.5px] text-[#66706A]">
                               {asset.fiatCurrency} · {asset.network} · {asset.decimals} decimals
                             </p>
-                            {asset.explorerUrl && (
-                              <a
-                                href={asset.explorerUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-[11.5px] font-semibold text-[#27664F] underline underline-offset-2"
-                              >
-                                Asset on Stellar Expert ↗
-                              </a>
-                            )}
-                          </td>
-                          <td className="py-3 px-3 font-mono text-[11px] text-[#3A453F] break-all max-w-[150px]">
-                            {asset.issuer}
-                          </td>
-                          <td className="py-3 px-3 font-mono text-[11px] text-[#3A453F] break-all max-w-[160px]">
-                            {sac}
-                          </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums text-[#202923] whitespace-nowrap">
+                          </div>
+                        </div>
+                        {asset.explorerUrl && (
+                          <a
+                            href={asset.explorerUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="whitespace-nowrap text-[11.5px] font-semibold text-[#27664F] underline underline-offset-2"
+                          >
+                            Asset on Stellar Expert ↗
+                          </a>
+                        )}
+                      </div>
+                      <dl className="grid grid-cols-3 gap-2 rounded-[6px] bg-[#F7F6F0] px-3 py-2.5 sm:gap-3 sm:px-3.5">
+                        <div>
+                          <dt className="text-[11px] font-medium text-[#66706A]">Balance</dt>
+                          <dd className="mt-0.5 font-mono text-[12px] font-medium tabular-nums text-[#202923]">
                             {st ? `${formatAssetAmount(asset, st.token_balance)} ${asset.code}` : "—"}
-                          </td>
-                          <td className="py-3 px-3 text-right font-mono tabular-nums text-[#202923] whitespace-nowrap">
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-[11px] font-medium text-[#66706A]">Reserved</dt>
+                          <dd className="mt-0.5 font-mono text-[12px] font-medium tabular-nums text-[#202923]">
                             {st ? `${formatAssetAmount(asset, st.reserved)} ${asset.code}` : "—"}
-                          </td>
-                          <td className="py-3 pl-3 text-right font-mono tabular-nums text-[#202923] whitespace-nowrap">
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-[11px] font-medium text-[#66706A]">Available</dt>
+                          <dd className="mt-0.5 font-mono text-[12px] font-medium tabular-nums text-[#202923]">
                             {st ? `${formatAssetAmount(asset, st.available)} ${asset.code}` : "—"}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                          </dd>
+                        </div>
+                      </dl>
+                      <dl className="grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2">
+                        <div>
+                          <dt className="text-[11px] font-medium text-[#66706A]">Issuer</dt>
+                          <dd className="mt-0.5 font-mono text-[11px] break-all text-[#3A453F]">
+                            {asset.issuer}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-[11px] font-medium text-[#66706A]">
+                            Stellar Asset Contract
+                          </dt>
+                          <dd className="mt-0.5 font-mono text-[11px] break-all text-[#3A453F]">
+                            {sac}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+                  );
+                })}
               </div>
               <p className="mt-3 text-[12px] leading-[1.55] text-[#66706A]">
                 The allowlist is fixed at contract initialization and identified by Stellar Asset
@@ -273,6 +287,7 @@ export function FundPage() {
           </div>
 
           <div className="lg:col-span-5 space-y-6">
+            <DepositPanel />
             <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-4">
               <h2 className="text-[17px] font-semibold text-[#202923]">
                 Allocation summary (USDC plan, display only)

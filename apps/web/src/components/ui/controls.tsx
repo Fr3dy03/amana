@@ -19,7 +19,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "bg-[#FDFCFA] text-[#202923] border border-[#C9D3CA] hover:bg-[#EDEAE0] hover:border-[#202923] disabled:opacity-50",
   ghost: "bg-transparent text-[#202923] border border-transparent hover:bg-[#EDEAE0] disabled:opacity-50",
   brass:
-    "bg-[#27664F] text-[#FDFCFA] border border-[#27664F] hover:bg-[#0A5F65] disabled:opacity-50",
+    "bg-[#27664F] text-[#FDFCFA] border border-[#27664F] hover:bg-[#153D32] disabled:opacity-50",
   danger:
     "bg-[#FDFCFA] text-[#153D32] border border-[#E3C9B8] hover:bg-[#DDE8DF] hover:border-[#27664F] disabled:opacity-50",
 };

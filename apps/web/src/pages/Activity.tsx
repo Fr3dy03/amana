@@ -178,6 +178,9 @@ export function ActivityPage() {
           />
         ) : (
           <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] overflow-hidden">
+            <p className="border-b border-[#E7E3D6] bg-[#F7F6F0] px-4 py-2 text-[11.5px] text-[#66706A] lg:hidden">
+              Swipe sideways to see all columns.
+            </p>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[920px] text-left">
                 <thead>

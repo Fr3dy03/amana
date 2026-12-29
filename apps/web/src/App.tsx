@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { WalletProvider } from "./services/wallet";
 import { ChainDataProvider } from "./hooks/useChainData";
 import { LandingPage } from "./pages/Landing";
@@ -20,6 +20,11 @@ function ScrollToTop() {
     window.scrollTo(0, 0);
   }, [pathname]);
   return null;
+}
+
+function AppDisbursementRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/disbursements/${id ?? ""}`} replace />;
 }
 
 function NotFound() {
@@ -69,6 +74,20 @@ export function App() {
             <Route path="/guide" element={<GuidePage />} />
             <Route path="/docs" element={<DocsIndexPage />} />
             <Route path="/docs/:slug" element={<DocsSlugPage />} />
+            {/* /app/* aliases for the workspace routes */}
+            <Route path="/app" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/app/funds" element={<Navigate to="/fund" replace />} />
+            <Route path="/app/funds/:id" element={<Navigate to="/fund" replace />} />
+            <Route
+              path="/app/disbursements"
+              element={<Navigate to="/disbursements" replace />}
+            />
+            <Route
+              path="/app/disbursements/new"
+              element={<Navigate to="/disbursements/new" replace />}
+            />
+            <Route path="/app/disbursements/:id" element={<AppDisbursementRedirect />} />
+            <Route path="/app/activity" element={<Navigate to="/activity" replace />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </ChainDataProvider>
