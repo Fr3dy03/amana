@@ -1,44 +1,41 @@
-# AMANA — QA Plan & Report
+# AMANA — QA Plan (multi-asset)
 
-## Strategy
+Test strategy for the multi-stablecoin upgrade. Executed results are in `docs/MULTI_ASSET_TEST_RESULTS.md`.
 
-1. **Contract-level (Rust)** — unit tests against the native contract with mock + exact authorization entries; a dedicated integration test against the **compiled Wasm**; accounting-invariant tests across mixed flows; an atomicity test with a failing token stub.
-2. **Scripted Testnet E2E** — real deploy → seed → 7-step scenario → independent verify (`scripts/*.mjs`), all against Stellar Testnet.
-3. **Frontend** — strict TypeScript (`tsc --noEmit`), production build (`vite build`), live-data rendering checks via headless Chrome screenshots.
+## 1. Contract tests (Rust, `cargo test` in `contracts/amana_fund`)
 
-## Commands
+- **Asset registry / initialization:** valid 2-asset init registers both assets and signatories; rejects empty/duplicate/over-limit asset lists (`InvalidAssets`); rejects non-token addresses (`InvalidToken`); rejects re-init, bad threshold, bad signatories, bad strings; requires admin auth.
+- **Deposits:** USDC and EURC deposits update independent balances and totals; unapproved asset rejected (`AssetNotApproved`); zero/negative/insufficient rejected; depositor auth required; uninitialized contract rejects deposits; permissionless from any donor.
+- **Requests:** create in USDC reserves only USDC; create in EURC reserves only EURC; overcommit in one asset blocked while the other stays available; unapproved asset or non-admin rejected; invalid recipient/amount/strings rejected; duplicate guard is asset-scoped.
+- **Approvals:** shared workflow applies to both assets; non-signatory, duplicate, unknown request rejected; approvals do not leak between requests or assets; approving after Paid/Cancelled rejected; approvals beyond threshold allowed.
+- **Execution:** threshold refusal (`ThresholdNotMet`); pays in the request's own asset only; the other asset is unchanged; replay rejected (`NotPending`); failed transfer reverts state atomically; insufficient balance refused; unattributed direct transfers detectable.
+- **Cross-asset protection:** USDC balance cannot satisfy an EURC liability (and vice versa).
 
-```bash
-npm run contract:test        # cargo test (native contract)
-npm run contract:build       # stellar contract build → wasm32v1-none artifact
-npm run contract:test:wasm   # cargo test --features wasm-tests (compiled Wasm)
-npm run e2e:verify           # re-check every recorded tx hash + invariants on Testnet
-npm run typecheck            # tsc --noEmit (strict, noUncheckedIndexedAccess)
-npm run build                # contract-client build + typecheck + vite production bundle
-```
+## 2. Wasm integration tests (`cargo test --features wasm-tests`)
 
-## Contract test coverage (34 unit + 2 Wasm tests)
+- Full lifecycle against the compiled `.wasm`: init([USDC, EURC]) → deposit both → USDC request 200 → 1 approval → refused → 2 approvals → paid → EURC request 150 → paid → per-asset snapshots verified → replay rejected.
+- Compiled Wasm rejects deposits, requests and stats reads for an unapproved asset.
 
-- **Initialization:** valid init persists config; admin auth required; reinitialization rejected; threshold 0 / > signatories rejected; empty & duplicate signatories rejected; non-token address rejected (`InvalidToken`).
-- **Deposits:** success moves SAC tokens and tracks totals; depositor auth required; zero/negative rejected; insufficient balance fails; pre-init deposit rejected; donor ≠ admin allowed (permissionless funding).
-- **Creation:** admin-only (non-admin + missing auth cases); amount ≤ available enforced; recipient ≠ contract; string bounds; duplicate pending fingerprint rejected, identical after cancel allowed; reservations increment; requests immutable.
-- **Approvals:** threshold reached over separate transactions; non-signatory rejected; duplicate rejected; per-request records isolated; approvals beyond threshold recorded; unknown id rejected; approved/cancelled request rejected for further approval.
-- **Execution:** below threshold → `ThresholdNotMet` with no state change; at threshold → exact amount to stored recipient, balance decreases, reservation released, status Paid, `executed_at` set; second execution (replay) → `NotPending`; unknown/cancelled → fail; **permissionless** (succeeds with zero mocked auths).
-- **Cancellation:** admin-only; releases reservation; blocks approve/execute; paid requests can never be cancelled.
-- **Accounting:** overcommitment prevention (`amount ≤ balance − reserved`); invariant `available = balance − reserved` and `total_paid == Σ paid` hold across deposit/request/pay/cancel mixes.
-- **Authorization quality:** exact `MockAuth` entries bind signer+request id; wrong-request-id entries fail; mismatched amounts fail; deposit verified with exact sub-invocation tree (`deposit → token.transfer`).
-- **Atomicity:** a stub token whose transfer reverts leaves the request Pending with reservation intact (real host rollback), then succeeds after the fault is cleared.
-- **Compiled Wasm:** full lifecycle (`init → deposit 1000 → create 250 → approve → refuse → approve → pay → 750 remain → replay rejected`) and non-signatory rejection run against the actual Wasm artifact.
+## 3. Static frontend checks
 
-## Testnet E2E result (this deployment)
+- `npm run typecheck` — strict TypeScript, no errors.
+- `npm run build` — production bundle builds.
 
-- Deployment (upload/deploy/initialize): 3/3 tx SUCCESS.
-- Funding (trustlines, 700-XLM→USDC SDEX path payment, 1,000 USDC deposit): all SUCCESS.
-- Scenario: create → approve A → **execution refused (`ThresholdNotMet`)** → approve B → execute → recipient +250, contract 750, `total_paid 250`, `reserved 0`.
-- `npm run e2e:verify`: **ALL CHECKS PASSED** — 9 recorded hashes re-fetched SUCCESS; invariants hold; per-category & reserved sums reconcile.
-- Frontend: `tsc --noEmit` clean; `vite build` succeeds; headless-Chrome screenshots confirm landing, dashboard, requests, request detail, verify and activity pages render live on-chain data (see `docs/screenshots/`).
+## 4. Testnet verification (`npm run e2e:verify`)
 
-## Known gaps
+- Fund configuration: admin, signatories, threshold, asset allowlist exactly [USDC SAC, EURC SAC].
+- Asset metadata read from the SACs: `symbol`, `decimals`, `name`; registry matches deployment.
+- Per-asset accounting: live SAC balance == `get_asset_stats(asset).token_balance`; `available == balance − reserved`; `balance ≥ reserved`; `reserved == Σ pending`; `total_paid == Σ paid`; counters match; no disbursement uses an unapproved asset.
+- Every recorded deployment/demo/scenario transaction hash re-fetched from Stellar RPC and required to be `SUCCESS`.
+- Demo scenario expectations (USDC and EURC where completed).
 
-- Browser-wallet approval flows were exercised through scripted signing (same SDK path) rather than a physical wallet extension inside an automated browser; manual verification with a real wallet is documented in the Demo Guide.
-- No cross-browser/mobile-device matrix beyond responsive layout checks; no automated Lighthouse run.
+## 5. Testnet manual scenarios (recorded in `deployments/testnet/demo-run.json`)
+
+- Scenario A: 600 USDC deposit, 200 USDC request, threshold refusal, second approval, execute, recipient/contract balances verified, EURC unchanged.
+- Scenario B: 20 EURC deposit, 8 EURC request, two approvals, execute, recipient/contract balances verified, USDC unchanged.
+- Scenario C: EURC request above available EURC refused (`InsufficientAvailable`) while USDC is available; balances unchanged.
+- Recipient trustline handling: recipient accounts without the selected asset trustline receive a clear pre-flight warning; a failed SAC transfer reverts and is not recorded as paid.
+
+## 6. Exit criteria
+
+All contract and Wasm tests pass; typecheck and build pass; `e2e:verify` exits 0; recorded hashes confirmed on Testnet; limitations and any blocked items documented honestly.

@@ -1,76 +1,66 @@
-# AMANA — Judge & Demo Guide
+# AMANA — Judge & Demo Guide (multi-asset)
 
-Everything a reviewer needs to test the live Testnet prototype without developer help.
+**One fund. Multiple currencies. Accountable disbursements.**
 
-## What you are looking at
+Live deployment (Stellar Testnet): contract `CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3`
+Approved settlement assets: USDC (`CBIELTK6…DAMA`) and EURC (`CCUUDM43…4MCGZ`), immutable allowlist fixed at initialization.
 
-**Amana** connects community development decisions to enforced, verifiable payments. The fund's USDC is held by a Soroban contract that only releases money when the configured signatories (2-of-3 in this demo) approve the exact stored request on-chain.
-
-- **Network:** Stellar Testnet
-- **Fund contract:** `CCW3AISYI7ZOXU2V2YNENGOZ3TPHHOCDTQ7RNC24W7LGTP5FAUZPUGED`
-- **Token:** official Testnet USDC (Circle issuer) — SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`
-- **Explorer:** https://stellar.expert/explorer/testnet/contract/CCW3AISYI7ZOXU2V2YNENGOZ3TPHHOCDTQ7RNC24W7LGTP5FAUZPUGED
-
-## Run the app (no configuration needed)
+## 1. Open the product (no wallet needed)
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173  (or: npm run build && npm run preview → :4173)
+npm install && npm run dev     # http://localhost:5173
 ```
 
-The app reads live contract state from public Testnet RPC. No wallet is needed to look around.
+- **Landing** — live lifecycle console, allocation sculpture, draft planner (simulation only), FAQ.
+- **Dashboard** — separate USDC and EURC cards: balance, available, reserved, disbursed. No combined total anywhere.
+- **Fund** — supported settlement assets table: code, name, issuer, SAC address, network, balance, reserved, available, issuer-control notes.
+- **Requests** — list/filter by status and asset; open request detail.
+- **Activity** — audit trail with asset column and filter, CSV export with asset columns.
+- **Verify** — public, wallet-free verification (printable).
+- **Guide** — this walkthrough inside the app.
 
-## 60-second tour (read-only)
+## 2. Recorded Testnet run (2026-12-29)
 
-1. **Landing** — the obsidian console steps through the recorded lifecycle of request #1; the allocation band and draft planner are interactive.
-2. **Dashboard** — live balance **750.00 USDC** (1,000 deposited, 250 disbursed through approvals), financial position, recent activity with tx links.
-3. **Requests → "Borehole Pump Repair" (#1)** — 250 USDC, 2 of 2 approvals recorded, **Paid**, with approval and payment transactions.
-4. **Public verification** (`/verify`) — wallet-free page: contract + token references, `available = balance − reserved: holds`, per-category spend, records and Stellar Expert links. Printable.
-5. **Activity** — the audit trail rebuilt from contract events with a CSV export.
+### Scenario A — USDC payment (completed)
 
-## Try the rule yourself (any Testnet wallet)
-
-1. Connect any Stellar Testnet wallet (Freighter, xBull, Albedo, LOBSTR, Hana, Rabet). You join as an observer.
-2. Open a **Pending** request and press **"Attempt execution (will be refused)"** while approvals are below the threshold. The contract simulation returns `ThresholdNotMet` — nothing is submitted, no fees are burned, no state changes.
-3. When the threshold is met, the same button pays the stored recipient the stored amount — execution is permissionless; the rule releases funds, not the caller.
-
-## The complete recorded scenario (this deployment)
-
-All transactions are real Stellar Testnet transactions (all confirmed — re-check any hash with `npm run e2e:verify`):
-
-| Step | Tx hash |
+| Step | Tx |
 |---|---|
-| Upload Wasm (sha256 `756ff7a5…ab28a`) | `2eb47b0dbc1dfbb253c545af383acbee8224aeab6c0c3d4d381a85802d5678c5` |
-| Deploy contract | `1ce7596cd15fa692b0cfd3d8f48f4d86f31b1414af01b43451103cb9e854a1ad` |
-| Initialize fund (admin, USDC SAC, 3 signatories, threshold 2) | `dcd9d312c21517fa5eead81b83935902d75b4ea90c3dc95103689ee35eb9868a` |
-| Swap 700 test XLM → 1,117.73 USDC (SDEX) | `0507da90049f7033630035470739003f162be4275dc4604ea57519ba735000e5` |
-| Deposit 1,000 USDC into the fund | `43a3fc6940ca10fd80c439fa1445c82f5d8173cd9c1f3f7452621d249b5eb0ad` |
-| Create request #1 (250 USDC, `MBCF-RES-001`) | `31bcaa9d61d27f3fa66bf92fa92f9624558b2a6524d2d91435bb9421d864f2f8` |
-| Signatory A approves | `737f40ab87e460bfcae1985050e0f0a1a2d9644680c2624750bfeaf4b4f08118` |
-| Signatory B approves | `35efff3d8d40e2579155d4f8963a9c19eb94e9430e0e943fdb71fa228b4095f2` |
-| Execute payment (250 USDC paid, 750 remain) | `784109edeb895f66fc6bbb5609557facebcfd112cdf8393dc01613a1d4768723` |
+| Deposit 600 USDC | `b13968aa257ebae3acbb18144e412fedb68d6f27db7367dce78f8accfe259a38` |
+| Create request #1 — 200 USDC "Borehole Pump Repair" (`MBCF-RES-001`, Water) | `55d62aa495b4aa276facd71e6f41158c6ff0c08fa67e0fc037dcbbd0ec8f2c25` |
+| Signatory A approves | `8fbcc7f3bd3c4471352812802a3493883feaf57c18352f9ff9f92c0a33b29084` |
+| Execution attempt at 1 of 2 approvals | refused by contract: `ThresholdNotMet` (no tx submitted) |
+| Signatory B approves | `19fe148ba783bc97dc157c07e3be2274a2aa4119bffae9c1932de11da5a20680` |
+| Execute payment (200 USDC) | `a39517ad42c1b66e22dad79dbf2ec98b8e7ce82654518524112670afad69dc1f` |
 
-Between the first and second approvals, an execution attempt was refused by the contract (`ThresholdNotMet` at simulation — nothing submitted).
+Verified result: recipient received 200 USDC; fund contract holds 400 USDC (600 deposited − 200 paid); EURC unchanged.
 
-## Independently verify
+### Scenario B — EURC payment (blocked on faucet funding)
+
+- Contract, scripts and UI support EURC (allowlist, per-asset accounting, asset selector, trustline pre-flight, asset-specific events).
+- EURC must come from Circle's Testnet faucet (20 EURC per address). The SDEX has no EURC sell offers and path payments return nothing.
+- 20 claim addresses were prepared; `GBQG7DFX…VIAI2U` still showed 0 EURC at the last check. **No EURC payout is claimed.**
+- Planned amounts (scaled to the faucet amount): deposit 20 EURC, pay 8 EURC "Community Equipment", 12 EURC remain.
+- To finish after the faucet payment arrives: `node scripts/setup-demo.mjs && node scripts/demo-scenario.mjs && npm run sync:deployment && npm run e2e:verify`.
+
+### Scenario C — cross-asset protection
+
+Runs with Scenario B (needs an EURC request to be meaningful). It attempts an EURC request 1 EURC above available EURC while USDC is available; the contract refuses with `InsufficientAvailable`, so a USDC balance can never satisfy an EURC liability. The refusal happens at contract simulation: no transaction, no state change.
+
+## 3. Try it with a wallet
+
+1. Connect a Stellar wallet on **Testnet** (Freighter, xBull, Albedo, LOBSTR, Hana, Rabet). You start as an observer.
+2. Open a pending request and press "Attempt execution (will be refused)" below threshold → the contract refuses `ThresholdNotMet`.
+3. The administrator wallet creates requests with an **asset selector** limited to the contract's approved allowlist. Before submission the form checks the recipient account exists and has a trustline for the selected asset (advisory; the SAC transfer is authoritative).
+4. Signatories approve from the request page — the asset identity (`200.00 USDC` / `8.00 EURC`) and its SAC address are shown above the approve button.
+
+## 4. Verify independently
 
 ```bash
-npm run e2e:verify          # re-reads contract state + re-fetches every recorded tx hash from RPC
-npm run contract:test       # 34 Rust unit tests (authorization, accounting, atomicity)
-npm run contract:test:wasm  # 2 compiled-Wasm integration tests (after `npm run contract:build`)
+npm run e2e:verify   # asset metadata (symbol/decimals/name), per-asset invariants, every recorded hash
 ```
 
-## Acting as a signatory / re-running from scratch
+Every hash above is also re-checked from Stellar RPC by that command and linked on Stellar Expert (`https://stellar.expert/explorer/testnet/tx/<hash>`).
 
-The three signatory addresses are disposable Testnet keys created by the setup scripts; their secrets live only in the operator's Stellar CLI identity store (never in the repo):
+## 5. Honest limits
 
-- Signatory A `GB35EQLRMVDKYMHSKR3I7BMYENEEIQZKSR5PXXGLMHICWH6SCB24HGZU`
-- Signatory B `GAD6O7YQQJXGBRNLRHKGGRPATKNO3PNJWR5G6NAXWAQEGAGDKLZ6MJU2`
-- Signatory C `GAHA5WJ5NESXG2XS7JJSZ2B7H6R7FCXPB3LPQWUWPDO2FUFSBWAEHMSF`
-- Admin `GDYRWIDBJAMPAJV6BB6CPUYKQJPIA7RZKABNH5H4DN2M6RLSVN7VAYAL` · Recipient `GBKR6RP4P3R3Q3ZC5KUJVENY7XIK4OJQDV3HDFBFMNFS6FAG2BNOCOJL` (see `deployments/testnet/deployment.json`)
-
-To run your own instance: follow `docs/TESTNET_DEPLOYMENT.md` — generate your own disposable keys, deploy, seed and run `scripts/demo-scenario.mjs`.
-
-## Honest disclosure
-
-Testnet prototype; demo USDC has no monetary value; all names/allocations are fictional; not a regulated financial service; a wallet signature proves authorisation, not legal validity. See `docs/KNOWN_LIMITATIONS.md`.
+Testnet only; test tokens have no value. Immutable asset allowlist and signer policy (changes need a new deployment). No FX or combined valuation. Issuer-controlled assets (USDC has revocable auth on Testnet); recipients need a trustline. EURC demo payout pending faucet funding. Full list in `docs/KNOWN_LIMITATIONS.md`.

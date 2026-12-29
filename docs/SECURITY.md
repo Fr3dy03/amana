@@ -1,49 +1,72 @@
-# AMANA — Security Notes
+# AMANA — Security Notes (multi-asset)
 
-**Scope:** the deployed Testnet prototype (contract `amana_fund`, web app, scripts). This is a prototype security review, not an audit; passing tests does not make the system production-secure.
+## 1. Authorization model
 
-## Authorization model
+| Action | Who can call | Enforcement |
+|---|---|---|
+| `initialize` | anyone once, with the future admin's signature | `admin.require_auth()`; rejects re-initialization; probes each asset's `decimals()` |
+| `deposit(asset, from, amount)` | any address (permissionless) | `from.require_auth()`; asset must be allowlisted; positive amount; SAC transfer pulls from `from` |
+| `create_disbursement(creator, asset, …)` | the configured admin only | `creator.require_auth()` + `creator == fund.admin`; asset allowlisted; amount reserved from that asset's available balance |
+| `approve_disbursement(signer, id)` | registered signatories only | `signer.require_auth()`; registry check; one approval per (request, signer); each signer signs their own transaction |
+| `execute_disbursement(id)` | anyone (permissionless crank) | requires `Pending` + `approvals ≥ threshold`; pays the stored recipient the stored amount in the stored asset |
+| `cancel_disbursement(caller, id)` | admin only | `caller.require_auth()` + `caller == fund.admin`; `Pending` only; releases the reservation in the stored asset |
 
-- **Deposits** — `from.require_auth()`: tokens can only be pulled from the address that signed the transaction.
-- **Create request** — `creator.require_auth()` plus `creator == admin`: only the configured administrator can create requests. Arguments are bound to the signature (Soroban auth entries cover the exact invocation), so a signature for one request cannot authorise another.
-- **Approve** — `signer.require_auth()` plus signatory registry membership. Each signatory approves in their own transaction; duplicates are rejected (`AlreadyApproved`); non-signatories are rejected (`Unauthorized`).
-- **Execute** — permissionless by design (docs: "permissionless crank"). It takes no auth; the only gates are on-chain state: status Pending, approvals ≥ threshold, balance ≥ amount. The executor cannot choose the recipient or amount — both come from the stored request.
-- **Cancel** — `caller.require_auth()` and `caller == admin`; only while Pending. Cancelling only releases a reservation; it never moves tokens.
-- **Token transfers out** use the contract's own address (`current_contract_address()`), authorised implicitly by the contract calling the SAC; no user key or server key can move contract funds outside the execute path.
+No backend can bypass these rules: the SPA talks directly to Stellar RPC and the user's wallet; there is no server-held key and no database.
 
-## Contract controls (threat → defense)
+## 2. Multi-asset protections (new in this upgrade)
 
-| Threat | Defense |
+1. **Explicit allowlist:** every deposit, request, execution, cancellation and asset-scoped read checks `AllowedAsset(sac)` → `AssetNotApproved` otherwise.
+2. **Identity by contract address:** authorisation uses the SAC address, never the asset code. A token called "USDC" from another issuer is rejected.
+3. **Immutable request asset:** `Disbursement.asset` is set at creation and no function mutates it; execution reads the same field. EURC cannot be substituted for USDC after approvals.
+4. **Independent balances and reservations:** `Reserved(asset)`, `TotalDeposited(asset)`, `TotalPaid(asset)` and dedupe keys are per asset. A USDC balance can never satisfy an EURC reservation (`tests: cross_asset_funds_cannot_cover_each_other`, `usdc_overcommit_is_blocked_while_eurc_stays_available`).
+5. **No cross-asset netting or FX:** no conversion, oracle or combined totals exist on-chain or in the UI.
+6. **Integer maths only:** `i128` on-chain, `bigint` in TypeScript/scripts; decimals are verified on-chain and read from the registry.
+7. **Immutable allowlist:** assets cannot be added or silently removed after initialization; an asset with outstanding balance/reservations can never be dropped. A new asset needs a new fund deployment.
+8. **Dedupe scoped per asset:** the same (recipient, amount, reference) can exist once per asset, never twice in the same asset while pending.
+
+## 3. Existing financial security preserved
+
+- Unauthorized operations fail (`Unauthorized`, `CancellationNotAllowed`).
+- Duplicate approvals fail (`AlreadyApproved`); non-signatories fail (`Unauthorized`).
+- Execution below threshold fails (`ThresholdNotMet`); duplicate execution fails (`NotPending`).
+- Request fields (asset, recipient, amount, category, purpose, reference) are immutable after creation.
+- Amount changes after approval and asset substitution are impossible (no mutating function exists).
+- Insufficient asset balance at creation (`InsufficientAvailable`) and at execution (`InsufficientBalance`).
+- **Atomic revert:** checks-effects-interactions; if the SAC transfer fails (recipient account missing, no trustline for that asset, deauthorised trustline) the whole invocation reverts — no Paid state, no counters changed, reservation stays.
+- Replay protection on payment and approval records.
+
+## 4. Custody and issuer risk
+
+- The contract holds the tokens; no admin withdrawal path exists outside the disbursement workflow.
+- Custody is only as safe as the asset issuers: both USDC and EURC are issuer-controlled. On Testnet, USDC has `auth_revocable = true` (the issuer can deauthorise a holder); neither asset has clawback enabled on Testnet. Amana does not guarantee redeemability or a peg and documents these controls in the asset registry and UI.
+- Disabling an asset with an outstanding balance or reservations is not supported in this MVP (immutable allowlist) — this avoids silently stranding funds; a future admin-gated disable must keep existing balance/liability handling explicit.
+
+## 5. Recipient trustline handling
+
+A recipient needs a trustline for the selected asset (and the issuer must authorise it where required). The UI performs an advisory Horizon pre-flight on the new-request form and on the request detail page (account exists? trustline present? `is_authorized`?). The contract's SAC transfer remains authoritative: an unsuccessful payout reverts and is never recorded as a completed disbursement.
+
+## 6. Direct transfers (unattributed balance)
+
+Tokens sent to the contract outside `deposit()` raise `balance(asset)` without an application record. The verification page and `verify.mjs` report `unattributed = balance − (deposited − paid)` per asset instead of pretending every token has a deposit record. Such excess increases available balance (it is spendable only through the normal approval workflow).
+
+## 7. Wallet and key handling
+
+- Signing happens in the user's own wallet (Stellar Wallets Kit v2: `signTransaction`, `signAuthEntry`); the app never sees a secret key.
+- Disposable Testnet keys live in the Stellar CLI identity store; faucet claim secrets live only in git-ignored `scripts/.state/`. No key or secret is committed. `deployment.json` contains public addresses and tx hashes only.
+
+## 8. Threat model highlights
+
+| Threat | Mitigation |
 |---|---|
-| Unauthorized approval | `require_auth` + signatory registry; exact-argument auth tests included |
-| Duplicate approval | `Approved(id, signer)` record; second attempt → `AlreadyApproved` |
-| Request tampering | No setter functions exist; recipient/amount/reference immutable after creation |
-| Insufficient balance | `amount ≤ balance − reserved` at creation; balance re-checked at execution |
-| Reserved overcommitment | `Reserved` counter + invariant `available = balance − reserved`, checked in tests across mixed flows |
-| Double execution / replay | Terminal statuses (`Paid`, `Cancelled`) + `NotPending` on any second call |
-| Failed transfer recorded as paid | Checks-effects-interactions: a reverting token transfer reverts the whole invocation (covered by the FlakyToken atomicity test) |
-| Reinitialization | `initialize` rejects if `Fund` exists |
-| Invalid configuration | threshold/signatory/empty-string validations; token probed via `decimals()` |
-| Self-payment loops | recipient may not be the fund contract itself |
+| Rogue token presented as USDC/EURC | SAC allowlist at `initialize`; `AssetNotApproved` |
+| Fake deposit record | `deposit` pulls tokens via the SAC; direct transfers are reported as unattributed |
+| Signer approves a different asset than shown | asset code + SAC address shown on every approval; asset fixed in the request |
+| Executor changes recipient/amount/asset | no mutating function; execution pays stored fields |
+| Double payment / double approval | `NotPending` / `AlreadyApproved` |
+| Payout to account that cannot receive the asset | atomic revert + Horizon pre-flight warning |
+| RPC lies about results | financial truth read from contract state/events; tx hashes re-verified via RPC/explorer |
+| Issuer freezes funds | documented issuer controls; not preventable by Amana |
 
-## Wallet & frontend key handling
+## 9. Not audited
 
-- The web app never requests or stores secret keys. Signing is delegated to the browser wallet via Stellar Wallets Kit v2 (`signTransaction` + `signAuthEntry`); keys never leave the wallet extension.
-- No private key material exists in browser code, logs, or `localStorage`.
-- The wallet network is checked against the Testnet passphrase before signing; a mismatched network aborts with a clear message.
-- A timeout after submission is surfaced as **pending** with the transaction hash — never as confirmed.
-
-## Keys, secrets & custody boundaries
-
-- Demo keys (admin, 3 signatories, recipient) are **disposable Testnet-only** keys generated with the Stellar CLI identity store (outside the repository) — documented in DEMO_GUIDE.
-- Nothing secret is committed: `.env*`, `scripts/.state/`, CLI identities are git-ignored; `deployments/testnet/deployment.json` contains public addresses and hashes only.
-- **Custody model:** the *contract* holds the USDC (no individual or server key can move it). Local custody of the demo signatory keys is held by whoever ran the setup scripts; that is a demo convenience, not production key management (a production system needs HSM/MPC or smart-account policies).
-- **Scripts check:** `scripts/` resolves secrets by calling `stellar keys secret <name>` at runtime; no key is written into the repo or logs.
-
-## Known risks & limits (prototype)
-
-- Contract was written for the hackathon; no third-party audit. Soroban contract bugs can be irreversible.
-- Policy (threshold, signatories, admin, token) is immutable after initialization.
-- Only Stellar Testnet is supported; the app exposes no mainnet switch.
-- A blockchain signature proves wallet authorisation of a transaction — it does not establish the legal validity of the underlying community resolution.
-- RPC is a trust-minimised transport: all figures are re-derivable from contract state/events and tx hashes on Stellar Expert.
+This is a Testnet prototype for a hackathon; it has not been audited and is not production custody or a legal-compliance tool.

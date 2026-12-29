@@ -1,28 +1,18 @@
 # AMANA — Known Limitations
 
-Transparent list of what this Testnet prototype does **not** do, and why.
-
-## Scope limits
-
-- **Testnet prototype only.** No mainnet support, no real funds. Demo USDC has no monetary value.
-- **Single fund per contract deployment.** One `amana_fund` instance manages one community fund (the Maji Bora demo fund). Multi-fund management is out of MVP scope.
-- **Policy fixed at initialization.** Signatories, threshold (2-of-3 in the demo), administrator and token cannot be changed afterwards; a new policy requires a new fund contract. No signer rotation in this MVP.
-- **Allocation budgets are off-chain display metadata.** The contract enforces fund-wide availability and reservations, not per-category caps. The UI states this explicitly.
-- **No document uploads or legal-resolution verification.** Only a short resolution reference string is stored on-chain; documents and their legal validity remain human processes.
-- **Requester is always the administrator.** Only the configured admin can create requests; there is no multi-author workflow.
-- **Cancellation is admin-only** and only while Pending (it releases the reservation; it never moves funds).
-
-## Operational limits
-
-- **Testnet USDC float.** The 1,000 USDC demo balance was converted from friendbot XLM via the Testnet SDEX (`700 XLM → 1,117.73 USDC`). Circle's public faucet is manual (20 USDC per address per 2 h, captcha); the DEX route made the amount repeatable and scriptable. Re-seeding on a fresh Testnet follows the same path.
-- **RPC event retention.** The public Testnet RPC retains contract events for a limited window; the Activity page notes when older events may be missing. Disbursement records and balances are permanent contract state and are always complete on the Verify page.
-- **No backend / no database.** All reads are contract-state simulations; the audit trail merges contract events with on-chain records. Nothing is cached server-side.
-- **Browser wallets only.** In-page signing relies on Stellar Wallets Kit v2 extensions (Freighter, xBull, Albedo, LOBSTR, Hana, Rabet). WalletConnect mobile flows and hardware-wallet flows are not wired.
-- **The demo signatory keys are held by the deployment scripts' operator** (Stellar CLI identity store, outside the repo). Judges cannot approve *as* a signatory unless they hold those disposable keys or redeploy with their own; anyone can still execute a fully-approved payment (permissionless by design) and verify everything read-only.
-- **No hosted deployment URL.** The environment had no hosting credentials; the app runs locally with `npm run dev` / `npm run preview` and talks directly to public Testnet RPC.
-
-## Not claimed
-
-- Not audited; not production-secure; not a regulated financial service or compliance certification.
-- A wallet signature proves authorisation of a transaction — not the legal validity of a community resolution.
-- Allocation plans and all names/locations are fictional demonstration data.
+- **Testnet only.** Demo USDC/EURC are test tokens with no monetary value. All names, organisations and allocations are fictional.
+- **EURC Testnet funding blocked.** Circle's faucet is manual; the claimed 20 EURC had not arrived at the claim address at the last check (2026-12-29). The EURC Testnet payout is therefore not yet recorded. Contract logic, Wasm tests and unit tests cover EURC fully.
+- **EURC demo amounts scaled.** The demo deposits 20 EURC and pays 8 EURC (not 400/150), because the faucet dispenses 20 EURC per address.
+- **Immutable asset allowlist.** USDC and EURC are fixed at `initialize`; enabling or disabling an asset requires a new fund deployment. This prevents silently removing an asset with outstanding balance or reservations, but there is no admin disable switch.
+- **Fixed signatory policy.** No signer rotation or threshold change after initialization; changing policy requires a new fund contract.
+- **No currency conversion or FX.** No USDC↔EURC conversion, DEX routing, oracle pricing or combined fiat valuation. Each asset is independently denominated.
+- **No unattributed-balance recovery.** Tokens sent directly to the contract outside `deposit()` are reported as unattributed balance; they have no deposit record (they do increase available balance through the normal workflow).
+- **Category budgets are off-chain metadata.** The contract enforces per-asset availability, not per-category caps.
+- **Admin-only request creation and cancellation.** Execution is permissionless once the threshold is met.
+- **Recipient trustlines required.** A payout fails atomically if the recipient lacks a trustline for the selected asset (or is deauthorised). The UI warns beforehand, but the transfer remains authoritative.
+- **Issuer risk.** Both assets are issuer-controlled; USDC on Testnet has revocable authorisation. Amana does not guarantee redeemability or a peg.
+- **No hosted URL.** The app runs locally (`npm run dev` / `npm run preview`).
+- **No document uploads**, no backend, no database — contract state is the source of truth.
+- **Not audited.** Not production custody, not a regulated financial service, not a legal-compliance tool.
+- **Demo signatory keys** are disposable and held by the deployment operator in the local Stellar CLI key store (outside the repo).
+- **Event retention.** Public Testnet RPC keeps contract events only for a limited window; older events may not appear in the Activity view. Disbursement records and balances are permanent contract state.

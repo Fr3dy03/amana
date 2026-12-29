@@ -33,6 +33,25 @@ Official and primary sources used during design and implementation. All accessed
 | Circle faucet | https://faucet.circle.com (Stellar Testnet, 20 USDC / address / 2 h, captcha) | Documented route for testnet USDC; our 1,000 USDC float came from the Testnet SDEX instead (see KNOWN_LIMITATIONS) |
 | Stellar Lab fund page | https://lab.stellar.org/account/fund | Friendbot + USDC trustline instructions |
 
+## Multi-asset upgrade sources (accessed 2026-12-29)
+
+| Source | Purpose |
+|---|---|
+| https://developers.stellar.org/docs/tokens/anatomy-of-an-asset | Asset identity: code + issuer; SAC wraps a classic asset |
+| https://developers.stellar.org/docs/tokens | Token standards, SEP-41 |
+| https://developers.stellar.org/docs/build/guides/tokens | Token integration from contracts (`token::TokenClient`) |
+| https://developers.stellar.org/docs/build/guides/tokens/pay-out-from-a-contract | Contract-originated SAC transfers |
+| https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization | `require_auth` semantics |
+| https://developers.stellar.org/docs/tools/cli/stellar-cli | CLI 30: `contract id asset`, `contract bindings typescript`, `contract invoke` |
+| https://www.circle.com/multi-chain-usdc/stellar | Circle USDC on Stellar |
+| https://www.circle.com/eurc | Circle EURC |
+| https://stellar.expert/explorer/testnet/asset/USDC-GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5 | USDC Testnet asset page |
+| https://stellar.expert/explorer/testnet/asset/EURC-GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO | EURC Testnet asset page |
+| Horizon `/assets`, `/order_book`, `/paths/strict-send` (Testnet) | Issuer flags (2026-12-29), EURC SDEX liquidity check |
+| `stellar contract id asset --asset CODE:ISSUER --network testnet` | SAC derivation: USDC → `CBIELTK6…DAMA`, EURC → `CCUUDM43…4MCGZ` |
+| `stellar contract invoke <SAC> -- name/symbol/decimals` | On-chain metadata probes (both 7 decimals) |
+| https://faucet.circle.com | Manual EURC/USDC Testnet faucet (20 per address / 2 h, captcha) |
+
 ## Product research context (local, not shipped in repo)
 
 The `stellar-hacks-customer-product-discovery/` folder (kept on disk, git-ignored) supplied competition context: DoraHacks Stellar Hacks: Full Orbit rules and timeline (deadline 2026-12-29 20:00 UTC, `isExtended:false`), rubric (Working product 30 · Innovation 25 · Market fit 25 · Code quality 20), and custody/red-team lessons.
