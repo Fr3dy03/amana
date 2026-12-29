@@ -514,7 +514,7 @@ export function DocsStatusPage() {
           ["Per-asset invariants", "e2e:verify confirms live SAC balance == contract balance, available == balance − reserved, reserved == Σ pending, paid == Σ paid for both assets"],
           ["Every recorded transaction hash", "Re-fetched from Stellar RPC with status SUCCESS (deposits, swaps, allowlist tests, approvals, executions, trustlines)"],
           ["Contract tests", "23 Rust unit tests and 2 Wasm integration tests pass, including cross-asset isolation, replay and atomic revert cases"],
-          ["Application", "Strict TypeScript checks and production build pass; browser smoke test of all routes with no console errors"],
+          ["Application", "Strict TypeScript checks and the production build pass; the main routes were rendered in a headless browser against live Testnet RPC"],
           ["Public verification and docs", "/verify reads the live contract without a wallet; /docs provides this portal; all checks are reproducible with npm run e2e:verify"],
         ]}
       />
