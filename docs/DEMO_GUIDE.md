@@ -34,24 +34,33 @@ npm install && npm run dev     # http://localhost:5173
 
 Verified result: recipient received 200 USDC; fund contract holds 400 USDC (600 deposited − 200 paid); EURC unchanged.
 
-### Scenario B — EURC payment (blocked on faucet funding)
+### Scenario B — EURC payment (completed, scaled small)
 
-- Contract, scripts and UI support EURC (allowlist, per-asset accounting, asset selector, trustline pre-flight, asset-specific events).
-- EURC must come from Circle's Testnet faucet (20 EURC per address). The SDEX has no EURC sell offers and path payments return nothing.
-- 20 claim addresses were prepared; `GBQG7DFX…VIAI2U` still showed 0 EURC at the last check. **No EURC payout is claimed.**
-- Planned amounts (scaled to the faucet amount): deposit 20 EURC, pay 8 EURC "Community Equipment", 12 EURC remain.
-- To finish after the faucet payment arrives: `node scripts/setup-demo.mjs && node scripts/demo-scenario.mjs && npm run sync:deployment && npm run e2e:verify`.
+Circle's Testnet faucet is in a major outage (2026-12-29) and the faucet payment never arrived. The admin bought a small amount of the official EURC on the SDEX with USDC, then ran the EURC flow with the real asset.
+
+| Step | Tx |
+|---|---|
+| SDEX swap 50 USDC → 0.4634750 EURC | `dca5410dde8bb25dfb4a556022605044dd9da775c267591df8d8dee5568e6557` |
+| Deposit 0.4 EURC | `94cc2dbeae9daf9d78310a5eaccd65b345705f1ed62bf6f1f61ed14dd3afee25` |
+| Create request #2 — 0.2 EURC "Community Equipment" (`MBCF-RES-002`, Enterprise) | `f4762bf69c7559d40fc5b270a2bf45197e569eb552a7132484ee8c92c01bef7b` |
+| Signatory A approves | `186ef8df33f84c0a7a15923ea5676bcc59a57ec114055b84f55c3e11ccf120f1` |
+| Signatory B approves | `779324173a47ebf622791f5cd5ad7b255c8b22dafdf4d2b60f2ae4f7d44c9d65` |
+| Execute payment (0.2 EURC) | `b21144857176b39d34a630d3db986c89251da1555e04facbd7f239cee105dc85` |
+
+Verified result: recipient received 0.2 EURC; fund contract holds 0.2 EURC (0.4 deposited − 0.2 paid); USDC unchanged at 400.
+
+Amount deviation: the demo deposits 0.4 EURC and pays 0.2 EURC (not 20/8 and not 400/150), because the faucet is down and DEX liquidity is thin.
 
 ### Scenario C — cross-asset protection
 
-Runs with Scenario B (needs an EURC request to be meaningful). It attempts an EURC request 1 EURC above available EURC while USDC is available; the contract refuses with `InsufficientAvailable`, so a USDC balance can never satisfy an EURC liability. The refusal happens at contract simulation: no transaction, no state change.
+Completed with Scenario B. It attempted a 1.2 EURC request (1 EURC above the 0.2 EURC available) while 400 USDC was available; the contract refused with `InsufficientAvailable`, so a USDC balance can never satisfy an EURC liability. The refusal happened at contract simulation: no transaction, no state change.
 
 ## 3. Try it with a wallet
 
 1. Connect a Stellar wallet on **Testnet** (Freighter, xBull, Albedo, LOBSTR, Hana, Rabet). You start as an observer.
 2. Open a pending request and press "Attempt execution (will be refused)" below threshold → the contract refuses `ThresholdNotMet`.
 3. The administrator wallet creates requests with an **asset selector** limited to the contract's approved allowlist. Before submission the form checks the recipient account exists and has a trustline for the selected asset (advisory; the SAC transfer is authoritative).
-4. Signatories approve from the request page — the asset identity (`200.00 USDC` / `8.00 EURC`) and its SAC address are shown above the approve button.
+4. Signatories approve from the request page — the asset identity (`200.00 USDC` / `0.20 EURC`) and its SAC address are shown above the approve button.
 
 ## 4. Verify independently
 
@@ -63,4 +72,4 @@ Every hash above is also re-checked from Stellar RPC by that command and linked 
 
 ## 5. Honest limits
 
-Testnet only; test tokens have no value. Immutable asset allowlist and signer policy (changes need a new deployment). No FX or combined valuation. Issuer-controlled assets (USDC has revocable auth on Testnet); recipients need a trustline. EURC demo payout pending faucet funding. Full list in `docs/KNOWN_LIMITATIONS.md`.
+Testnet only; test tokens have no value. Immutable asset allowlist and signer policy (changes need a new deployment). No FX or combined valuation. Issuer-controlled assets (USDC has revocable auth on Testnet); recipients need a trustline. EURC demo amounts are small because the faucet is down. Full list in `docs/KNOWN_LIMITATIONS.md`.

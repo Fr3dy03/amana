@@ -45,14 +45,11 @@
 | Issuer flags | auth_required = false · auth_revocable = false · auth_immutable = false · clawback = false |
 | Authorised holders | ~5,988 (Horizon, 2026-12-29) |
 | Explorer | https://stellar.expert/explorer/testnet/asset/EURC-GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO |
-| Deposited in demo? | **Blocked** — awaiting the Circle faucet payment (see below) |
+| Deposited in demo? | **Yes** — 0.4 EURC (funded with a 50 USDC → 0.4634750 EURC SDEX swap; faucet is down) |
 
-## EURC funding status (blocker)
+## EURC funding status (small, DEX-sourced)
 
-- The Stellar Testnet SDEX has **no sell offers** for EURC (EURC/USDC and EURC/XLM order books: 0 asks; only bids). Strict-send path finding for 3,000 USDC → EURC returns no path.
-- Circle's public faucet (https://faucet.circle.com) dispenses 20 EURC per address per 2 hours, captcha-gated (manual).
-- 20 disposable claim addresses (XLM-funded, EURC trustlines set, `scripts/eurc-claims.mjs`) were prepared; keys are kept only in the git-ignored `scripts/.state/eurc-claims.json`.
-- The operator claimed 20 EURC to claim address #1 `GBQG7DFXRZN3VFQ2BKNZPXUS6O7FZOIIES5NIKJ6WFU4XQBND4VIAI2U`; as of the last check (2026-12-29, ~09:30 UTC) the address still showed `0.0000000 EURC` and no incoming payment on Horizon (last transaction: account creation + trustline, 2026-12-28 21:40 UTC). The faucet payment is delayed/not visible on Testnet.
-- When the EURC arrives, `node scripts/setup-demo.mjs` sweeps it to the admin wallet and deposits 20 EURC into the fund; `node scripts/demo-scenario.mjs` then records the EURC payout and the cross-asset protection check.
-
-No fake EURC or EURC-like token was created or used. Authorised-and-verified status: **identity verified, funding not yet confirmed on Testnet**.
+- Circle's Testnet faucet is in `major_outage` (status page, 2026-12-29): the issuer account `GB3Q6QDZ…` has not changed since 2026-10-21, and no faucet payment reached any of the 20 claim addresses (claim #1 `GBQG7DFX…VIAI2U` shows two transactions only: account creation + trustline).
+- SDEX liquidity for EURC is very thin: 0 EURC sell offers against USDC/XLM; strict-send paths saturate at about 1.3 EURC total. Some accounts trade a separate token, `EURCAllow` (issuer `GA6HVG…`), for EURC; we did not use it.
+- To unblock the demo, the admin bought the official EURC with 50 USDC on the SDEX: 50 USDC → 0.4634750 EURC, tx `dca5410dde8bb25dfb4a556022605044dd9da775c267591df8d8dee5568e6557`. Then deposited 0.4 EURC into the fund.
+- No fake EURC or EURC-like token was created or used. Identity verified on-chain; real EURC deposit, payout (0.2 EURC) and cross-asset refusal are recorded on Testnet.

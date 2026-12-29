@@ -29,7 +29,7 @@ Community development funds run on three loosely connected steps: a committee re
 | EURC (Circle, official Testnet) | issuer `GB3Q6QDZ…O7VTC3NM2ZTVO` · SAC `CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ` · 7 decimals |
 | Policy | admin + 3 signatories, threshold **2** (fixed at init) |
 | Wasm | sha256 `3c06be88f4915dff3ea77f95baf718128812ccf5577a7ef01c8205866ab2e205` (19,596 bytes) |
-| Fund state | USDC: **400.00** balance (600 deposited, 200 disbursed) · EURC: **0.00** (faucet claim pending) |
+| Fund state | USDC: **400.00** balance (600 deposited, 200 disbursed) · EURC: **0.20** balance (0.40 deposited, 0.20 disbursed) |
 
 Key transactions (confirmed on Testnet; re-check with `npm run e2e:verify`):
 
@@ -37,7 +37,10 @@ Key transactions (confirmed on Testnet; re-check with `npm run e2e:verify`):
 - initialize (USDC + EURC allowlist): `58d5f9ff1d327845a96abc3471685508a5d0e7ad1bcf65c4365af1f736eea87a`
 - **deposit 600 USDC:** `b13968aa257ebae3acbb18144e412fedb68d6f27db7367dce78f8accfe259a38`
 - **USDC request #1** (200 USDC, Borehole Pump Repair): create `55d62aa495b4aa276facd71e6f41158c6ff0c08fa67e0fc037dcbbd0ec8f2c25` · approve A `8fbcc7f3…29084` · approve B `19fe148b…20680` · **execute `a39517ad42c1b66e22dad79dbf2ec98b8e7ce82654518524112670afad69dc1f`**
-- EURC deposit/payout: **blocked on Circle faucet funding** (see `docs/MULTI_ASSET_TEST_RESULTS.md`). The contract, scripts and UI are ready; `node scripts/setup-demo.mjs` sweeps any claimed EURC and deposits it.
+- **EURC funding:** the Circle faucet is in a major outage (no EURC moved since 2026-12-08), so the admin bought a small EURC amount on the SDEX with USDC: 50 USDC → 0.46 EURC, tx `dca5410dde8bb25dfb4a556022605044dd9da775c267591df8d8dee5568e6557`.
+- **EURC deposit 0.4:** `94cc2dbeae9daf9d78310a5eaccd65b345705f1ed62bf6f1f61ed14dd3afee25`
+- **EURC request #2** (0.2 EURC, Community Equipment): create `f4762bf69c7559d40fc5b270a2bf45197e569eb552a7132484ee8c92c01bef7b` · approve A `186ef8df…f120f1` · approve B `77932417…4c9d65` · **execute `b21144857176b39d34a630d3db986c89251da1555e04facbd7f239cee105dc85`**
+- **Cross-asset protection:** a 1.2 EURC request was refused (`InsufficientAvailable`) while 400 USDC sat in the contract.
 
 ## Core features
 
@@ -125,7 +128,7 @@ docs/                    # product, architecture, asset registry, security, QA, 
 
 - Testnet only · policy fixed at deployment (no signer rotation) · asset allowlist immutable (new asset needs a new deployment) · no FX or combined valuation · allocation caps are display metadata · admin-only request creation and cancellation · no hosted URL (run locally) · not audited, not production custody.
 - Issuer-controlled assets: USDC on Testnet has revocable authorisation; recipients need a trustline for the selected asset; Amana does not guarantee redeemability or a peg.
-- **EURC Testnet funding is currently blocked** on manual Circle faucet claims; the EURC payout was not executed yet. Full list: `docs/KNOWN_LIMITATIONS.md`.
+- **EURC demo amounts are small** (0.40 deposited, 0.20 paid) because Circle's Testnet faucet is down and SDEX liquidity for EURC is thin. Full list: `docs/KNOWN_LIMITATIONS.md`.
 
 ## License
 

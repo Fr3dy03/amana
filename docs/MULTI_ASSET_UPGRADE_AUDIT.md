@@ -1,6 +1,6 @@
 # AMANA — Multi-Asset Upgrade Audit (Phase 1)
 
-> **Status (2026-12-29):** Phases 1–8 executed. Contract upgraded (immutable allowlist, per-asset accounting), 25 tests pass, USDC deposit/payout recorded on Testnet, frontend and docs updated. EURC Testnet payout remains **blocked** on the Circle faucet payment. See `docs/MULTI_ASSET_TEST_RESULTS.md` and `docs/MULTI_ASSET_ARCHITECTURE.md` for the final state.
+> **Status (2026-12-29):** Phases 1–8 executed. Contract upgraded (immutable allowlist, per-asset accounting), 25 tests pass, USDC and EURC deposit/payout recorded on Testnet, frontend and docs updated. Because Circle's Testnet faucet is down, EURC is scaled small (0.4 deposited, 0.2 paid) and was bought on the SDEX with 50 USDC. See `docs/MULTI_ASSET_TEST_RESULTS.md` and `docs/MULTI_ASSET_ARCHITECTURE.md` for the final state.
 
 **Date:** 2026-12-28 21:20–21:45 UTC · **Deadline:** 2026-12-29 20:00 UTC (**~22 h remaining** at audit)
 **Branch:** `feat/amana-testnet-mvp` · working tree clean at audit start.

@@ -4,7 +4,9 @@
 //   2. Move any EURC held by the faucet claim addresses to the admin wallet.
 //   3. Convert friendbot XLM -> official Testnet USDC via a classic SDEX
 //      path payment (strict send) when the admin lacks USDC.
-//   4. Deposit 600 USDC and (when available) 20 EURC into the fund contract.
+//   4. When EURC is not available from the faucet, buy a small EURC amount
+//      with USDC on the SDEX (path payment, strict send).
+//   5. Deposit 600 USDC and 0.4 EURC into the fund contract.
 //
 // Usage: node scripts/setup-demo.mjs
 // Appends public tx hashes to deployments/testnet/deployment.json.
@@ -39,7 +41,10 @@ import { Keypair } from "@stellar/stellar-sdk";
 const USDC = new Asset(USDC_CODE, USDC_ISSUER);
 const EURC = new Asset(EURC_CODE, EURC_ISSUER);
 const TARGET_USDC_DEPOSIT = 600n * ONE_USDC;
-const TARGET_EURC_DEPOSIT = 20n * ONE_EURC; // 20 EURC (Circle faucet amount)
+// EURC liquidity on Testnet is thin: Circle faucet is down and the SDEX only
+// yields a small amount. Scale the demo to what we can actually fund.
+const TARGET_EURC_DEPOSIT = (ONE_EURC * 4n) / 10n; // 0.4 EURC
+const EURC_SWAP_USDC = "50"; // USDC spent on the SDEX to obtain ~0.46 EURC
 const TIMEOUT = 120;
 
 const log = (step, msg) => console.log(`[${step}] ${msg}`);
@@ -135,6 +140,43 @@ async function quoteStrictSend(xlmAmount) {
   return best.destination_amount;
 }
 
+async function swapUsdcForEurc(horizon, kp, usdcAmount) {
+  const url =
+    `${HORIZON_URL}/paths/strict-send?source_asset_type=credit_alphanum4` +
+    `&source_asset_code=${USDC_CODE}&source_asset_issuer=${USDC_ISSUER}` +
+    `&source_amount=${encodeURIComponent(usdcAmount)}` +
+    `&destination_assets=${encodeURIComponent(`${EURC_CODE}:${EURC_ISSUER}`)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`EURC path quote failed: HTTP ${res.status}`);
+  const json = await res.json();
+  const best = json?._embedded?.records?.[0];
+  if (!best) throw new Error("No USDC->EURC path found on Testnet SDEX");
+  const quoted = best.destination_amount;
+  const destMin = formatUnits((parseUnits(quoted, 7) * 97n) / 100n, 7);
+  log("eurc-swap", `Quote: ${usdcAmount} USDC -> ~${quoted} EURC (destMin ${destMin})`);
+  const acct = await horizon.loadAccount(kp.publicKey());
+  const tx = new TransactionBuilder(acct, { fee: BASE_FEE, networkPassphrase: NETWORK_PASSPHRASE })
+    .addOperation(
+      Operation.pathPaymentStrictSend({
+        sendAsset: USDC,
+        sendAmount: usdcAmount,
+        destination: kp.publicKey(),
+        destAsset: EURC,
+        destMin,
+        path: [],
+      }),
+    )
+    .addMemo(Memo.text("AMANA demo EURC"))
+    .setTimeout(TIMEOUT)
+    .build();
+  tx.sign(kp);
+  const sent = await horizon.submitTransaction(tx);
+  const after = balanceOf(await horizon.loadAccount(kp.publicKey()), EURC_CODE, EURC_ISSUER);
+  log("eurc-swap", `Swapped ${usdcAmount} USDC for EURC in tx ${sent.hash}`);
+  log("eurc-swap", explorerTx(sent.hash));
+  return { txHash: sent.hash, quoted, balanceAfter: formatUnits(after, 7) };
+}
+
 async function swapXlmForUsdc(horizon, kp, xlmAmount) {
   const quoted = await quoteStrictSend(xlmAmount);
   const destMin = formatUnits((parseUnits(quoted, 7) * 97n) / 100n, 7);
@@ -206,6 +248,20 @@ async function main() {
   }
   log("eurc", `Admin EURC balance: ${formatUnits(adminEurc, 7)}`);
 
+  // 2b) EURC: the Circle faucet is unavailable, so buy the small demo amount
+  // with the admin's USDC on the SDEX when the admin is short.
+  if (adminEurc < TARGET_EURC_DEPOSIT && !demo.deposits.EURC && !demo.eurcSwap) {
+    const swap = await swapUsdcForEurc(horizon, admin, EURC_SWAP_USDC);
+    demo.eurcSwap = {
+      usdcSpent: EURC_SWAP_USDC,
+      eurcQuoted: swap.quoted,
+      txHash: swap.txHash,
+      adminEurcAfter: swap.balanceAfter,
+    };
+    adminEurc = balanceOf(await horizon.loadAccount(admin.publicKey()), EURC_CODE, EURC_ISSUER);
+    log("eurc", `Admin EURC balance after swap: ${formatUnits(adminEurc, 7)}`);
+  }
+
   // 3) USDC: deposit 600, swapping XLM on the SDEX only when the admin is short.
   let statsUsdc = unwrapResult(await client.get_asset_stats({ asset: USDC_SAC }));
   log("usdc", `Fund USDC balance now: ${formatUnits(statsUsdc.token_balance, 7)}`);
@@ -246,12 +302,12 @@ async function main() {
     log("usdc", "USDC deposit already recorded — skipping.");
   }
 
-  // 4) EURC deposit (20 EURC when the faucet claim is available).
+  // 4) EURC deposit (0.4 EURC, from the SDEX swap or the faucet sweep).
   const statsEurc = unwrapResult(await client.get_asset_stats({ asset: EURC_SAC }));
   log("eurc", `Fund EURC balance now: ${formatUnits(statsEurc.token_balance, 7)}`);
   if (statsEurc.token_balance < TARGET_EURC_DEPOSIT && !demo.deposits.EURC) {
     if (adminEurc >= TARGET_EURC_DEPOSIT) {
-      log("deposit", "Depositing 20 EURC into the fund contract...");
+      log("deposit", `Depositing ${formatUnits(TARGET_EURC_DEPOSIT, 7)} EURC into the fund contract...`);
       const depTx = await client.deposit({
         asset: EURC_SAC,
         from: admin.publicKey(),
@@ -259,7 +315,7 @@ async function main() {
       });
       const sent = await depTx.signAndSend();
       demo.deposits.EURC = {
-        amount: "20",
+        amount: formatUnits(TARGET_EURC_DEPOSIT, 7),
         asset: EURC_SAC,
         txHash: sentHash(sent),
         totalDeposited: formatUnits(sent.result.unwrap(), 7),
@@ -269,7 +325,7 @@ async function main() {
     } else {
       log(
         "eurc",
-        `BLOCKED: admin has ${formatUnits(adminEurc, 7)} EURC (< 20 EURC). Claim EURC from the Circle faucet to a claim address, then rerun.`,
+        `BLOCKED: admin has ${formatUnits(adminEurc, 7)} EURC (< ${formatUnits(TARGET_EURC_DEPOSIT, 7)} EURC needed for the deposit).`, 
       );
     }
   }
@@ -284,7 +340,7 @@ async function main() {
     "fund",
     `EURC: ${formatUnits(eurcAfter.token_balance, 7)} (reserved ${formatUnits(eurcAfter.reserved, 7)}, available ${formatUnits(eurcAfter.available, 7)})`,
   );
-  if (usdcAfter.token_balance < TARGET_USDC_DEPOSIT) throw new Error("Fund below 600 USDC after setup");
+  if (usdcAfter.total_deposited < TARGET_USDC_DEPOSIT) throw new Error("Fund below 600 USDC deposited after setup");
 
   deployment.demo = demo;
   writeDeployment(deployment);

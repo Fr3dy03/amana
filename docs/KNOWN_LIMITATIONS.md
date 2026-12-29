@@ -1,8 +1,8 @@
 # AMANA — Known Limitations
 
 - **Testnet only.** Demo USDC/EURC are test tokens with no monetary value. All names, organisations and allocations are fictional.
-- **EURC Testnet funding blocked.** Circle's faucet is manual; the claimed 20 EURC had not arrived at the claim address at the last check (2026-12-29). The EURC Testnet payout is therefore not yet recorded. Contract logic, Wasm tests and unit tests cover EURC fully.
-- **EURC demo amounts scaled.** The demo deposits 20 EURC and pays 8 EURC (not 400/150), because the faucet dispenses 20 EURC per address.
+- **EURC demo amounts are very small.** Circle's Testnet faucet is in a major outage (2026-12-29) and SDEX EURC liquidity is thin. The admin bought 0.4634750 EURC with 50 USDC; the demo deposits 0.4 EURC and pays 0.2 EURC (not 400/150). Faucet claims can still be swept later with `scripts/setup-demo.mjs`.
+- **Thin EURC market.** The SDEX has no EURC sell offers against USDC/XLM; only a separate token (`EURCAllow`) trades for EURC. Amana does not swap or convert assets at runtime; the demo swap was a one-time manual setup step.
 - **Immutable asset allowlist.** USDC and EURC are fixed at `initialize`; enabling or disabling an asset requires a new fund deployment. This prevents silently removing an asset with outstanding balance or reservations, but there is no admin disable switch.
 - **Fixed signatory policy.** No signer rotation or threshold change after initialization; changing policy requires a new fund contract.
 - **No currency conversion or FX.** No USDC↔EURC conversion, DEX routing, oracle pricing or combined fiat valuation. Each asset is independently denominated.

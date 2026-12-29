@@ -6,7 +6,7 @@
 
 - **Implemented and deployed:** contract `CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3` on Stellar Testnet, initialized with the immutable allowlist `[USDC SAC CBIELTK6…DAMA, EURC SAC CCUUDM43…4MCGZ]`, 3 signatories, threshold 2. Typed client, scripts, frontend and docs updated.
 - **Tested:** 23 Rust unit tests, 2 Wasm tests, strict typecheck, production build, on-chain `e2e:verify`.
-- **On Testnet:** USDC deposit 600 and payout 200 completed (contract holds 400 USDC). EURC deposit/payout **blocked** on the manual Circle faucet payment (claim address `GBQG7DFX…VIAI2U` showed 0 EURC at the last check). Demo EURC amounts are scaled to the 20 EURC faucet amount (deposit 20, pay 8).
+- **On Testnet:** USDC deposit 600 and payout 200 completed (contract holds 400 USDC). EURC: Circle faucet is down, so the admin bought 0.4634750 EURC with 50 USDC on the SDEX; 0.4 EURC deposited, 0.2 EURC paid (contract holds 0.2 EURC). Cross-asset refusal (`InsufficientAvailable`) recorded.
 - **Issuer flags observed (Testnet, 2026-12-29):** USDC auth_required=false, auth_revocable=true, clawback=false; EURC false/false/false.
 - Details: `ASSET_REGISTRY.md`, `ASSET_VERIFICATION.md`, `MULTI_ASSET_TEST_RESULTS.md`.
 

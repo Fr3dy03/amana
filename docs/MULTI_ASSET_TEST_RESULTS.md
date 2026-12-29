@@ -10,9 +10,10 @@
 | Wasm integration tests (`cargo test --features wasm-tests`) | **2 passed, 0 failed** |
 | TypeScript strict (`npm run typecheck`) | **passed** |
 | Production build (`npm run build`) | **passed** (contract-client + tsc + Vite bundle) |
-| On-chain verification (`npm run e2e:verify`) | **ALL CHECKS PASSED** (USDC state; EURC entry clean at 0) |
+| On-chain verification (`npm run e2e:verify`) | **ALL CHECKS PASSED** (USDC and EURC state, swap + deposit + payout hashes, invariants) |
 | USDC deposit + payout on Testnet | **completed** (200 USDC paid, recipient +200, contract 400) |
-| EURC deposit + payout on Testnet | **BLOCKED** — faucet payment not visible on Testnet |
+| EURC deposit + payout on Testnet | **completed** (0.4 EURC deposited, 0.2 EURC paid, recipient +0.2, contract 0.2; USDC unchanged) |
+| Cross-asset protection on Testnet | **completed** (1.2 EURC request refused `InsufficientAvailable` with 400 USDC available) |
 
 ## Contract tests — what is covered (23)
 
@@ -38,17 +39,25 @@ The suite uses two independent test SACs (`register_stellar_asset_contract_v2`).
 
 Verified after execution: recipient received **+200 USDC**; contract USDC balance **400** (600 deposited − 200 paid); EURC unchanged at 0; `reserved == Σ pending == 0`; `total_paid == Σ paid == 200`.
 
-## Testnet scenario B — EURC (blocked)
+## Testnet scenario B — EURC (completed, scaled small)
 
-- Status: **not executed**. The Circle faucet payment of 20 EURC to claim address `GBQG7DFX…VIAI2U` was not visible on Horizon at the last check (`0.0000000 EURC`; last tx 2026-12-28 21:40 UTC). No fake EURC was used.
-- Ready when funded: `scripts/setup-demo.mjs` sweeps EURC → admin and deposits 20 EURC; `scripts/demo-scenario.mjs` creates the 8 EURC request, collects two approvals, executes and verifies the recipient +8 EURC / contract 12 EURC / USDC unchanged.
-- Amount deviation: EURC demo uses 20 EURC deposit and 8 EURC payment (scaled to the Circle faucet amount of 20 EURC/address) instead of the 400/150 example in the brief.
+Funding: the Circle Testnet faucet is in a major outage (status 2026-12-29) and the claim payment never arrived. The admin bought a small EURC amount on the SDEX with USDC (real Circle EURC from the verified issuer).
 
-## Testnet scenario C — cross-asset protection
+| Step | Result | Hash |
+|---|---|---|
+| Swap 50 USDC → 0.4634750 EURC on the SDEX (admin) | SUCCESS | `dca5410dde8bb25dfb4a556022605044dd9da775c267591df8d8dee5568e6557` |
+| Deposit 0.4 EURC | SUCCESS | `94cc2dbeae9daf9d78310a5eaccd65b345705f1ed62bf6f1f61ed14dd3afee25` |
+| Create #2 — 0.2 EURC "Community Equipment" | SUCCESS (id 2) | `f4762bf69c7559d40fc5b270a2bf45197e569eb552a7132484ee8c92c01bef7b` |
+| Approve — Signatory A | SUCCESS (1 of 2) | `186ef8df33f84c0a7a15923ea5676bcc59a57ec114055b84f55c3e11ccf120f1` |
+| Approve — Signatory B | SUCCESS (2 of 2) | `779324173a47ebf622791f5cd5ad7b255c8b22dafdf4d2b60f2ae4f7d44c9d65` |
+| Execute payment | SUCCESS (Paid) | `b21144857176b39d34a630d3db986c89251da1555e04facbd7f239cee105dc85` |
 
-- Covered on-chain by the contract test suite and Wasm tests (`cross_asset_funds_cannot_cover_each_other`, `usdc_overcommit_is_blocked_while_eurc_stays_available`).
-- The Testnet run of Scenario C is part of `demo-scenario.mjs` after the EURC deposit; it is **pending** with Scenario B.
-- Even without EURC funds, the allowlist logic is live on Testnet: the contract holds USDC and refuses any EURC request above EURC available (0).
+Verified after execution: recipient received **+0.2 EURC**; contract EURC balance **0.2** (0.4 deposited − 0.2 paid); USDC unchanged at 400; `reserved == Σ pending == 0`; `total_paid == Σ paid == 0.2`.
+
+## Testnet scenario C — cross-asset protection (completed)
+
+- With EURC available **0.2** and USDC available **400**, the admin attempted to create a **1.2 EURC** request. The contract refused with **`InsufficientAvailable`** at simulation (no tx, no state change). Balances stayed 0.2 EURC / 400 USDC.
+- Also covered by unit tests: `cross_asset_funds_cannot_cover_each_other`, `usdc_overcommit_is_blocked_while_eurc_stays_available`.
 
 ## Recipient handling
 
@@ -58,6 +67,5 @@ Verified after execution: recipient received **+200 USDC**; contract USDC balanc
 
 ## Not tested on Testnet
 
-- EURC deposit and EURC payout (blocked on faucet funding).
-- Cross-asset refusal with non-zero EURC balance (part of Scenario C, pending).
 - Wallet-extension interaction in a desktop browser (wallet signing flow built against Stellar Wallets Kit v2; contract-level signing verified via Node signer scripts).
+- The brief's example EURC amounts (400 deposit / 150 pay): EURC was scaled to 0.4 / 0.2 because Circle's faucet is down and DEX liquidity is thin.

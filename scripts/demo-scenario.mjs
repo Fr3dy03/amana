@@ -2,14 +2,16 @@
 //
 // Scenario A (USDC):  create 200 USDC request, approve s1, execution REFUSED
 //                     below threshold, approve s2, execute, verify balances.
-// Scenario B (EURC):  create 8 EURC request, approve s1, approve s2, execute,
-//                     verify balances. (Scaled to the faucet-funded EURC amount.)
+// Scenario B (EURC):  create 0.2 EURC request, approve s1, approve s2, execute,
+//                     verify balances. (Scaled to the small EURC amount bought
+//                     with USDC on the SDEX; each asset is accounted separately.)
 // Scenario C (cross-asset protection): an EURC request above available EURC is
 //                     rejected even though USDC is available; USDC stays intact.
 //
 // Usage: node scripts/demo-scenario.mjs   (writes deployments/testnet/demo-run.json)
 // Flags: --eurc-only | --usdc-only
 
+import { existsSync, readFileSync } from "node:fs";
 import { Horizon } from "@stellar/stellar-sdk";
 import { Category } from "@amana/contract-client";
 import {
@@ -25,6 +27,7 @@ import {
   keypairFromCli,
   readDeployment,
   writeDemoRun,
+  DEMO_RUN_PATH,
   makeClient,
   unwrapResult,
   sentHash,
@@ -34,7 +37,7 @@ import {
 } from "./lib/common.mjs";
 
 const USDC_AMOUNT = 200n * ONE_USDC;
-const EURC_AMOUNT = 8n * ONE_EURC; // scaled EURC demo amount (faucet funds 20 EURC)
+const EURC_AMOUNT = (ONE_EURC * 2n) / 10n; // 0.2 EURC demo payout (EURC is scarce on Testnet)
 
 function balanceOf(account, code, issuer) {
   const line = account.balances.find(
@@ -77,6 +80,16 @@ async function main() {
     scenarios: {},
     requests: [],
   };
+  // With --eurc-only, keep the previously recorded USDC scenario so the run
+  // file still describes the whole demo.
+  if (flags.includes("--eurc-only") && existsSync(DEMO_RUN_PATH)) {
+    const prior = JSON.parse(readFileSync(DEMO_RUN_PATH, "utf8"));
+    if (prior?.scenarios?.usdc?.status === "completed") {
+      run.startedAt = prior.startedAt ?? run.startedAt;
+      run.scenarios.usdc = prior.scenarios.usdc;
+      run.requests = (prior.requests ?? []).filter((r) => r.scenario === "usdc");
+    }
+  }
 
   const usdcBefore = unwrapResult(await cAdmin.get_asset_stats({ asset: USDC_SAC }));
   const eurcBefore = unwrapResult(await cAdmin.get_asset_stats({ asset: EURC_SAC }));
@@ -170,7 +183,7 @@ async function main() {
   }
 
   // -------------------------------------------------------------------------
-  // Scenario B — EURC payment (8 EURC)
+  // Scenario B — EURC payment (0.2 EURC)
   // -------------------------------------------------------------------------
   if (!flags.includes("--usdc-only")) {
     const eurcNow = unwrapResult(await cAdmin.get_asset_stats({ asset: EURC_SAC }));
@@ -186,7 +199,7 @@ async function main() {
         EURC_CODE,
         EURC_ISSUER,
       );
-      console.log("[B] Scenario B — EURC community equipment request (8 EURC)");
+      console.log(`[B] Scenario B — EURC community equipment request (${formatUnits(EURC_AMOUNT, 7)} EURC)`);
       const createTx = await cAdmin.create_disbursement({
         creator: admin.publicKey(),
         asset: EURC_SAC,
@@ -227,7 +240,7 @@ async function main() {
         throw new Error("USDC balance changed during an EURC payout");
       }
       if (afterRecipientEurc - beforeRecipientEurc !== EURC_AMOUNT) {
-        throw new Error("Recipient did not receive exactly 8 EURC");
+        throw new Error(`Recipient did not receive exactly ${formatUnits(EURC_AMOUNT, 7)} EURC`);
       }
       if (paid.status !== 1) throw new Error("EURC request is not Paid");
       console.log(

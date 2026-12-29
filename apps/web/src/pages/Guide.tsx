@@ -47,7 +47,7 @@ export function GuidePage() {
                 Requests
               </Link>{" "}
               — open request #1 (&ldquo;Borehole Pump Repair&rdquo;, 200 USDC) and request #2
-              (&ldquo;Community Equipment&rdquo;, 8 EURC): two independent signatory approvals
+              (&ldquo;Community Equipment&rdquo;, 0.2 EURC): two independent signatory approvals
               each, then a contract-executed payment in the request&apos;s own asset.
             </li>
             <li>
@@ -102,8 +102,9 @@ export function GuidePage() {
           <h2 className="text-[17px] font-semibold text-[#0E0E10]">The recorded multi-asset demo run</h2>
           <p className="text-[13.5px] leading-[1.6] text-[#575B62]">
             The Maji Bora demonstration uses one fund with two approved stablecoins: 600 USDC and
-            20 EURC deposited (EURC is scaled to the public faucet amount), 200 USDC and 8 EURC
-            paid, 400 USDC and 12 EURC remaining. Recorded Testnet transactions:
+            0.4 EURC deposited, 200 USDC and 0.2 EURC paid, 400 USDC and 0.2 EURC remaining. EURC
+            is scaled small because Circle&apos;s Testnet faucet is down; the admin bought 0.46 EURC
+            with 50 USDC on the Stellar DEX. Recorded Testnet transactions:
           </p>
           <p className="text-[13px] font-semibold text-[#0E0E10]">Scenario A — USDC payment (200 USDC)</p>
           <ul className="space-y-2 text-[13.5px] text-[#575B62]">
@@ -131,11 +132,11 @@ export function GuidePage() {
           </p>
 
           <p className="pt-2 text-[13px] font-semibold text-[#0E0E10]">
-            Scenario B — EURC payment (8 EURC)
+            Scenario B — EURC payment (0.2 EURC)
           </p>
           <ul className="space-y-2 text-[13.5px] text-[#575B62]">
             <li className="flex flex-wrap items-center gap-2">
-              Deposit 20 EURC into the fund: {eurcDeposit ? <TxHashLink hash={eurcDeposit} /> : "—"}
+              Deposit 0.4 EURC into the fund: {eurcDeposit ? <TxHashLink hash={eurcDeposit} /> : "—"}
             </li>
             <li className="flex flex-wrap items-center gap-2">
               Create request #2 (EURC):{" "}
@@ -150,7 +151,7 @@ export function GuidePage() {
               {runHashes?.eurc_approve2 ? <TxHashLink hash={runHashes.eurc_approve2} /> : "—"}
             </li>
             <li className="flex flex-wrap items-center gap-2">
-              Execute payment (8 EURC):{" "}
+              Execute payment (0.2 EURC):{" "}
               {runHashes?.eurc_execute ? <TxHashLink hash={runHashes.eurc_execute} /> : "—"}
             </li>
           </ul>

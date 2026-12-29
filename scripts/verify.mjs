@@ -188,6 +188,7 @@ async function main() {
   addHash("initialize", dep.initializeTxHash);
   const demo = dep.demo ?? {};
   addHash("demo:swap", demo.swapTxHash);
+  addHash("demo:eurc-swap", demo.eurcSwap?.txHash);
   for (const [role, map] of Object.entries(demo.trustlines ?? {})) {
     for (const [code, hash] of Object.entries(map ?? {})) {
       addHash(`trustline:${role}:${code}`, hash);

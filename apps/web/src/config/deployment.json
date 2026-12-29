@@ -95,9 +95,22 @@
         "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
         "txHash": "b13968aa257ebae3acbb18144e412fedb68d6f27db7367dce78f8accfe259a38",
         "totalDeposited": "600"
+      },
+      "EURC": {
+        "amount": "0.4",
+        "asset": "CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ",
+        "txHash": "94cc2dbeae9daf9d78310a5eaccd65b345705f1ed62bf6f1f61ed14dd3afee25",
+        "totalDeposited": "0.4"
       }
     },
     "swapTxHash": "f7d41ab9bd1833940cc8dd870a2ba0f9a6ec72333fb8fd023546f5d8214d1257",
-    "swapXlmSpent": "348"
+    "swapXlmSpent": "348",
+    "eurcSwap": {
+      "usdcSpent": "50",
+      "eurcQuoted": "0.4634750",
+      "txHash": "dca5410dde8bb25dfb4a556022605044dd9da775c267591df8d8dee5568e6557",
+      "adminEurcAfter": "0.463475",
+      "note": "Circle faucet unavailable (major outage); small EURC amount bought with admin USDC on the SDEX. Each asset is still accounted separately."
+    }
   }
 }

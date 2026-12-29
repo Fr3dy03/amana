@@ -32,7 +32,7 @@ Test strategy for the multi-stablecoin upgrade. Executed results are in `docs/MU
 ## 5. Testnet manual scenarios (recorded in `deployments/testnet/demo-run.json`)
 
 - Scenario A: 600 USDC deposit, 200 USDC request, threshold refusal, second approval, execute, recipient/contract balances verified, EURC unchanged.
-- Scenario B: 20 EURC deposit, 8 EURC request, two approvals, execute, recipient/contract balances verified, USDC unchanged.
+- Scenario B: 0.4 EURC deposit, 0.2 EURC request, two approvals, execute, recipient/contract balances verified, USDC unchanged (EURC scaled small because the faucet is down).
 - Scenario C: EURC request above available EURC refused (`InsufficientAvailable`) while USDC is available; balances unchanged.
 - Recipient trustline handling: recipient accounts without the selected asset trustline receive a clear pre-flight warning; a failed SAC transfer reverts and is not recorded as paid.
 
