@@ -44,13 +44,15 @@ Key transactions (confirmed on Testnet; re-check with `npm run e2e:verify`):
 
 ## Core features
 
-- **Landing** — live lifecycle console stepping through the recorded on-chain run, allocation sculpture, draft planner (simulation only), manifest, FAQ.
+- **Landing** — live lifecycle console stepping through the recorded on-chain run, problem statement, four-step explainer, multi-currency section, accountability section, FAQ, and links to the workspace, public verification and docs.
 - **Dashboard** — per-asset balance cards (USDC, EURC): balance, available, reserved, disbursed; pending requests; financial position per asset; recent activity.
-- **Fund** — supported settlement assets table (code, name, issuer, SAC address, network, balance, reserved, available, issuer-control notes), configuration, signatories, deployment provenance.
+- **Fund** — per-asset settlement cards (code, name, issuer, SAC address, network, decimals, balance, reserved, available, issuer-control notes), a **wallet-signed deposit panel** (pick USDC or EURC, enter an amount, sign in your wallet — the deposit is recorded in that asset's lane only), configuration, signatories, deployment provenance.
 - **Allocations** — USDC planning budgets reconciled with on-chain USDC spent/reserved per category (plan is display metadata).
 - **Requests** — create with asset selector (contract allowlist only), recipient trustline pre-flight, list/filter by status and asset; detail page shows the asset prominently, per-signatory approval state, approve/execute/cancel actions, payment proof.
 - **Activity** — audit trail rebuilt from contract events with asset column and filter, CSV export with asset columns (`asset_code`, `asset_contract`, `amount`, `amount_base_units`).
-- **Public verification** — wallet-free page with per-asset balances, invariants, deposits by asset, disbursements by currency, issuer-control notes, Stellar Expert links.
+- **Routes** — workspace: `/dashboard`, `/fund`, `/allocations`, `/disbursements`, `/disbursements/new`, `/disbursements/:id`, `/activity`. Public: `/`, `/verify`, `/docs`, `/docs/:slug`, `/guide`. The `/app`, `/app/funds`, `/app/funds/:id`, `/app/disbursements`, `/app/disbursements/new`, `/app/disbursements/:id` and `/app/activity` paths redirect to the matching workspace pages.
+- **Public verification** — wallet-free page with per-asset balances, invariants, deposits by asset, disbursements by currency, each signatory approval shown with the signer address and approval transaction hash, issuer-control notes, Stellar Expert links.
+- **Docs portal (`/docs`)** — 12 documentation pages with search, table of contents, previous/next navigation, SVG diagrams, and the deployed-contract bar.
 - **Guide** — judge walkthrough, recorded hashes, re-run instructions, honest limitations.
 
 ## Tech stack
@@ -116,6 +118,9 @@ docs/                    # product, architecture, asset registry, security, QA, 
 - `docs/TESTNET_DEPLOYMENT.md` — exact repeatable deployment commands
 - `docs/INTEGRATION_GUIDE.md` — data model, services, event schema for integrators
 - `docs/KNOWN_LIMITATIONS.md` · `docs/TROUBLESHOOTING.md`
+- `docs/FINAL_PROJECT_AUDIT.md` — final audit with status and evidence for every requirement
+- `docs/PROJECT_COMPLETION_CHECKLIST.md` — P0/P1/P2 checklist with evidence and remaining actions
+- `docs/HACKATHON_SUBMISSION.md` — submission pack: description, links, contract and transaction evidence, 3-minute demo script
 
 ## How Stellar is used
 
@@ -129,6 +134,8 @@ docs/                    # product, architecture, asset registry, security, QA, 
 - Testnet only · policy fixed at deployment (no signer rotation) · asset allowlist immutable (new asset needs a new deployment) · no FX or combined valuation · allocation caps are display metadata · admin-only request creation and cancellation · no hosted URL (run locally) · not audited, not production custody.
 - Issuer-controlled assets: USDC on Testnet has revocable authorisation; recipients need a trustline for the selected asset; Amana does not guarantee redeemability or a peg.
 - **EURC demo amounts are small** (0.40 deposited, 0.20 paid) because Circle's Testnet faucet is down and SDEX liquidity for EURC is thin. Full list: `docs/KNOWN_LIMITATIONS.md`.
+- **Browser-wallet signing is implemented but not browser-verified end to end**: deposit, approve, execute and create actions use the existing Stellar Wallets Kit flow and the generated typed client, and the contracts reject unauthorized calls, but the recorded Testnet run was executed with CLI keys via `scripts/`. No wallet extension was available in the test browser.
+- **Unauthorized execution evidence**: an under-threshold execution is refused at Soroban simulation (`ThresholdNotMet`) before submission, so there is no failed on-chain transaction; evidence is the simulation error, the unchanged contract state, and Rust unit tests.
 
 ## License
 
