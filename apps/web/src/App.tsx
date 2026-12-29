@@ -12,6 +12,7 @@ import { DisbursementDetailPage } from "./pages/DisbursementDetail";
 import { ActivityPage } from "./pages/Activity";
 import { VerifyPage } from "./pages/Verify";
 import { GuidePage } from "./pages/Guide";
+import { DocsIndexPage, DocsSlugPage } from "./docs/DocsRoutes";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -23,24 +24,24 @@ function ScrollToTop() {
 
 function NotFound() {
   return (
-    <div className="min-h-screen bg-[#F7F7F5] flex flex-col items-center justify-center px-6 text-center">
-      <p className="font-mono text-[12px] text-[#737880]">404</p>
-      <h1 className="font-display mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#0E0E10]">
+    <div className="min-h-screen bg-[#F7F6F0] flex flex-col items-center justify-center px-6 text-center">
+      <p className="font-mono text-[12px] text-[#66706A]">404</p>
+      <h1 className="font-display mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#202923]">
         That page does not exist.
       </h1>
-      <p className="mt-2 max-w-md text-[14px] text-[#575B62]">
+      <p className="mt-2 max-w-md text-[14px] text-[#4B544E]">
         Use the links below to get back to the fund workspace or the public record.
       </p>
       <div className="mt-6 flex items-center gap-4">
         <Link
           to="/dashboard"
-          className="inline-flex items-center px-4 py-2.5 text-[13.5px] font-medium text-[#FFFFFF] bg-[#0E0E10] hover:bg-[#24242A] rounded-[5px]"
+          className="inline-flex items-center px-4 py-2.5 text-[13.5px] font-medium text-[#FDFCFA] bg-[#202923] hover:bg-[#2A352F] rounded-[5px]"
         >
           Open workspace
         </Link>
         <Link
           to="/verify"
-          className="text-[13.5px] font-semibold text-[#0E0E10] underline underline-offset-4"
+          className="text-[13.5px] font-semibold text-[#202923] underline underline-offset-4"
         >
           Public record
         </Link>
@@ -66,6 +67,8 @@ export function App() {
             <Route path="/activity" element={<ActivityPage />} />
             <Route path="/verify" element={<VerifyPage />} />
             <Route path="/guide" element={<GuidePage />} />
+            <Route path="/docs" element={<DocsIndexPage />} />
+            <Route path="/docs/:slug" element={<DocsSlugPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </ChainDataProvider>
