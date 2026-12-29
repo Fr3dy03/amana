@@ -32,9 +32,13 @@ fn wasm_artifact_multi_asset_lifecycle() {
     env.mock_all_auths();
 
     let usdc_issuer = Address::generate(&env);
-    let usdc_id = env.register_stellar_asset_contract_v2(usdc_issuer).address();
+    let usdc_id = env
+        .register_stellar_asset_contract_v2(usdc_issuer)
+        .address();
     let eurc_issuer = Address::generate(&env);
-    let eurc_id = env.register_stellar_asset_contract_v2(eurc_issuer).address();
+    let eurc_id = env
+        .register_stellar_asset_contract_v2(eurc_issuer)
+        .address();
 
     let usdc_admin = token::StellarAssetClient::new(&env, &usdc_id);
     let eurc_admin = token::StellarAssetClient::new(&env, &eurc_id);
@@ -61,8 +65,14 @@ fn wasm_artifact_multi_asset_lifecycle() {
     // Deposits: independent per-asset balances.
     usdc_admin.mint(&admin, &USDC_DEPOSIT);
     eurc_admin.mint(&admin, &EURC_DEPOSIT);
-    assert_eq!(client.deposit(&usdc_id, &admin, &USDC_DEPOSIT), USDC_DEPOSIT);
-    assert_eq!(client.deposit(&eurc_id, &admin, &EURC_DEPOSIT), EURC_DEPOSIT);
+    assert_eq!(
+        client.deposit(&usdc_id, &admin, &USDC_DEPOSIT),
+        USDC_DEPOSIT
+    );
+    assert_eq!(
+        client.deposit(&eurc_id, &admin, &EURC_DEPOSIT),
+        EURC_DEPOSIT
+    );
     assert_eq!(usdc.balance(&contract_id), USDC_DEPOSIT);
     assert_eq!(eurc.balance(&contract_id), EURC_DEPOSIT);
 

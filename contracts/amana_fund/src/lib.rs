@@ -270,8 +270,18 @@ fn require_asset(env: &Env, asset: &Address) -> Result<(), Error> {
     }
 }
 
-fn dedupe_key(asset: &Address, recipient: &Address, amount: i128, resolution_ref: &String) -> DataKey {
-    DataKey::Dedupe(asset.clone(), recipient.clone(), amount, resolution_ref.clone())
+fn dedupe_key(
+    asset: &Address,
+    recipient: &Address,
+    amount: i128,
+    resolution_ref: &String,
+) -> DataKey {
+    DataKey::Dedupe(
+        asset.clone(),
+        recipient.clone(),
+        amount,
+        resolution_ref.clone(),
+    )
 }
 
 #[contract]
@@ -501,11 +511,7 @@ impl AmanaFund {
     /// Record one designated signatory's approval of a pending request.
     /// Shared rules across every asset: each signatory authorizes their own
     /// transaction; duplicates and non-signatories are rejected.
-    pub fn approve_disbursement(
-        env: Env,
-        signer: Address,
-        request_id: u64,
-    ) -> Result<u32, Error> {
+    pub fn approve_disbursement(env: Env, signer: Address, request_id: u64) -> Result<u32, Error> {
         let fund = read_fund(&env)?;
         signer.require_auth();
         let signer_key = DataKey::Signatory(signer.clone());
@@ -582,7 +588,9 @@ impl AmanaFund {
         set_counter(
             &env,
             &reserved_key,
-            reserved.checked_sub(record.amount).ok_or(Error::InvalidAmount)?,
+            reserved
+                .checked_sub(record.amount)
+                .ok_or(Error::InvalidAmount)?,
         );
         let paid_key = DataKey::TotalPaid(record.asset.clone());
         let total_paid = get_counter(&env, &paid_key)
@@ -590,7 +598,12 @@ impl AmanaFund {
             .ok_or(Error::InvalidAmount)?;
         set_counter(&env, &paid_key, total_paid);
 
-        let dedupe = dedupe_key(&record.asset, &record.recipient, record.amount, &record.resolution_ref);
+        let dedupe = dedupe_key(
+            &record.asset,
+            &record.recipient,
+            record.amount,
+            &record.resolution_ref,
+        );
         env.storage().persistent().remove(&dedupe);
         bump_instance(&env);
 
@@ -640,9 +653,16 @@ impl AmanaFund {
         set_counter(
             &env,
             &reserved_key,
-            reserved.checked_sub(record.amount).ok_or(Error::InvalidAmount)?,
+            reserved
+                .checked_sub(record.amount)
+                .ok_or(Error::InvalidAmount)?,
         );
-        let dedupe = dedupe_key(&record.asset, &record.recipient, record.amount, &record.resolution_ref);
+        let dedupe = dedupe_key(
+            &record.asset,
+            &record.recipient,
+            record.amount,
+            &record.resolution_ref,
+        );
         env.storage().persistent().remove(&dedupe);
         bump_instance(&env);
 

@@ -1,8 +1,8 @@
 #![cfg(test)]
 
 use super::*;
-use soroban_sdk::testutils::{Address as _, Ledger as _, MockAuth, MockAuthInvoke};
-use soroban_sdk::{vec, IntoVal};
+use soroban_sdk::testutils::{Address as _, Ledger as _};
+use soroban_sdk::vec;
 
 /// 1 unit in base units (7 decimals — verified for Testnet USDC/EURC).
 const ONE: i128 = 10_000_000;
@@ -355,7 +355,9 @@ fn deposit_requires_depositor_authorization() {
     let st = setup();
     st.usdc_admin().mint(&st.admin, &USDC_DEPOSIT);
     st.env.mock_auths(&[]);
-    let res = st.client().try_deposit(&st.usdc_id, &st.admin, &USDC_DEPOSIT);
+    let res = st
+        .client()
+        .try_deposit(&st.usdc_id, &st.admin, &USDC_DEPOSIT);
     assert!(res.is_err(), "deposit without auth must fail");
     assert_eq!(st.usdc().balance(&st.contract_id), 0);
     st.env.mock_all_auths();
