@@ -10,7 +10,7 @@ rule is met, in the currency that was recorded.
 Amana runs on Stellar Testnet. Test USDC and EURC have no monetary value, and the fund,
 organisations and resolutions shown in the app are fictional demonstration data.
 
-**Live app:** [amana-weld.vercel.app](https://amana-weld.vercel.app/) | **Source:** [github.com/Fr3dy03/amana](https://github.com/Fr3dy03/amana)
+**Live app:** [amana-weld.vercel.app](https://amana-weld.vercel.app/) 
 
 **Jump to:** [Try Amana](#try-amana) | [On-chain deployment](#on-chain-deployment) |
 [Local development](#local-development) | [Documentation](#documentation)
