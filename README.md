@@ -7,8 +7,6 @@ Soroban smart contract. An administrator records payment requests, designated si
 them from their own wallets, and the contract releases funds only when the configured approval
 rule is met, in the currency that was recorded.
 
-![Amana overview page with separate USDC and EURC balances](docs/screenshots/amana-dashboard.png)
-
 Amana runs on Stellar Testnet. Test USDC and EURC have no monetary value, and the fund,
 organisations and resolutions shown in the app are fictional demonstration data.
 
@@ -89,26 +87,6 @@ flowchart LR
 7. **Verification.** Contract events rebuild the activity trail. The public record page shows
    balances, approvals and transaction hashes without a wallet, and `npm run e2e:verify`
    re-reads the chain and re-checks every recorded hash.
-
-## The application
-
-<table>
-<tr>
-<td width="50%"><img src="docs/screenshots/amana-fund-deposit.png" alt="Fund page showing the two approved currencies, balances and the deposit form" width="440"><br><sub>Fund: supported currencies, per-currency balances and deposits.</sub></td>
-<td width="50%"><img src="docs/screenshots/amana-new-request.png" alt="New request page, restricted to the administrator wallet" width="440"><br><sub>New request. The form opens for the configured administrator wallet.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/amana-request-pending.png" alt="Pending request with zero of two approvals and disabled actions" width="440"><br><sub>A pending request at 0 of 2 approvals. Payment actions stay disabled.</sub></td>
-<td><img src="docs/screenshots/amana-request-detail.png" alt="Executed 5 EURC request with per-signatory approval transactions" width="440"><br><sub>An executed 5.00 EURC payment, with each signatory and approval transaction.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/screenshots/amana-verify.png" alt="Public record page showing per-currency balances and invariants" width="440"><br><sub>Public record: balances, invariants and approvals, no wallet needed.</sub></td>
-<td><img src="docs/screenshots/amana-activity.png" alt="Activity page listing contract events with transaction links" width="440"><br><sub>Activity: the audit trail rebuilt from contract events, exportable as CSV.</sub></td>
-</tr>
-</table>
-
-More screenshots, including the landing page, fund setup and allocations, are in
-[`docs/screenshots`](docs/screenshots).
 
 ## Product capabilities
 

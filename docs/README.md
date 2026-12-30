@@ -69,9 +69,9 @@ This directory holds the canonical AMANA documentation. The root `README.md` is 
 
 ## Screenshots
 
-- [Landing](../README.md#the-application)
-- [Verify](../README.md#the-application)
+- [Landing](../README.md)
+- [Verify](../README.md)
 - [Docs overview](screenshots/docs-overview.png)
-- [Deposit](../README.md#the-application)
+- [Deposit](../README.md)
 
 The full screenshot list lives in the root `README.md`.
