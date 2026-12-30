@@ -225,7 +225,8 @@ redeemability or a peg for either asset, and recipients need a trustline to rece
 
 ## Try Amana
 
-Amana is not hosted publicly yet. It runs locally from this repository in two commands:
+Amana has no public URL yet. Run it locally in two commands, or import the repository on Vercel
+with the included `vercel.json` ([Deploying the web app](#deploying-the-web-app)):
 
 ```bash
 npm install
@@ -363,6 +364,19 @@ identities as signatories, 2-of-3, USDC and EURC). A `fund-setup.json` can be pr
 `/fund/setup` page in the app. No key, seed or `.env` file belongs in this repository; local keys
 live in the Stellar CLI store and in the git ignored `scripts/.state/`.
 
+### Deploying the web app
+
+The repository includes a root `vercel.json`, so a Vercel import needs no settings:
+
+1. In Vercel choose Add New, then Project, and import `Fr3dy03/amana`.
+2. Keep the root directory at the repository root and press Deploy. There are no environment
+   variables to set.
+
+Vercel runs `npm install`, then `npm run build` (the typed contract client first, then
+`apps/web`), serves `apps/web/dist`, and rewrites every path to `index.html` for the
+client-side router. Node 22.12 or newer is required; `.nvmrc` pins Node 24. Any static host works
+the same way: build with `npm run build`, serve `apps/web/dist`, and fall back to `index.html`.
+
 ## Repository structure
 
 ```text
@@ -435,8 +449,8 @@ Wasm tests), `frontend-ci.yml` (install, typecheck, build) and `documentation-ch
 
 **Limits of this prototype**
 
-- Stellar Testnet only. Test assets have no value. There is no mainnet deployment and no public
-  hosting yet.
+- Stellar Testnet only. Test assets have no value. There is no mainnet deployment. The web app
+  is ready for Vercel (root `vercel.json`); no public URL is attached yet.
 - One active fund per browser. The app reads the bundled deployment in `apps/web/src/config`,
   unless this browser deployed its own fund from `/fund/setup`. Signatories, the threshold and
   the approved currencies are fixed when a fund is created.

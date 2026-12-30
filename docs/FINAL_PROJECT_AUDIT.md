@@ -15,7 +15,7 @@ based on an unverified assumption.
 | Fund contract | `CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3` |
 | Fund ID / policy | `MBCF-DEMO-001` · admin + 3 signatories · threshold 2-of-3 |
 | Wasm | sha256 `3c06be88f4915dff3ea77f95baf718128812ccf5577a7ef01c8205866ab2e205` (19,596 bytes) |
-| App | runs locally at `http://127.0.0.1:5173` (no public hosting URL) |
+| App | runs locally at `http://127.0.0.1:5173`; root `vercel.json` included for a Vercel import (no public URL yet) |
 | Screenshots | `docs/screenshots/` (21 images) |
 
 ## 2. Status legend
@@ -125,7 +125,7 @@ Key transactions (all confirmed on Testnet, re-checked by `npm run e2e:verify`):
 | Desktop/tablet/mobile QA | **VERIFIED** | See P1-4. |
 | Submission pack | **VERIFIED** | `docs/HACKATHON_SUBMISSION.md` (description, links, evidence, 3-min script, submission fields). |
 | Public repository | **VERIFIED** | Published at https://github.com/Fr3dy03/amana (branch `main`). |
-| Public hosted app | **MISSING** | Not deployed. The app runs locally with `npm run dev` (README explains). A hosting URL can be added if the user wants to deploy the static build. |
+| Public hosted app | **READY** | Not deployed yet. A root `vercel.json` configures a zero-setting Vercel import: `npm install`, `npm run build`, output `apps/web/dist`, SPA rewrite to `index.html`. Locally the app runs with `npm run dev`. |
 | Demo video | **PARTIAL** | Script ready; recording not done (optional per DoraHacks). |
 
 ## 8. Counts and bundles
@@ -146,9 +146,9 @@ Key transactions (all confirmed on Testnet, re-checked by `npm run e2e:verify`):
 2. **Browser wallet flows** — deposit, create, approve, execute and cancel UI paths are implemented and compile, but no wallet extension was available in the preview browser. A judge with a Testnet wallet (xBull, Albedo, etc.) can test them; the same contract functions are proven on chain by the recorded transactions.
 3. **EURC scale** — the brief's 400 EURC deposit / 150 EURC payout was not possible: Circle's faucet dispenses 20 EURC per claim. The delivered demo deposits 10.4 EURC in total (0.4 pilot + 10 from the 20 EURC faucet claim) and pays 5.2 EURC (0.2 pilot + 5 main).
 4. **Unauthorized execution** — evidence is simulation refusal (`ThresholdNotMet`), unchanged state and Rust tests. No failed on-chain transaction exists.
-5. **Public hosting** — none; README gives local run instructions (`npm run dev`).
+5. **Public hosting** — not deployed yet; the repository ships a root `vercel.json` so importing it on Vercel needs no settings (README, Deploying the web app).
 6. **Demo video** — optional; script provided.
 
 ## 10. Verdict
 
-AMANA is complete and verifiable as a Stellar Testnet prototype. Every P0 item is either **VERIFIED** with on-chain or browser evidence, or **IMPLEMENTED** and clearly marked as not browser-verified (wallet signing UI). The open items outside the code are external: public hosting. EURC amounts are limited by Circle's faucet (20 EURC per claim).
+AMANA is complete and verifiable as a Stellar Testnet prototype. Every P0 item is either **VERIFIED** with on-chain or browser evidence, or **IMPLEMENTED** and clearly marked as not browser-verified (wallet signing UI). The only remaining external item is hosting: the repository ships a root `vercel.json` and reaches a live URL by importing it on Vercel. EURC amounts are limited by Circle's faucet (20 EURC per claim).

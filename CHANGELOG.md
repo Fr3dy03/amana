@@ -3,6 +3,11 @@
 All notable changes to AMANA are recorded here. The project has not cut tagged releases;
 the entries describe the Testnet prototype history.
 
+## Unreleased — Vercel deployment configuration (2026-12-30)
+
+- Added a root `vercel.json` (install, build, output `apps/web/dist`, SPA rewrite) so importing
+  the repository on Vercel needs no settings; documented in the README and the deployment guide.
+
 ## Unreleased — in-app deployment and browser wallet QA (2026-12-30)
 
 - Fund setup can now deploy and initialize a fund from the browser: the connected wallet signs

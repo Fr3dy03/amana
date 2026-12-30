@@ -80,6 +80,7 @@ Each decision: context → choice → why. Newest last.
 **Context:** No hosting credentials/CLIs in the environment (no gh/vercel/netlify).
 **Choice:** Provide `npm run dev`/`npm run preview` with zero configuration; contract + token addresses are public constants in config.
 **Why:** Rules allow run instructions; local SPA hits public Testnet RPC directly; nothing extra for a judge to provision.
+**Update (2026-12-30):** a root `vercel.json` now configures a Vercel import (install, build, output `apps/web/dist`, SPA rewrite) so the same static build can be hosted without code changes. The local run path stays the default until the import is performed.
 
 ## TD-17 — Closed expenditure-category vocabulary (on-chain enum)
 **Context:** The first draft stored `category` as free text; meaningless or inconsistent category strings would make allocation reporting (the per-category breakdown in the UI) unreliable.

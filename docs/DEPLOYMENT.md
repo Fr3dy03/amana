@@ -128,3 +128,16 @@ npm run build                      # typecheck + production bundle
 | EURC execute (5 EURC) | `32d798ad68630678977d22955b0d31ea2b5c08b18e63a6a922f80d08f64b61e2` |
 
 All trustline setup transactions are recorded in `deployments/testnet/deployment.json` and re-checked by `npm run e2e:verify`.
+
+## Hosting the web app (Vercel)
+
+The repository contains a root `vercel.json`. Importing https://github.com/Fr3dy03/amana on Vercel
+and pressing Deploy is enough (root directory stays at the repository root; no environment
+variables):
+
+- Install: `npm install` (npm workspaces)
+- Build: `npm run build` (builds `packages/contract-client`, then type-checks and bundles `apps/web`)
+- Output: `apps/web/dist`
+- Rewrite: every path to `/index.html` for the client-side router
+
+Any static host works with the same build output. Node 22.12 or newer is required (`.nvmrc` pins 24).
