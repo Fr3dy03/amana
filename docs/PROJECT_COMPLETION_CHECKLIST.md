@@ -51,7 +51,7 @@ Deadline: **29 Dec 2026, 20:00 UTC** (DoraHacks). Audit details: `docs/FINAL_PRO
 | # | Item | Status | Note |
 |---|---|---|---|
 | 33 | Public hosted URL | `[ ]` | App runs locally; no deployment was requested or configured |
-| 34 | Public repository remote | `[!]` | No remote configured; user must create a public repo and push |
+| 34 | Public repository remote | `[x]` | Published at https://github.com/Fr3dy03/amana (main) |
 | 35 | Browser-wallet end-to-end demo | `[!]` | No wallet extension in preview browser |
 | 36 | Scenario B at full size (400 EURC / 150 EURC payout) | `[!]` | Circle's faucet caps 20 EURC per claim; 10.4 EURC deposited / 5.2 EURC paid in two rounds |
 | 37 | Signer rotation / asset enable-disable | `[-]` | Policy fixed at initialization by design |
@@ -63,7 +63,7 @@ Deadline: **29 Dec 2026, 20:00 UTC** (DoraHacks). Audit details: `docs/FINAL_PRO
 
 | Blocker | Impact | Owner action |
 |---|---|---|
-| No git remote | Cannot submit a public repo link | Create a public repository, add remote, push `feat/amana-testnet-mvp` |
+| No git remote | Resolved | Published at https://github.com/Fr3dy03/amana |
 | EURC faucet limit (20 EURC per claim) | EURC scenario scaled to 10.4 deposited / 5.2 paid in two rounds; pilot tranche when the faucet was down | none (documented honestly) |
 | No wallet extension in test browser | Wallet-signed UI actions not browser-verified | optional: test with xBull/Albedo on Testnet |
 | Demo video optional | No video file | optional: record with the 3-minute script |
@@ -78,4 +78,4 @@ Deadline: **29 Dec 2026, 20:00 UTC** (DoraHacks). Audit details: `docs/FINAL_PRO
 - [x] `npm run e2e:verify` all checks passed
 - [x] Visual QA screenshots saved
 - [x] README, audit, checklist, submission pack written
-- [ ] Public repo pushed with URL added to the submission (user action)
+- [x] Public repo pushed and URL added to the submission

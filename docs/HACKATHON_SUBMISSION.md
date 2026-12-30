@@ -10,7 +10,7 @@ Event: Stellar Hacks: Full Orbit · Deadline: 29 Dec 2026, 20:00 UTC · Network:
 | Tagline | One fund. Multiple currencies. Accountable disbursements. |
 | Category | Community finance / treasury management on Stellar |
 | Network | Stellar Testnet |
-| Repository | Local workspace only — no public remote is configured yet (steps in `docs/DEPLOYMENT.md`) |
+| Repository | https://github.com/Fr3dy03/amana |
 | Live app | Run locally: `npm install && npm run dev` → `http://localhost:5173` (no public hosting) |
 | Public verification page | `http://localhost:5173/verify` (same app, wallet-free) |
 | Contract ID | `CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3` |
@@ -142,14 +142,13 @@ All 21 images live in `docs/screenshots/`; see the screenshot table in the root 
 - EURC amounts are scaled to Circle's faucet (20 EURC per claim): 10.4 EURC deposited (0.4 pilot + 10 faucet-funded) and 5.2 EURC paid (0.2 pilot + 5); the brief's 400 EURC / 150 EURC could not be funded.
 - Unauthorized execution is refused by Soroban simulation (`ThresholdNotMet`), so no failed
   on-chain transaction exists; evidence is the refusal, unchanged state and unit tests.
-- No public hosting and no git remote in this workspace. Add the public repository URL before
-  submitting.
+- No public hosting. The repository is published at https://github.com/Fr3dy03/amana.
 - Policy is fixed at initialization (no signer rotation, no asset changes without redeploy).
 - Allocation caps are display metadata; the contract enforces per-asset availability only.
 
 ## 12. Before you submit
 
-1. Create a public repository. Add it as `origin` and push `feat/amana-testnet-mvp`.
-2. Put the repo URL in this file (§1) and in the DoraHacks form.
+1. Repository: https://github.com/Fr3dy03/amana (branch `main`).
+2. The repo URL is already in this file (section 1); paste it in the DoraHacks form.
 3. Optional: record the demo video with the §8 script and upload it.
 4. Paste the description from §2–§5 and the contract ID from §7.

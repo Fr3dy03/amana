@@ -10,7 +10,7 @@
 ## 2. Get the code
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Fr3dy03/amana.git
 cd amana
 ```
 

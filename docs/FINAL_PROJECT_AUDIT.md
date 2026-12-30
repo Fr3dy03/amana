@@ -124,7 +124,7 @@ Key transactions (all confirmed on Testnet, re-checked by `npm run e2e:verify`):
 | README current | **VERIFIED** | See P0-14. |
 | Desktop/tablet/mobile QA | **VERIFIED** | See P1-4. |
 | Submission pack | **VERIFIED** | `docs/HACKATHON_SUBMISSION.md` (description, links, evidence, 3-min script, submission fields). |
-| Public repository | **BLOCKED** | No git remote is configured in this workspace. The user must create a public repository (for example GitHub) and push the branch. Do not invent a URL. |
+| Public repository | **VERIFIED** | Published at https://github.com/Fr3dy03/amana (branch `main`). |
 | Public hosted app | **MISSING** | Not deployed. The app runs locally with `npm run dev` (README explains). A hosting URL can be added if the user wants to deploy the static build. |
 | Demo video | **PARTIAL** | Script ready; recording not done (optional per DoraHacks). |
 
@@ -142,7 +142,7 @@ Key transactions (all confirmed on Testnet, re-checked by `npm run e2e:verify`):
 
 ## 9. Blocked, unverified and remaining user actions
 
-1. **Public repository** — no remote configured. Create a public repo, add it as `origin`, push `feat/amana-testnet-mvp`, then put the URL in the DoraHacks form and in `docs/HACKATHON_SUBMISSION.md`.
+1. **Public repository** — published at https://github.com/Fr3dy03/amana. Put the URL in the DoraHacks form.
 2. **Browser wallet flows** — deposit, create, approve, execute and cancel UI paths are implemented and compile, but no wallet extension was available in the preview browser. A judge with a Testnet wallet (xBull, Albedo, etc.) can test them; the same contract functions are proven on chain by the recorded transactions.
 3. **EURC scale** — the brief's 400 EURC deposit / 150 EURC payout was not possible: Circle's faucet dispenses 20 EURC per claim. The delivered demo deposits 10.4 EURC in total (0.4 pilot + 10 from the 20 EURC faucet claim) and pays 5.2 EURC (0.2 pilot + 5 main).
 4. **Unauthorized execution** — evidence is simulation refusal (`ThresholdNotMet`), unchanged state and Rust tests. No failed on-chain transaction exists.
@@ -151,4 +151,4 @@ Key transactions (all confirmed on Testnet, re-checked by `npm run e2e:verify`):
 
 ## 10. Verdict
 
-AMANA is complete and verifiable as a Stellar Testnet prototype. Every P0 item is either **VERIFIED** with on-chain or browser evidence, or **IMPLEMENTED** and clearly marked as not browser-verified (wallet signing UI). The open items outside the code are external: the public repository remote and public hosting. EURC amounts are limited by Circle's faucet (20 EURC per claim).
+AMANA is complete and verifiable as a Stellar Testnet prototype. Every P0 item is either **VERIFIED** with on-chain or browser evidence, or **IMPLEMENTED** and clearly marked as not browser-verified (wallet signing UI). The open items outside the code are external: public hosting. EURC amounts are limited by Circle's faucet (20 EURC per claim).

@@ -340,7 +340,7 @@ setup. Only if you want to build or test the contract: Rust with the `wasm32v1-n
 the Stellar CLI 30.x.
 
 ```bash
-git clone <repository-url> amana
+git clone https://github.com/Fr3dy03/amana.git amana
 cd amana
 npm install
 npm run dev        # http://localhost:5173
