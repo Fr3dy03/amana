@@ -1,0 +1,79 @@
+{
+  "startedAt": "2026-12-30T16:54:57.655Z",
+  "finishedAt": "2026-12-30T16:56:44.891Z",
+  "description": "Wallet-driven flows exercised in a real browser against Stellar Testnet. The Vite dev server was started with the local test signer module (dev only) using the disposable CLI keys; every transaction was signed in the browser page and submitted through Stellar RPC.",
+  "fundName": "Wallet Test Fund",
+  "fundId": "WALLET-TEST-FUND",
+  "contractId": "CCMSREMV7KETSROMUGAHDWME7CAIPUQZV5RPXZEUE5SQ5RGVYT56MWQ7",
+  "wasmSha256": "3c06be88f4915dff3ea77f95baf718128812ccf5577a7ef01c8205866ab2e205",
+  "uploadTxHash": "8e17c8da280e849ecc3b8631cd6e93bb1781dee6350744fad2801336e20cc85c",
+  "deployTxHash": "6db135b4bd641101da0755109beb6055faa2d647173fb201e694d576f368541c",
+  "initializeTxHash": "505108507dacc24ac0f9c09e95596954ff1be9dec77a7faa24bb899d60241ec0",
+  "accounts": {
+    "admin": "GDYRWIDBJAMPAJV6BB6CPUYKQJPIA7RZKABNH5H4DN2M6RLSVN7VAYAL",
+    "signatories": [
+      "GB35EQLRMVDKYMHSKR3I7BMYENEEIQZKSR5PXXGLMHICWH6SCB24HGZU",
+      "GAD6O7YQQJXGBRNLRHKGGRPATKNO3PNJWR5G6NAXWAQEGAGDKLZ6MJU2",
+      "GAHA5WJ5NESXG2XS7JJSZ2B7H6R7FCXPB3LPQWUWPDO2FUFSBWAEHMSF"
+    ],
+    "recipient": "GBKR6RP4P3R3Q3ZC5KUJVENY7XIK4OJQDV3HDFBFMNFS6FAG2BNOCOJL"
+  },
+  "deposit": {
+    "asset": "USDC",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "amount": "1",
+    "txHash": "6b8e924e2609c1c7a085dfbad9c32ff27ea8202ee3adba9b925957aecedff41f"
+  },
+  "requests": [
+    {
+      "id": 1,
+      "purpose": "Pump inspection",
+      "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "amount": "0.25",
+      "status": "Paid",
+      "txHashes": {
+        "create": "36bc44fbd187095209af7601f4c1590344d142e6e5e3c27974e19d14c2e7bdd3",
+        "approve1": "9b5c4d74a783ba0a34a85d626a47631cade7f71c18e144b4ab36669e7496f888",
+        "approve2": "5322cd71a89a5962726d121cc1f34838eb43eecf9730f6a54a98c8fbe09e576f",
+        "execute": "01970cab4d532c9479f4239d5f1ed7bf47ac9781b18a8860b514b2592d85ecce"
+      }
+    },
+    {
+      "id": 2,
+      "purpose": "Cancel flow check",
+      "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "amount": "0.25",
+      "status": "Cancelled",
+      "txHashes": {
+        "create": "faa8d0cae0a7dfb21a2931e1f2d4653d250bb316396a3a796c85a0d816036d39",
+        "cancel": "e8a1c2aef8402ceaeb97040b6c5a53d8e7fb0f61c39660e4a83963474227f074"
+      }
+    }
+  ],
+  "balances": [
+    {
+      "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "tokenBalance": "7500000",
+      "totalDeposited": "10000000",
+      "totalPaid": "2500000",
+      "reserved": "0"
+    },
+    {
+      "asset": "CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ",
+      "tokenBalance": "0",
+      "totalDeposited": "0",
+      "totalPaid": "0",
+      "reserved": "0"
+    }
+  ],
+  "txHashes": [
+    "505108507dacc24ac0f9c09e95596954ff1be9dec77a7faa24bb899d60241ec0",
+    "6b8e924e2609c1c7a085dfbad9c32ff27ea8202ee3adba9b925957aecedff41f",
+    "36bc44fbd187095209af7601f4c1590344d142e6e5e3c27974e19d14c2e7bdd3",
+    "faa8d0cae0a7dfb21a2931e1f2d4653d250bb316396a3a796c85a0d816036d39",
+    "e8a1c2aef8402ceaeb97040b6c5a53d8e7fb0f61c39660e4a83963474227f074",
+    "9b5c4d74a783ba0a34a85d626a47631cade7f71c18e144b4ab36669e7496f888",
+    "5322cd71a89a5962726d121cc1f34838eb43eecf9730f6a54a98c8fbe09e576f",
+    "01970cab4d532c9479f4239d5f1ed7bf47ac9781b18a8860b514b2592d85ecce"
+  ]
+}

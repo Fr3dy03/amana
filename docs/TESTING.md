@@ -39,3 +39,16 @@ Test strategy for the multi-stablecoin upgrade. Executed results are in `docs/MU
 ## 6. Exit criteria
 
 All contract and Wasm tests pass; typecheck and build pass; `e2e:verify` exits 0; recorded hashes confirmed on Testnet; limitations and any blocked items documented honestly.
+
+## 7. Browser wallet harness (`npm run e2e:wallet`)
+
+`scripts/wallet-e2e.mjs` starts the Vite dev server with `VITE_AMANA_LOCAL_SIGNER` set to the
+disposable CLI keys (admin, signatory 1, signatory 2 in turn), launches Chrome through
+`puppeteer-core` and drives the real interface: fill `/fund/setup`, deploy with the connected
+wallet, switch to the new fund, deposit 1 USDC, create a request, create and cancel another,
+approve from two separate signer sessions and execute the payment. It writes
+`deployments/testnet/wallet-run.json`; `npm run e2e:verify` re-checks every hash in it.
+
+The local signer is a dev-only Stellar Wallets Kit module: it exists only when the dev server is
+started with the environment variable set and cannot be enabled in `npm run build`. A third-party
+wallet extension was not connected in this environment.

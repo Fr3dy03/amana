@@ -20,7 +20,8 @@ import { Button } from "../ui/controls";
 import { useWallet } from "../../services/wallet";
 import { roleFor, useChainData } from "../../hooks/useChainData";
 import { shortAddr } from "../../services/format";
-import { FUND_META } from "../../services/config";
+import { ACTIVE_FUND_SHORT, IS_LOCAL_FUND } from "../../services/config";
+import { isDevSignerActive } from "../../services/devSigner";
 
 interface NavItem {
   label: string;
@@ -120,7 +121,9 @@ function WalletBlock() {
         <p className="font-mono text-[12px] text-[#202923] truncate">
           {shortAddr(wallet.address, 5)}
         </p>
-        <p className="text-[11.5px] text-[#4B544E] truncate">{roleLabel} · Testnet</p>
+        <p className="text-[11.5px] text-[#4B544E] truncate">
+          {isDevSignerActive() ? "Local test key (dev) · Testnet" : `${roleLabel} · Testnet`}
+        </p>
       </div>
       <button
         type="button"
@@ -182,7 +185,7 @@ export function AppShell({ title, breadcrumb, actions, children }: AppShellProps
         </div>
         <div className="px-3.5 py-2.5 bg-[#EDEAE0] border border-[#DDE8DF] rounded-[8px] space-y-0.5">
           <p className="text-[11px] font-medium text-[#4B544E]">Active fund</p>
-          <p className="text-[13px] font-semibold text-[#202923] truncate">{FUND_META.shortName}</p>
+          <p className="text-[13px] font-semibold text-[#202923] truncate">{ACTIVE_FUND_SHORT}</p>
         </div>
       </div>
 
@@ -261,6 +264,14 @@ export function AppShell({ title, breadcrumb, actions, children }: AppShellProps
             <span className="hidden sm:inline-block text-[12px] text-[#4B544E] whitespace-nowrap">
               Stellar Testnet
             </span>
+            {IS_LOCAL_FUND && (
+              <span
+                className="hidden sm:inline-block rounded-full border border-[#E9DCC2] bg-[#F7EFDF] px-2 py-0.5 text-[11px] font-semibold text-[#8A6428] whitespace-nowrap"
+                title="This browser is pointed at a fund you deployed from the app. Switch back on the Fund setup page."
+              >
+                Local fund
+              </span>
+            )}
             {actions}
           </div>
         </header>

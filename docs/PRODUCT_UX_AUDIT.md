@@ -23,7 +23,7 @@ Routes: `/` landing · `/dashboard` · `/fund` · `/allocations` · `/disburseme
 
 Live deployment: contract `CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3`,
 USDC + EURC (immutable allowlist), 2-of-3 signatories. State after the recorded run:
-**400.00 USDC** and **5.20 EURC** in the fund, 3 paid requests and 1 cancelled, 18 events, 28 verified transactions.
+**400.00 USDC** and **5.20 EURC** in the fund, 3 paid requests and 1 cancelled, 18 events, 28 verified transactions at that point (40 after the follow-up run in section 6).
 
 ---
 
@@ -148,8 +148,13 @@ input validation and accessibility labels. No functionality or financial disclos
   5 USDC) was created (`7d454ad9…cfe1680`), rendered as *Pending approval — 0 of 2 approvals* with
   disabled actions and reasons, then cancelled by the administrator (`8ad57e59…0938615`) and
   rendered as *Cancelled. Reserved funds released.*
-- `npm run e2e:verify` re-passed after the cancellation: invariants hold, 28 recorded hashes
+- `npm run e2e:verify` re-passed after the cancellation: invariants hold, all recorded hashes
   SUCCESS (the cancelled request's reservation returned to available USDC).
 - Desktop screenshots recaptured for dashboard, fund, fund setup, requests, request detail,
   activity and verification.
 
+## 6. Follow-up on the three remaining limitations (2026-12-30)
+
+1. **In-browser wallet signing.** Added a dev-only local signer module (`apps/web/src/services/devSigner.ts`, enabled only on the Vite dev server with `VITE_AMANA_LOCAL_SIGNER`) and a Chrome harness (`scripts/wallet-e2e.mjs`, `npm run e2e:wallet`). It drove the real UI end to end and signed every transaction inside the browser page through the Stellar Wallets Kit interface: deployed a fund in-app, deposited 1 USDC, created a request, cancelled another, approved from two separate signer sessions and executed the payment. Evidence: `deployments/testnet/wallet-run.json`, fund `CCMSREMV7KETSROMUGAHDWME7CAIPUQZV5RPXZEUE5SQ5RGVYT56MWQ7`. A third-party wallet extension was still not available in this environment.
+2. **Fund deployment from the app.** `/fund/setup` now deploys the fund contract from the connected wallet: Wasm upload, contract creation and initialization are signed in the browser, the wallet becomes the administrator, and the app switches to the new fund for this browser (with a switch back to the bundled demo fund). The Wasm is served from `apps/web/public/amana_fund.wasm` (copied by `npm run wasm:sync`). The CLI route and `fund-setup.json` export remain. The Wasm upload needed `signAndSend({ force: true })` in both the app and `deploy-testnet.mjs`, because Soroban simulation of an upload reports no write footprint and the SDK would otherwise treat it as a read call.
+3. **Request #4 recorded.** The cancelled UI-exercise request is now part of the manifests: `deployment.json` has a `demo.uiExercise` record (create and cancel hashes) and `e2e:verify` re-checks it together with the 10 wallet-run hashes, so `verification.json` holds 40 verified transactions.

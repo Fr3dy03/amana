@@ -140,6 +140,16 @@
         "approve2": "779324173a47ebf622791f5cd5ad7b255c8b22dafdf4d2b60f2ae4f7d44c9d65",
         "execute": "b21144857176b39d34a630d3db986c89251da1555e04facbd7f239cee105dc85"
       }
+    },
+    "uiExercise": {
+      "requestId": 4,
+      "amount": "5",
+      "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "resolutionRef": "MBCF-RES-005",
+      "purpose": "Borehole valve inspection",
+      "note": "Request #4 was created and then cancelled by the administrator to exercise the pending and cancel states in the interface. Its reservation was released.",
+      "createTxHash": "7d454ad97c3f6291e7dff872d9b460f5c5dc069440f4cce8aa0406c58cfe1680",
+      "cancelTxHash": "8ad57e59ff6f3d1831b027c580024ed9e9154a19f0f23ed6d9188a3ac0938615"
     }
   }
 }

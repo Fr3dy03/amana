@@ -38,6 +38,15 @@ admin `amana-admin`, **assets = [USDC SAC `CBIELTK6â€¦DAMA`, EURC SAC `CCUUDM43â
 
 The current live deployment: contract `CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3`, wasm sha256 `3c06be88f4915dff3ea77f95baf718128812ccf5577a7ef01c8205866ab2e205` (19,596 bytes).
 
+### Deploying from the app (no CLI keys)
+
+`/fund/setup` deploys the same contract without Stellar CLI keys. Connect a Testnet wallet that
+holds XLM for fees, fill in the fund name, signatories, threshold and currencies, and press
+**Deploy with the connected wallet**. The wallet signs three transactions (upload Wasm, create
+contract, initialize) and becomes the administrator; the app then switches to the new fund for
+this browser and offers a download of a matching `deployment.json`. In-app deployment needs the
+built Wasm in `apps/web/public`: run `npm run wasm:sync` after `npm run contract:build`.
+
 ## 4. Seed the demo fund (600 USDC + 10 EURC)
 
 ```bash

@@ -32,7 +32,7 @@ import { formatDateTime } from "../services/format";
 import { assetForSac, formatAssetAmount } from "../services/assets";
 import { categoryLabelByCode } from "../services/categories";
 import { actorLabel } from "../services/describe";
-import { FUND_META, POLICY } from "../services/config";
+import { FUND_META, IS_LOCAL_FUND, POLICY } from "../services/config";
 
 type ActionKind = "approve" | "execute" | "cancel";
 
@@ -309,9 +309,10 @@ export function DisbursementDetailPage() {
                 {(fund?.signatories ?? []).map((addr, i) => {
                   const approved = approvers?.includes(addr) ?? false;
                   const ev = eventFor("disbursement_approved", addr);
-                  const label =
-                    (FUND_META.signatoryLabels as Record<string, string>)[`signatory${i + 1}`] ??
-                    `Signatory ${i + 1}`;
+                  const label = IS_LOCAL_FUND
+                    ? `Signatory ${String.fromCharCode(65 + i)}`
+                    : ((FUND_META.signatoryLabels as Record<string, string>)[`signatory${i + 1}`] ??
+                      `Signatory ${i + 1}`);
                   return (
                     <li key={addr} className="py-3 flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0">

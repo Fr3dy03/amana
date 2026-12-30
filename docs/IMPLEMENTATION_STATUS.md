@@ -35,7 +35,7 @@ Status of each part of the system as of 2026-12-29. Nothing here exceeds what is
 
 ## 6. Deployment artifacts
 
-- `deployments/testnet/deployment.json`, `deployments/testnet/verification.json` (28 transaction records, rewritten by `npm run e2e:verify`).
+- `deployments/testnet/deployment.json`, `deployments/testnet/verification.json` (40 transaction records, rewritten by `npm run e2e:verify`).
 - Demo recorded on Testnet: USDC 600 deposited / 200 paid; EURC 10.4 deposited / 5.2 paid (0.4 / 0.2 pilot + 10 / 5 faucet-funded).
 
 ## 7. Documentation

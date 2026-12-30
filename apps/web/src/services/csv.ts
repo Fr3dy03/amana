@@ -1,6 +1,6 @@
 import type { Disbursement } from "@amana/contract-client";
 import type { AuditEvent } from "./events";
-import { CATEGORY_LABELS, FUND_META } from "./config";
+import { ACTIVE_FUND_SHORT, CATEGORY_LABELS } from "./config";
 import { explorerTx } from "./format";
 import { assetForSac, formatAssetAmount } from "./assets";
 
@@ -127,6 +127,6 @@ export function downloadTextFile(filename: string, content: string, mime: string
 
 export function auditCsvFilename(): string {
   const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-  const fund = FUND_META.shortName.replace(/[^A-Za-z0-9]+/g, "-").toLowerCase();
+  const fund = ACTIVE_FUND_SHORT.replace(/[^A-Za-z0-9]+/g, "-").toLowerCase();
   return `amana-audit-${fund}-${stamp}.csv`;
 }

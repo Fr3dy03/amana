@@ -20,7 +20,7 @@ import { describeAuditEvent, shortDateTime } from "../services/describe";
 import { formatDateTime } from "../services/format";
 import { assetForSac, formatAssetAmount, formatAssetWithCode } from "../services/assets";
 import { categoryLabelByCode } from "../services/categories";
-import { FUND_META, POLICY } from "../services/config";
+import { ACTIVE_FUND_NAME, POLICY } from "../services/config";
 
 export function DashboardPage() {
   const { fund, stats, disbursements, events, error, lastLoadedAt } = useChainData();
@@ -81,7 +81,7 @@ const recent = [...events].reverse().slice(0, 5);
               Overview
             </h1>
             <p className="text-[14.5px] text-[#4B544E]">
-              {FUND_META.fundName}
+              {ACTIVE_FUND_NAME}
             </p>
           </div>
           <Link

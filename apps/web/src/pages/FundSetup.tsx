@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { StrKey } from "@stellar/stellar-sdk";
-import { CheckCircle2, Download } from "lucide-react";
+import { CheckCircle2, Download, Rocket } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
 import { TestnetNotice } from "../components/ui/data";
 import {
@@ -13,9 +13,21 @@ import {
 } from "../components/ui/controls";
 import { useChainData } from "../hooks/useChainData";
 import { useWallet } from "../services/wallet";
-import { shortAddr } from "../services/format";
+import { explorerContract, explorerTx, shortAddr } from "../services/format";
 import { ASSET_LIST, assetForSac } from "../services/assets";
-import { FUND_META, POLICY } from "../services/config";
+import {
+  ACTIVE_FUND_NAME,
+  CONTRACT_ID,
+  EXPLORER_BASE,
+  FUND_META,
+  HORIZON_URL,
+  IS_LOCAL_FUND,
+  NETWORK_PASSPHRASE,
+  POLICY,
+  RPC_URL,
+} from "../services/config";
+import { deployFund, type DeployProgress, type DeployResult } from "../services/deployFund";
+import { clearActiveFundOverride, writeActiveFundOverride } from "../services/activeFund";
 
 function slugifyFundId(name: string): string {
   const upper = name
@@ -33,6 +45,7 @@ export function FundSetupPage() {
   const signatories = fund?.signatories ?? [];
 
   function signatoryLabel(index: number): string {
+    if (IS_LOCAL_FUND) return `Signatory ${String.fromCharCode(65 + index)}`;
     return (
       (FUND_META.signatoryLabels as Record<string, string>)[`signatory${index + 1}`] ??
       `Signatory ${index + 1}`
@@ -51,6 +64,10 @@ export function FundSetupPage() {
   const [assets, setAssets] = useState<string[]>(["USDC", "EURC"]);
   const [adminIdentity, setAdminIdentity] = useState("amana-admin");
   const [generated, setGenerated] = useState(false);
+  const [deploying, setDeploying] = useState(false);
+  const [deploySteps, setDeploySteps] = useState<string[]>([]);
+  const [deployError, setDeployError] = useState<string | null>(null);
+  const [deployResult, setDeployResult] = useState<DeployResult | null>(null);
 
   const effectiveFundId = fundIdTouched ? fundId : slugifyFundId(fundName);
   const signerList = useMemo(
@@ -132,6 +149,103 @@ export function FundSetupPage() {
     "node scripts/sync-deployment.mjs && npm run build",
   ].join("\n");
 
+  function downloadDeploymentFile() {
+    if (!deployResult) return;
+    const manifest = {
+      network: "testnet",
+      networkPassphrase: NETWORK_PASSPHRASE,
+      rpcUrl: RPC_URL,
+      horizonUrl: HORIZON_URL,
+      explorerBase: EXPLORER_BASE,
+      deployedAt: new Date().toISOString(),
+      contractId: deployResult.contractId,
+      fundId: effectiveFundId.trim(),
+      fundName: fundName.trim(),
+      wasmSha256: deployResult.wasmSha256,
+      wasmSizeBytes: deployResult.wasmSizeBytes,
+      uploadWasmTxHash: deployResult.uploadTxHash,
+      deployTxHash: deployResult.deployTxHash,
+      initializeTxHash: deployResult.initializeTxHash,
+      assets: ASSET_LIST.filter((a) => assets.includes(a.code)).map((a) => ({
+        ...a,
+        network: "testnet",
+        enabled: true,
+      })),
+      accounts: { admin: deployResult.admin, signatories: signerList },
+      policy: {
+        threshold: thresholdValue,
+        signatories: signerList.length,
+        note: "Configured from the fund setup page in the app.",
+        signerRotation: "Fixed at initialize (a new fund means a new deployment).",
+        assetPolicy: "Immutable allowlist fixed at initialize.",
+      },
+      links: {
+        contract: explorerContract(deployResult.contractId),
+        uploadWasmTx: explorerTx(deployResult.uploadTxHash),
+        deployTx: explorerTx(deployResult.deployTxHash),
+        initializeTx: explorerTx(deployResult.initializeTxHash),
+      },
+    };
+    const blob = new Blob([`${JSON.stringify(manifest, null, 2)}\n`], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "deployment.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  async function deployWithWallet() {
+    if (!valid || !wallet.address || deploying) return;
+    setDeploying(true);
+    setDeployError(null);
+    setDeployResult(null);
+    setDeploySteps([]);
+    try {
+      const result = await deployFund(
+        {
+          wallet,
+          fundId: effectiveFundId.trim(),
+          fundName: fundName.trim(),
+          threshold: thresholdValue,
+          signatories: signerList,
+          assetCodes: assets,
+        },
+        (p: DeployProgress) => {
+          setDeploySteps((prev) =>
+            prev[prev.length - 1] === p.message ? prev : [...prev, p.message],
+          );
+        },
+      );
+      setDeployResult(result);
+    } catch (err) {
+      setDeployError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setDeploying(false);
+    }
+  }
+
+  function useLocalFund() {
+    if (!deployResult) return;
+    writeActiveFundOverride({
+      contractId: deployResult.contractId,
+      fundId: effectiveFundId.trim(),
+      fundName: fundName.trim(),
+      deployedAt: new Date().toISOString(),
+      deployedBy: deployResult.admin,
+    });
+    window.location.assign("/dashboard");
+  }
+
+  function switchBackToDemo() {
+    clearActiveFundOverride();
+    window.location.assign("/fund/setup");
+  }
+
   return (
     <AppShell
       title="Fund setup"
@@ -156,6 +270,18 @@ export function FundSetupPage() {
 
         <TestnetNotice compact />
 
+        {IS_LOCAL_FUND && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E9DCC2] bg-[#F7EFDF]/70 px-4 py-3 text-[13px] text-[#8A6428]">
+            <span>
+              This browser is using a fund deployed locally{" "}
+              <span className="font-mono text-[12px]">{shortAddr(CONTRACT_ID, 5)}</span>.
+            </span>
+            <Button variant="secondary" size="sm" onClick={switchBackToDemo}>
+              Switch back to the bundled demo fund
+            </Button>
+          </div>
+        )}
+
         <section className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E3D6] pb-3">
             <h2 className="text-[17px] font-semibold text-[#202923]">
@@ -171,7 +297,7 @@ export function FundSetupPage() {
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-[13.5px]">
             <div>
               <dt className="text-[12px] text-[#66706A]">Fund name</dt>
-              <dd className="mt-0.5 font-medium text-[#202923]">{FUND_META.fundName}</dd>
+              <dd className="mt-0.5 font-medium text-[#202923]">{ACTIVE_FUND_NAME}</dd>
             </div>
             <div>
               <dt className="text-[12px] text-[#66706A]">Approval rule</dt>
@@ -182,7 +308,7 @@ export function FundSetupPage() {
             <div>
               <dt className="text-[12px] text-[#66706A]">Administrator</dt>
               <dd className="mt-0.5 text-[#202923]">
-                {FUND_META.adminLabel}{" "}
+                {IS_LOCAL_FUND ? "Administrator" : FUND_META.adminLabel}{" "}
                 {fund && (
                   <span className="font-mono text-[12px] text-[#66706A]">
                     {shortAddr(fund.admin, 4)}
@@ -221,8 +347,8 @@ export function FundSetupPage() {
           <div className="border-b border-[#E7E3D6] pb-3 space-y-1">
             <h2 className="text-[17px] font-semibold text-[#202923]">Set up a new fund</h2>
             <p className="max-w-2xl text-[13px] leading-[1.6] text-[#4B544E]">
-              A new fund is a new contract. Fill in the details, download the setup file and run the
-              commands it prints. Only the administrator key signs.
+              A new fund is a new contract. Fill in the details and deploy it with your connected
+              wallet, or take the setup file to the Stellar CLI.
             </p>
           </div>
 
@@ -398,9 +524,73 @@ export function FundSetupPage() {
                     ))}
                   </ul>
                 )}
-                <Button className="w-full" onClick={downloadSetup} disabled={!valid}>
+                <Button
+                  className="w-full"
+                  onClick={() => void deployWithWallet()}
+                  disabled={!valid || !wallet.address || deploying}
+                  busy={deploying}
+                >
+                  <Rocket className="w-4 h-4" aria-hidden="true" />
+                  Deploy with the connected wallet
+                </Button>
+                <p className="text-[12px] leading-[1.5] text-[#66706A]">
+                  {wallet.address
+                    ? `Your wallet (${shortAddr(wallet.address, 4)}) pays the fees, signs three transactions and becomes the fund administrator.`
+                    : "Connect a wallet to deploy from this page. The connected wallet becomes the administrator."}
+                </p>
+                {deploySteps.length > 0 && (
+                  <ul className="space-y-1 rounded-[6px] border border-[#DDE8DF] bg-[#FDFCFA] px-3.5 py-2.5 text-[12px] text-[#4B544E]">
+                    {deploySteps.map((step) => (
+                      <li key={step}>• {step}</li>
+                    ))}
+                  </ul>
+                )}
+                {deployError && (
+                  <p
+                    role="alert"
+                    className="rounded-[6px] border border-[#E9DCC2] bg-[#F7EFDF] px-3.5 py-2.5 text-[12.5px] text-[#8A6428]"
+                  >
+                    Deployment not completed: {deployError}
+                  </p>
+                )}
+                {deployResult && (
+                  <div
+                    id="deploy-result"
+                    className="space-y-2 rounded-[8px] border border-[#C9D9CC] bg-[#DDE8DF]/70 px-3.5 py-3 text-[12.5px] text-[#153D32]"
+                  >
+                    <p className="font-semibold">Fund deployed</p>
+                    <p className="break-all font-mono text-[11.5px]">{deployResult.contractId}</p>
+                    <p className="break-all font-mono text-[11px] leading-[1.7] text-[#3A453F]">
+                      upload {deployResult.uploadTxHash}
+                      <br />
+                      deploy {deployResult.deployTxHash}
+                      <br />
+                      initialize {deployResult.initializeTxHash}
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <Button size="sm" onClick={useLocalFund}>
+                        Use this fund now
+                      </Button>
+                      <Button size="sm" variant="secondary" onClick={downloadDeploymentFile}>
+                        Download deployment.json
+                      </Button>
+                    </div>
+                    <p className="text-[11.5px] leading-[1.5] text-[#3A453F]">
+                      &ldquo;Use this fund now&rdquo; switches this browser to the new fund. To make
+                      it the default for a build, save the file as
+                      deployments/testnet/deployment.json and run: node scripts/sync-deployment.mjs
+                      &amp;&amp; npm run build
+                    </p>
+                  </div>
+                )}
+                <Button
+                  className="w-full"
+                  variant="secondary"
+                  onClick={downloadSetup}
+                  disabled={!valid}
+                >
                   <Download className="w-4 h-4" aria-hidden="true" />
-                  Download fund-setup.json
+                  Download fund-setup.json for the CLI
                 </Button>
                 {generated && (
                   <p className="flex items-start gap-2 text-[12.5px] leading-[1.5] text-[#27664F]">
@@ -414,7 +604,7 @@ export function FundSetupPage() {
               <div className="rounded-[10px] border border-[#DDE8DF] bg-[#F7F6F0] p-4 sm:p-5 space-y-2">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#66706A]">
-                    Launch commands
+                    Stellar CLI commands
                   </p>
                   <CopyButton text={deployCommands} label="Copy commands" />
                 </div>

@@ -135,9 +135,11 @@ actors. The activity page rebuilds the history from them and exports CSV. The pu
 (`/verify`) shows balances, the accounting invariants and each approval with its transaction hash
 without connecting a wallet.
 
-**Fund setup.** The `/fund/setup` page shows the live configuration in plain language and turns a
-new fund's details (name, administrator key, signatories, threshold, currencies) into a validated
-`fund-setup.json` with the command that deploys it.
+**Fund setup and in-app deployment.** The `/fund/setup` page shows the live configuration in plain
+language. For a new fund, it turns the details (name, signatories, threshold, currencies) into a
+contract: the connected wallet signs the Wasm upload, contract creation and initialization, pays
+the fees and becomes the administrator. The page also exports a `fund-setup.json` for the Stellar
+CLI and can switch the browser back to the bundled demo fund.
 
 ## Why Stellar
 
@@ -277,10 +279,11 @@ xBull, Albedo, LOBSTR, Hana and Rabet through Stellar Wallets Kit v2.
 
 The demo fund's administrator and signatory keys are disposable Testnet keys held by the
 operator and are not published. The recorded requests are already settled (three paid, one
-cancelled), so the demo fund currently has nothing pending. To walk through the full flow with
-your own wallets, deploy your own fund: the `/fund/setup` page builds a validated
-`fund-setup.json` and prints the commands, and [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) explains
-each step. Use three of your own wallets as signatories.
+cancelled), so the demo fund currently has nothing pending. To run the whole flow with your own
+keys, deploy your own fund from `/fund/setup`: connect a Testnet wallet, enter the fund name, three
+signatory addresses and the threshold, and press Deploy with the connected wallet. The wallet
+signs three transactions and becomes the administrator. The new fund then opens in the app, ready
+for a deposit, a request from the administrator wallet, two signatory approvals and a payment.
 
 ## On-chain deployment
 
@@ -310,8 +313,9 @@ A few reference transactions:
 | Request #3 executed, Community Equipment | 5 EURC | [`32d798ad…`](https://stellar.expert/explorer/testnet/tx/32d798ad68630678977d22955b0d31ea2b5c08b18e63a6a922f80d08f64b61e2) |
 | Request #4 cancelled, reservation released | 5 USDC | [`8ad57e59…`](https://stellar.expert/explorer/testnet/tx/8ad57e59ff6f3d1831b027c580024ed9e9154a19f0f23ed6d9188a3ac0938615) |
 
-Each payment also has two approval transactions, one from each signatory. The full set of 28
-recorded transactions is in
+Each payment also has two approval transactions, one from each signatory. Every recorded
+transaction (40 in total: the deployment and demo run, the cancelled request #4, and the browser
+wallet run described below) is in
 [`deployments/testnet/verification.json`](deployments/testnet/verification.json); the step by
 step tables are in [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md). Addresses, hashes and accounts are
 in [`deployments/testnet/deployment.json`](deployments/testnet/deployment.json).
@@ -326,7 +330,8 @@ It reads the fund configuration, the asset allowlist and each asset's `symbol`, 
 `name` from the Stellar Asset Contracts; checks the accounting invariants per currency
 (`available = balance - reserved`, reserved equals the sum of pending requests, paid equals the
 sum of paid requests); re-fetches every recorded transaction hash from Stellar RPC and confirms
-`SUCCESS`; and rewrites `verification.json` with the result. Latest run: ALL CHECKS PASSED.
+`SUCCESS` (40 recorded: the demo fund, the cancelled request #4, and the browser wallet run);
+and rewrites `verification.json` with the result. Latest run: ALL CHECKS PASSED.
 
 ## Local development
 
@@ -358,6 +363,7 @@ npm run docs:check     # Markdown links, anchors, images and Mermaid fences
 ```bash
 rustup target add wasm32v1-none
 npm run contract:build
+npm run wasm:sync            # copy the built Wasm into apps/web/public for in-app deployment
 npm run contract:test        # 23 Rust unit tests
 npm run contract:test:wasm   # 2 Wasm integration tests (needs the build above first)
 ```
@@ -407,16 +413,22 @@ docs/                     Documentation set, diagrams, ADRs, screenshots
 - `npm run typecheck` and `npm run build`: strict TypeScript and the production bundle.
 - `npm run docs:check`: links, anchors, images and code fences across 57 Markdown files.
 - `npm run e2e:verify`: the read-only on-chain verifier described above.
+- `npm run e2e:wallet`: a browser harness (Chrome through `puppeteer-core`, installed locally
+  with `npm install --no-save puppeteer-core`) that starts the dev server with a dev-only local
+  signer and drives the wallet flows in the real UI: in-app deployment, deposit, request, cancel,
+  two signatory approvals and execution. It writes `deployments/testnet/wallet-run.json`.
 
 **Exercised on Testnet during development** (evidence, not part of the automated suite): contract
 deployment and initialization; deposits of 600 USDC and 10.4 EURC; three payments across both
 currencies; a below-threshold execution refused at simulation; a cross-currency request refused
 because USDC cannot cover an EURC liability; cancellation of an unapproved request; and a full
-`e2e:verify` pass after each change.
+`e2e:verify` pass after each change. A separate browser run recorded in
+`deployments/testnet/wallet-run.json` deployed a fresh fund in-app and walked deposit, request,
+cancel, two separate signer approvals and execution through the UI.
 
-**Not covered.** In-browser wallet signing was not driven with a wallet extension in this
-environment. The recorded run used the same generated client with Node signer keys. There is no
-frontend unit test or browser end-to-end suite in the repository.
+**Not covered.** A third-party wallet extension was not connected in this environment. The
+browser harness signs with a dev-only local signer module that implements the same Stellar Wallets
+Kit interface the extensions use. There is no frontend unit test suite.
 
 CI workflows live in `.github/workflows`: `contract-ci.yml` (fmt, clippy, Wasm build, unit and
 Wasm tests), `frontend-ci.yml` (install, typecheck, build) and `documentation-check.yml`
@@ -434,22 +446,22 @@ Wasm tests), `frontend-ci.yml` (install, typecheck, build) and `documentation-ch
   cannot cover an EURC liability; unapproved assets, duplicate approvals and replay rejected by
   the contract tests.
 - The app reads live chain state, the public record works without a wallet, and `npm run
-  e2e:verify` passes against the 28 recorded transactions.
+  e2e:verify` passes against the 40 recorded transactions.
 
-**Implemented, not exercised with a browser wallet here**
+**Exercised in a real browser, with a dev-only local signer**
 
-- In-page deposit, request, approve, execute and cancel flows use the generated client and
-  Stellar Wallets Kit v2 signing. The recorded run used the same contract calls with Node signer
-  keys from the Stellar CLI store, so the contract side is proven while the wallet extension
-  interaction in a browser was not tested in this environment.
+- In-page deployment, deposit, request, approve, execute and cancel were run end to end in Chrome
+  by `scripts/wallet-e2e.mjs` and signed in the page through the Stellar Wallets Kit interface.
+  The evidence is `deployments/testnet/wallet-run.json` and every hash is re-checked by
+  `e2e:verify`. A third-party wallet extension was not available in this environment.
 
 **Limits of this prototype**
 
 - Stellar Testnet only. Test assets have no value. There is no mainnet deployment and no public
   hosting yet.
-- One fund per contract deployment. The app reads the deployment configured in
-  `apps/web/src/config`. Changing signatories, the threshold or the approved currencies means a
-  new fund.
+- One active fund per browser. The app reads the bundled deployment in `apps/web/src/config`,
+  unless this browser deployed its own fund from `/fund/setup`. Signatories, the threshold and
+  the approved currencies are fixed when a fund is created.
 - Category budgets exist as display metadata and one planning screen. The contract enforces
   per-currency availability, not category caps.
 - No currency conversion, exchange rates or combined totals, by design.

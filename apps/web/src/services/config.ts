@@ -1,13 +1,19 @@
 import deployment from "../config/deployment.json";
 import fundConfig from "../config/fund.config.json";
+import { readActiveFundOverride } from "./activeFund";
 
 /**
  * Public deployment configuration for the AMANA Testnet prototype.
  * Everything here is public information (contract + asset addresses, tx hashes,
  * public account addresses). No secrets exist anywhere in the web app.
+ *
+ * If a fund was deployed locally from this browser (Fund setup page), the override
+ * in localStorage is used instead of the bundled demo deployment.
  */
-export const CONTRACT_ID: string = deployment.contractId;
-export const FUND_ID_ONCHAIN: string = deployment.fundId;
+const localOverride = readActiveFundOverride();
+
+export const CONTRACT_ID: string = localOverride?.contractId ?? deployment.contractId;
+export const FUND_ID_ONCHAIN: string = localOverride?.fundId || deployment.fundId;
 export const NETWORK_NAME: string = deployment.network;
 export const NETWORK_PASSPHRASE: string = deployment.networkPassphrase;
 export const RPC_URL: string = deployment.rpcUrl;
@@ -40,6 +46,16 @@ export const DEMO_FUNDING: DemoFunding =
 
 /** Off-chain display metadata only (never used to authorise anything). */
 export const FUND_META = fundConfig;
+
+/**
+ * True when this browser is pointed at a fund deployed locally from the app
+ * instead of the bundled demo deployment. Pages hide demo-only metadata such as
+ * the budget plan and recorded demo funding rows in that case.
+ */
+export const IS_LOCAL_FUND: boolean = localOverride !== null;
+export const ACTIVE_FUND_NAME: string = localOverride?.fundName || FUND_META.fundName;
+export const ACTIVE_FUND_SHORT: string = localOverride?.fundName || FUND_META.shortName;
+export const ACTIVE_FUND_DEPLOYED_AT: string = localOverride?.deployedAt || DEPLOYED_AT;
 
 /** Display labels for on-chain categories. The enum itself lives on-chain. */
 export const CATEGORY_LABELS: Record<string, string> = {

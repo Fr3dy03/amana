@@ -3,7 +3,7 @@ import { TestnetNotice } from "../components/ui/data";
 import { useChainData, statsForAsset } from "../hooks/useChainData";
 import { assetByCode, assetForSac, formatAssetAmount, parsePlanAmountUsdc } from "../services/assets";
 import { categoryLabelByCode } from "../services/categories";
-import { FUND_META } from "../services/config";
+import { FUND_META, IS_LOCAL_FUND } from "../services/config";
 
 const COLORS = ["#27664F", "#202923", "#27664F", "#6F7A74", "#3D4640", "#E3E6DC"] as const;
 
@@ -14,7 +14,7 @@ export function AllocationsPage() {
   const usdcStats = usdcSac ? statsForAsset(stats, usdcSac) : null;
   const fmt = (v: bigint) => (usdcAsset ? formatAssetAmount(usdcAsset, v) : v.toString());
 
-  const rows = FUND_META.allocations.map((a, i) => {
+  const rows = (IS_LOCAL_FUND ? [] : FUND_META.allocations).map((a, i) => {
     const parsed = parsePlanAmountUsdc(a.assignedUsdc);
     const assigned = parsed.ok ? parsed.value : 0n;
     let spent = 0n;
@@ -43,6 +43,17 @@ export function AllocationsPage() {
     }),
     { assigned: 0n, spent: 0n, reserved: 0n },
   );
+
+  if (IS_LOCAL_FUND) {
+    return (
+      <AppShell title="Allocations">
+        <div className="max-w-xl rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 text-[13.5px] leading-[1.6] text-[#4B544E]">
+          No budget plan is defined for the locally deployed fund in this browser. The demo
+          budget plan belongs to the bundled Maji Bora demonstration fund.
+        </div>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell title="Allocations">

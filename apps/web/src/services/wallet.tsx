@@ -16,12 +16,15 @@ import { RabetModule } from "@creit.tech/stellar-wallets-kit/modules/rabet";
 import { VarialModule } from "@creit.tech/stellar-wallets-kit/modules/varial";
 import { xBullModule } from "@creit.tech/stellar-wallets-kit/modules/xbull";
 import { NETWORK_PASSPHRASE } from "./config";
+import { DEV_SIGNER_ID, DevLocalSignerModule, getDevSignerSecret } from "./devSigner";
 
 let kitInitialized = false;
 function ensureKit(): void {
   if (kitInitialized) return;
+  const devSecret = getDevSignerSecret();
   StellarWalletsKit.init({
     modules: [
+      ...(devSecret ? [new DevLocalSignerModule(devSecret)] : []),
       new VarialModule(),
       new xBullModule(),
       new AlbedoModule(),
@@ -82,7 +85,15 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     ensureKit();
     setState((s) => ({ ...s, connecting: true, error: null }));
     try {
-      const { address } = await StellarWalletsKit.authModal();
+      // Dev-server only (QA harness): when a local test key is configured, select the
+      // local signer module directly instead of opening the wallet picker.
+      let address: string;
+      if (getDevSignerSecret()) {
+        StellarWalletsKit.setWallet(DEV_SIGNER_ID);
+        ({ address } = await StellarWalletsKit.fetchAddress());
+      } else {
+        ({ address } = await StellarWalletsKit.authModal());
+      }
       setState((s) => ({ ...s, address, connecting: false }));
       await checkNetwork();
     } catch (err) {

@@ -17,11 +17,13 @@
     "typecheck": "npm run typecheck --workspace apps/web",
     "sync:deployment": "node scripts/sync-deployment.mjs",
     "contract:build": "cd contracts/amana_fund && stellar contract build",
+    "wasm:sync": "node scripts/sync-wasm.mjs",
     "contract:test": "cd contracts/amana_fund && cargo test",
     "contract:test:wasm": "cd contracts/amana_fund && cargo test --features wasm-tests",
     "e2e:verify": "node scripts/verify.mjs",
     "e2e:demo": "node scripts/demo-scenario.mjs",
-    "docs:check": "node scripts/check-docs.mjs"
+    "docs:check": "node scripts/check-docs.mjs",
+    "e2e:wallet": "node scripts/wallet-e2e.mjs"
   },
   "engines": {
     "node": ">=22.12"

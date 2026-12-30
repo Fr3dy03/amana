@@ -106,6 +106,7 @@ export const WASM_PATH = join(
 );
 export const DEPLOYMENT_PATH = join(ROOT, "deployments", "testnet", "deployment.json");
 export const DEMO_RUN_PATH = join(ROOT, "deployments", "testnet", "demo-run.json");
+export const WALLET_RUN_PATH = join(ROOT, "deployments", "testnet", "wallet-run.json");
 export const VERIFICATION_PATH = join(ROOT, "deployments", "testnet", "verification.json");
 
 /** Format base units as a human string with BigInt math only. */

@@ -58,3 +58,14 @@ Never commit keys, seeds or `.env` files. `.env.example` shows the only optional
 ## 8. Deployment to Testnet
 
 Use the scripts in the Testnet guide ([TESTNET_GUIDE.md](TESTNET_GUIDE.md)). Never run deployment scripts against Mainnet.
+
+## 9. In-app deployment and browser wallet harness
+
+`npm run wasm:sync` copies the built contract Wasm into `apps/web/public/amana_fund.wasm` so the
+Fund setup page can deploy a fund from the browser (the connected wallet signs the upload, the
+contract creation and the initialization). Re-run it after every `npm run contract:build`.
+
+`node scripts/wallet-e2e.mjs` (after `npm install --no-save puppeteer-core`) drives the wallet
+flows in Chrome against the dev server with the dev-only local signer module. It writes
+`deployments/testnet/wallet-run.json`. The local signer requires `VITE_AMANA_LOCAL_SIGNER`, which
+the script sets per phase; never set it for a production build.

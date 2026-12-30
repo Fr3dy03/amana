@@ -12,10 +12,13 @@ import {
   parsePlanAmountUsdc,
 } from "../services/assets";
 import {
+  ACTIVE_FUND_DEPLOYED_AT,
+  ACTIVE_FUND_NAME,
+  ACTIVE_FUND_SHORT,
   CONTRACT_ID,
-  DEPLOYED_AT,
   DEMO_FUNDING,
   FUND_META,
+  IS_LOCAL_FUND,
   POLICY,
   WASM_SHA256,
 } from "../services/config";
@@ -27,7 +30,7 @@ export function FundPage() {
   const threshold = fund?.threshold ?? POLICY.threshold;
   const usdcStats = statsForAsset(stats, fund?.assets[0] ?? "");
 
-  const plan = FUND_META.allocations.map((a, i) => {
+  const plan = (IS_LOCAL_FUND ? [] : FUND_META.allocations).map((a, i) => {
     const parsed = parsePlanAmountUsdc(a.assignedUsdc);
     return {
       label: a.label,
@@ -43,14 +46,14 @@ export function FundPage() {
       title="Fund"
       breadcrumb={
         <>
-          <span>Fund</span> / <span className="font-medium text-[#202923]">{FUND_META.shortName}</span>
+          <span>Fund</span> / <span className="font-medium text-[#202923]">{ACTIVE_FUND_SHORT}</span>
         </>
       }
     >
       <div className="space-y-6">
         <div className="space-y-2">
           <h1 className="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-semibold tracking-[-0.035em] leading-[1.04] text-[#202923]">
-            {FUND_META.fundName}
+            {ACTIVE_FUND_NAME}
           </h1>
         </div>
 
@@ -68,11 +71,13 @@ export function FundPage() {
               label="USDC balance"
               value={usdcAsset && usdcStats ? formatAssetWithCode(usdcAsset, usdcStats.token_balance) : "—"}
             />
-            <MetricItem
-              label="Planned budget"
-              value={`${formatAssetAmount(usdcAsset ?? assetForSac(""), planTotal)} USDC`}
-              note="Display only"
-            />
+            {!IS_LOCAL_FUND && (
+              <MetricItem
+                label="Planned budget"
+                value={`${formatAssetAmount(usdcAsset ?? assetForSac(""), planTotal)} USDC`}
+                note="Display only"
+              />
+            )}
             <MetricItem
               label="Disbursed"
               value={usdcAsset && usdcStats ? formatAssetWithCode(usdcAsset, usdcStats.total_paid) : "—"}
@@ -187,7 +192,7 @@ export function FundPage() {
 </h2>
 <dl className="divide-y divide-[#F0EEE4] text-[13.5px]">
   {[
-    ["Fund name", FUND_META.fundName],
+    ["Fund name", ACTIVE_FUND_NAME],
     [
       "Currencies",
       (fund?.assets ?? []).map((sac) => assetForSac(sac).code).join(" and ") || "—",
@@ -199,7 +204,7 @@ export function FundPage() {
     ["Network", "Stellar Testnet — test assets only"],
     [
       "Created",
-      new Date(DEPLOYED_AT).toLocaleDateString("en-GB", {
+      new Date(ACTIVE_FUND_DEPLOYED_AT).toLocaleDateString("en-GB", {
         day: "numeric",
         month: "long",
         year: "numeric",
@@ -253,7 +258,7 @@ export function FundPage() {
         </a>
       </dd>
     </div>
-    {DEMO_FUNDING.deposits &&
+    {!IS_LOCAL_FUND && DEMO_FUNDING.deposits &&
       Object.entries(DEMO_FUNDING.deposits).map(([code, rec]) => (
         <div
           key={`dep-${code}`}
@@ -285,7 +290,7 @@ export function FundPage() {
               <ul className="divide-y divide-[#F0EEE4]">
                 <li className="py-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-[14px] font-semibold text-[#202923]">{FUND_META.adminLabel}</p>
+                    <p className="text-[14px] font-semibold text-[#202923]">{IS_LOCAL_FUND ? "Administrator" : FUND_META.adminLabel}</p>
                     <p className="font-mono text-[12px] text-[#66706A] break-all">
                       {fund?.admin ?? "—"}
                     </p>
@@ -298,8 +303,11 @@ export function FundPage() {
                   <li key={addr} className="py-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-[14px] font-semibold text-[#202923]">
-                        {(FUND_META.signatoryLabels as Record<string, string>)[`signatory${i + 1}`] ??
-                          `Signatory ${i + 1}`}
+                        {IS_LOCAL_FUND
+                          ? `Signatory ${String.fromCharCode(65 + i)}`
+                          : ((FUND_META.signatoryLabels as Record<string, string>)[
+                              `signatory${i + 1}`
+                            ] ?? `Signatory ${i + 1}`)}
                       </p>
                       <p className="font-mono text-[12px] text-[#66706A] break-all">{addr}</p>
                     </div>
@@ -311,7 +319,8 @@ export function FundPage() {
 
           <div className="lg:col-span-5 space-y-6">
             <DepositPanel />
-            <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-4">
+            {!IS_LOCAL_FUND && (
+<div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-4">
               <h2 className="text-[17px] font-semibold text-[#202923]">
                 Budget plan
               </h2>
@@ -348,6 +357,8 @@ export function FundPage() {
                 Display only — not enforced on-chain.
               </p>
             </div>
+)}
+
           </div>
         </div>
       </div>

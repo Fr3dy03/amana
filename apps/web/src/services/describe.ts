@@ -1,12 +1,18 @@
 import type { FundConfig } from "@amana/contract-client";
 import type { AuditEvent } from "./events";
 import { formatAssetWithCode, assetForSac } from "./assets";
-import { FUND_META, ACCOUNTS } from "./config";
+import { FUND_META, ACCOUNTS, IS_LOCAL_FUND } from "./config";
 import { categoryLabelByCode } from "./categories";
 
 /** Human label for an address based on the public deployment + fund config. */
 export function actorLabel(address: string | undefined, fund: FundConfig | null): string {
   if (!address) return "—";
+  if (IS_LOCAL_FUND) {
+    if (address === fund?.admin) return "Administrator";
+    const localIdx = fund?.signatories.findIndex((s) => s === address) ?? -1;
+    if (localIdx >= 0) return `Signatory ${String.fromCharCode(65 + localIdx)}`;
+    return "Recipient";
+  }
   if (address === (fund?.admin ?? ACCOUNTS.admin)) return FUND_META.adminLabel;
   if (address === ACCOUNTS.recipient) return FUND_META.recipientLabel;
   const idx = fund?.signatories.findIndex((s) => s === address) ?? -1;

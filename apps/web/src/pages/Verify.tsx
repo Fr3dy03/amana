@@ -21,7 +21,14 @@ import {
   parsePlanAmountUsdc,
 } from "../services/assets";
 import { categoryLabelByCode } from "../services/categories";
-import { CONTRACT_ID, FUND_META, POLICY, WASM_SHA256 } from "../services/config";
+import {
+  ACTIVE_FUND_NAME,
+  CONTRACT_ID,
+  FUND_META,
+  IS_LOCAL_FUND,
+  POLICY,
+  WASM_SHA256,
+} from "../services/config";
 
 const COLORS = ["#27664F", "#202923", "#27664F", "#6F7A74", "#3D4640", "#E3E6DC"] as const;
 
@@ -56,7 +63,7 @@ export function VerifyPage() {
   const usdcSac = assetSacs.find((sac) => assetForSac(sac).code === "USDC") ?? "";
 
   const allocations = useMemo(() => {
-    const rows = FUND_META.allocations.map((a, i) => {
+    const rows = (IS_LOCAL_FUND ? [] : FUND_META.allocations).map((a, i) => {
       const parsed = parsePlanAmountUsdc(a.assignedUsdc);
       const assigned = parsed.ok ? parsed.value : 0n;
       let spent = 0n;
@@ -124,7 +131,7 @@ export function VerifyPage() {
               <ShieldCheck className="w-4 h-4" aria-hidden="true" /> Public record · no wallet required
             </p>
             <h1 className="font-display text-[clamp(2rem,4vw,3.1rem)] font-semibold tracking-[-0.04em] leading-[1.02] text-[#202923]">
-              {FUND_META.fundName}
+              {ACTIVE_FUND_NAME}
             </h1>
             <p className="text-[14.5px] leading-[1.6] text-[#4B544E]">
               Read directly from the deployed contract. Rows marked{" "}
@@ -364,6 +371,7 @@ export function VerifyPage() {
             </ul>
           </div>
 
+{!IS_LOCAL_FUND && (
           <div className="border-t border-[#E7E3D6] p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[16px] font-semibold text-[#202923]">
@@ -417,6 +425,8 @@ export function VerifyPage() {
               ))}
             </div>
           </div>
+)}
+
         </section>
 
         <section className="space-y-3">

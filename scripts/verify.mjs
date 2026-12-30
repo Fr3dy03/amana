@@ -21,6 +21,7 @@ import {
   readDeployment,
   DEMO_RUN_PATH,
   VERIFICATION_PATH,
+  WALLET_RUN_PATH,
   formatUnits,
   explorerTx,
   explorerContract,
@@ -212,6 +213,20 @@ async function main() {
   for (const s of demo.eurcSweeps ?? []) addHash(`eurc-sweep:${s.index}`, s.txHash);
   for (const [k, v] of Object.entries(demo.eurcPilot?.txHashes ?? {})) {
     addHash(`eurc-pilot:${k}`, v);
+  }
+  addHash("request4:create", demo.uiExercise?.createTxHash);
+  addHash("request4:cancel", demo.uiExercise?.cancelTxHash);
+  if (existsSync(WALLET_RUN_PATH)) {
+    const walletRun = JSON.parse(readFileSync(WALLET_RUN_PATH, "utf8"));
+    addHash("wallet-run:upload-wasm", walletRun.uploadTxHash);
+    addHash("wallet-run:deploy", walletRun.deployTxHash);
+    addHash("wallet-run:initialize", walletRun.initializeTxHash);
+    addHash("wallet-run:deposit", walletRun.deposit?.txHash);
+    for (const r of walletRun.requests ?? []) {
+      for (const [k, v] of Object.entries(r.txHashes ?? {})) {
+        addHash(`wallet-run:request-${r.id}:${k}`, v);
+      }
+    }
   }
   if (existsSync(DEMO_RUN_PATH)) {
     const run = JSON.parse(readFileSync(DEMO_RUN_PATH, "utf8"));

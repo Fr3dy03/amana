@@ -46,7 +46,8 @@ This runs the read-only verification script: contract id, wasm hash, allowlist, 
 ## 6. Deployment records
 
 - Deployment info: `deployments/testnet/deployment.json`.
-- Transaction evidence: `deployments/testnet/verification.json`.
+- Transaction evidence: `deployments/testnet/verification.json` (40 verified transactions: the demo fund, the cancelled request #4 and the browser wallet run).
+- Browser wallet run evidence: `deployments/testnet/wallet-run.json`.
 - Explorer links are built from the tx hashes.
 
 ## 7. Honest limits

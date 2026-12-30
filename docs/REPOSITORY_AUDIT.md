@@ -42,7 +42,7 @@ This page records what the repository actually contains. Every claim is backed b
 ## Deployment and verification
 
 - `deployments/testnet/deployment.json` records the contract id, asset SACs, accounts and policy.
-- `deployments/testnet/verification.json` records all 28 demo transactions with hash, ledger and explorer URL (rewritten by `npm run e2e:verify`).
+- `deployments/testnet/verification.json` records all 40 verified transactions with hash, ledger and explorer URL (rewritten by `npm run e2e:verify`).
 - `npm run e2e:verify` re-checks the recorded hashes against RPC and re-reads contract state.
 
 ## Honest limits

@@ -79,7 +79,7 @@ Topic 0 is the snake_case event name; `#[topic]` fields follow; remaining fields
 |---|---|---|
 | Deployment manifest | `deployments/testnet/deployment.json` | contract id, wasm hash, fund id, accounts, policy, asset SAC list, tx hashes. |
 | Web config | `apps/web/src/config/fund.config.json` | display fund metadata, categories, funding plan. |
-| Verification record | `deployments/testnet/verification.json` | 28 transaction records (label, hash, ledger, explorer url), rewritten by `npm run e2e:verify`. |
+| Verification record | `deployments/testnet/verification.json` | 40 transaction records (label, hash, ledger, explorer url), rewritten by `npm run e2e:verify`. |
 | Audit export | generated CSV | One row per audit event (columns: `timestamp_utc`, `record_type`, `disbursement_id`, `asset_code`, `asset_contract`, `amount`, `amount_base_units`, `status`, `actor`, `recipient`, `category`, `purpose`, `resolution_ref`, `tx_hash`, `explorer_url`). |
 | In-app docs | `apps/web/src/docs` | Markdown pages served by the docs portal. |
 

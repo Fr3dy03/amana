@@ -3,6 +3,21 @@
 All notable changes to AMANA are recorded here. The project has not cut tagged releases;
 the entries describe the Testnet prototype history.
 
+## Unreleased — in-app deployment and browser wallet QA (2026-12-30)
+
+- Fund setup can now deploy and initialize a fund from the browser: the connected wallet signs
+  the Wasm upload, contract creation and initialization and becomes the administrator. The app
+  remembers a locally deployed fund per browser and can switch back to the bundled demo fund.
+- Added a dev-only local signer module and `scripts/wallet-e2e.mjs`: a Chrome harness that runs
+  the wallet flows through the real UI (deploy, deposit, request, cancel, two approvals, execute)
+  and writes `deployments/testnet/wallet-run.json`.
+- `scripts/verify.mjs` now also re-checks request #4 (the cancelled UI-exercise request) and the
+  wallet-run hashes: 40 verified transactions in `verification.json`.
+- `scripts/sync-wasm.mjs` (`npm run wasm:sync`) copies the compiled Wasm into
+  `apps/web/public` for in-app deployment.
+- Fixed the Wasm upload in `deploy-testnet.mjs` and the browser deploy: Soroban simulation of an
+  upload reports no write footprint, so the SDK needs `signAndSend({ force: true })`.
+
 ## Unreleased — repository documentation and quality pass (2026-12-29)
 
 - Rewrote the root README for product reviewers, technical judges and developers.

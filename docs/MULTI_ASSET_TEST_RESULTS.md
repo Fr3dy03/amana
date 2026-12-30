@@ -10,7 +10,7 @@
 | Wasm integration tests (`cargo test --features wasm-tests`) | **2 passed, 0 failed** |
 | TypeScript strict (`npm run typecheck`) | **passed** |
 | Production build (`npm run build`) | **passed** (contract-client + tsc + Vite bundle) |
-| On-chain verification (`npm run e2e:verify`) | **ALL CHECKS PASSED** (asset metadata, per-asset invariants, 28 recorded hashes re-fetched from RPC; rewrites `deployments/testnet/verification.json`) |
+| On-chain verification (`npm run e2e:verify`) | **ALL CHECKS PASSED** (asset metadata, per-asset invariants, all recorded hashes (now 40) re-fetched from RPC; rewrites `deployments/testnet/verification.json`) |
 | USDC deposit + payout on Testnet | **completed** (200 USDC paid, recipient +200, contract 400) |
 | EURC deposit + payout on Testnet | **completed** — two rounds: pilot 0.4 deposited / 0.2 paid; faucet-funded 10 deposited / 5 paid. Final contract EURC 5.2; USDC unchanged |
 | Cross-asset protection on Testnet | **completed** (6.2 EURC request refused `InsufficientAvailable` with 5.2 EURC available and 400 USDC available; also refused 1.2 EURC vs 0.2 during the pilot) |

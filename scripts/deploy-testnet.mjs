@@ -202,7 +202,9 @@ async function main() {
     publicKey: admin.publicKey(),
     ...signer,
   });
-  const sentUpload = await uploadTx.signAndSend();
+  // uploadContractWasm simulates with no auth entries and no write footprint, which the
+  // SDK treats as a read call; an upload still needs a signed envelope, so force it.
+  const sentUpload = await uploadTx.signAndSend({ force: true });
   const uploadWasmTxHash = sentHash(sentUpload);
   log("upload", `Wasm uploaded in tx ${uploadWasmTxHash}`);
   log("upload", explorerTx(uploadWasmTxHash));

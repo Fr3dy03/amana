@@ -91,7 +91,7 @@ Key transactions (all confirmed on Testnet, re-checked by `npm run e2e:verify`):
 | P0-9 | Soroban authorization | **VERIFIED** | Each entrypoint calls `require_auth`; 23 Rust tests cover non-signatory/duplicate approvals and unauthorized execution; deployed contract behaves the same in `e2e:verify`. |
 | P0-10 | Real USDC/EURC payouts | **VERIFIED** | 200 USDC paid to recipient (tx `a39517ad…`), 5.00 EURC paid (tx `32d798ad…`; plus the 0.20 EURC pilot tx `b2114485…`); recipient balances changed accordingly; contract balances decreased. |
 | P0-11 | Unauthorized execution rejection | **VERIFIED** (simulation + tests) | Trying to execute request #1 with one approval was refused at simulation with `ThresholdNotMet`; contract state unchanged; Rust tests assert the same. There is **no failed on-chain transaction** because Soroban rejects it before submission. |
-| P0-12 | Hash verification | **VERIFIED** | `npm run e2e:verify` re-fetches every recorded tx hash (28); all SUCCESS in ledgers 6502427–6506646; rewrites `deployments/testnet/verification.json`. UI links open Stellar Expert. |
+| P0-12 | Hash verification | **VERIFIED** | `npm run e2e:verify` re-fetches every recorded tx hash (40); all SUCCESS in ledgers 6502427–6525229; rewrites `deployments/testnet/verification.json`. UI links open Stellar Expert. |
 | P0-13 | `/verify` page | **VERIFIED** | Wallet-free page shows per-asset balances, invariants, deposits, disbursements, allocation metadata, and now each signatory approval with full signer address and approval tx link (4 approval links, screenshots 09, 18, 21). |
 | P0-14 | README | **VERIFIED** | Updated this session: live deployment, transactions, features, routes and `/app/*` aliases, deposit panel, docs portal, test commands, honest limits. |
 | P0-15 | Working application | **VERIFIED** | `npm run typecheck` and `npm run build` pass; dev server serves all pages against Testnet RPC; preview browser walked the main pages. |
@@ -137,7 +137,7 @@ Key transactions (all confirmed on Testnet, re-checked by `npm run e2e:verify`):
 | Frontend pages / routes | 13 named routes + 7 `/app/*` redirects |
 | Docs portal pages | 12 |
 | On-chain audit events | 16 |
-| Recorded confirmed transactions | 28 (upload, deploy, initialize, 7 trustlines, 2 swaps, 3 deposits, 1 faucet sweep, 4 per request × 3 requests) — all re-verified by `e2e:verify` |
+| Recorded confirmed transactions | 40 (28 for the demo fund incl. the cancelled request #4, plus 10 from the browser wallet run) — all re-verified by `e2e:verify` |
 | Screenshots | 21 (15 desktop, 6 mobile) |
 
 ## 9. Blocked, unverified and remaining user actions
