@@ -25,10 +25,12 @@ Community development funds run on three loosely connected steps: a committee re
 - **Landing** — live lifecycle console stepping through the recorded on-chain run, problem statement, four-step explainer, multi-currency section, accountability section, FAQ, and links to the workspace, public verification and docs.
 - **Dashboard** — per-asset balance cards (USDC, EURC): balance, available, reserved, disbursed; pending requests; financial position per asset; recent activity.
 - **Fund** — per-asset settlement cards (code, name, issuer, SAC address, network, decimals, balance, reserved, available, issuer-control notes), a **wallet-signed deposit panel** (pick USDC or EURC, enter an amount, sign in your wallet — the deposit is recorded in that asset's lane only), configuration, signatories, deployment provenance.
+- **Fund setup** — the fund's configuration in plain language plus a guided new-fund workflow: name, administrator, signatories, threshold and currencies are validated, then exported as `fund-setup.json` together with the deploy commands (`node scripts/deploy-testnet.mjs --check-config|--config <file>`).
+- **Getting started** — a dismissible onboarding card for visitors without a wallet: which wallets are supported, Friendbot for test XLM, roles, and links; observers get a one-line note about what their wallet can do.
 - **Allocations** — USDC planning budgets reconciled with on-chain USDC spent/reserved per category (plan is display metadata).
 - **Requests** — create with asset selector (contract allowlist only), recipient trustline pre-flight, list/filter by status and asset; detail page shows the asset prominently, per-signatory approval state, approve/execute/cancel actions, payment proof.
 - **Activity** — audit trail rebuilt from contract events with asset column and filter, CSV export with asset columns (`asset_code`, `asset_contract`, `amount`, `amount_base_units`).
-- **Routes** — workspace: `/dashboard`, `/fund`, `/allocations`, `/disbursements`, `/disbursements/new`, `/disbursements/:id`, `/activity`. Public: `/`, `/verify`, `/docs`, `/docs/:slug`, `/guide`. The `/app`, `/app/funds`, `/app/funds/:id`, `/app/disbursements`, `/app/disbursements/new`, `/app/disbursements/:id` and `/app/activity` paths redirect to the matching workspace pages.
+- **Routes** — workspace: `/dashboard`, `/fund`, `/fund/setup`, `/allocations`, `/disbursements`, `/disbursements/new`, `/disbursements/:id`, `/activity`. Public: `/`, `/verify`, `/docs`, `/docs/:slug`, `/guide`. The `/app`, `/app/funds`, `/app/funds/:id`, `/app/disbursements`, `/app/disbursements/new`, `/app/disbursements/:id` and `/app/activity` paths redirect to the matching workspace pages.
 - **Public verification** — wallet-free page with per-asset balances, invariants, deposits by asset, disbursements by currency, each signatory approval shown with the signer address and approval transaction hash, issuer-control notes, Stellar Expert links.
 - **Docs portal (`/docs`)** — 12 documentation pages with search, table of contents, previous/next navigation, SVG diagrams, and the deployed-contract bar.
 - **Guide** — judge walkthrough, recorded hashes, re-run instructions.
@@ -80,8 +82,11 @@ Amana does not guarantee redeemability or a peg for either asset.
 | Landing (full) | [docs/screenshots/amana-landing-full.png](docs/screenshots/amana-landing-full.png) |
 | Dashboard | [docs/screenshots/amana-dashboard.png](docs/screenshots/amana-dashboard.png) |
 | Fund deposit | [docs/screenshots/amana-fund-deposit.png](docs/screenshots/amana-fund-deposit.png) |
+| Fund setup | [docs/screenshots/amana-fund-setup.png](docs/screenshots/amana-fund-setup.png) |
 | Requests | [docs/screenshots/amana-requests.png](docs/screenshots/amana-requests.png) |
 | Request detail | [docs/screenshots/amana-request-detail.png](docs/screenshots/amana-request-detail.png) |
+| Request pending | [docs/screenshots/amana-request-pending.png](docs/screenshots/amana-request-pending.png) |
+| Allocations | [docs/screenshots/amana-allocations.png](docs/screenshots/amana-allocations.png) |
 | Activity | [docs/screenshots/amana-activity.png](docs/screenshots/amana-activity.png) |
 | Verify | [docs/screenshots/amana-verify.png](docs/screenshots/amana-verify.png) |
 | Verify approvals | [docs/screenshots/amana-verify-approvals.png](docs/screenshots/amana-verify-approvals.png) |
@@ -153,6 +158,7 @@ Full index: [docs/README.md](docs/README.md). Key docs: [docs/PRODUCT.md](docs/P
 - EURC demo amounts are scaled to Circle's Testnet faucet (20 EURC per claim): 10.4 EURC deposited / 5.2 EURC paid in total (0.4 / 0.2 pilot + 10 / 5 faucet-funded).
 - No currency conversion or FX; each asset is independently denominated.
 - Policy is fixed at deployment (no signer rotation); the asset allowlist is immutable.
+- New funds deploy through the CLI (`/fund/setup` validates the setup file and prints the commands; it does not deploy from the browser).
 - No hosted URL; run locally.
 - Browser-wallet signing is implemented but not browser-verified end to end.
 

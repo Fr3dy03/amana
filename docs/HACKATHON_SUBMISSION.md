@@ -91,7 +91,7 @@ Wasm sha256: `3c06be88f4915dff3ea77f95baf718128812ccf5577a7ef01c8205866ab2e205` 
 | Request #3 approve — Signatory B | `d119426f11c1ed835f019386c05b2c2db532b1ba5e387d7e2e5a6134076be82a` |
 | Request #3 execute (5 EURC paid) | `32d798ad68630678977d22955b0d31ea2b5c08b18e63a6a922f80d08f64b61e2` |
 
-Final on-chain state: **USDC 400.00** (600 deposited, 200 paid) · **EURC 5.20** (10.40 deposited, 5.20 paid) · reserved 0 · 16 audit events.
+Final on-chain state: **USDC 400.00** (600 deposited, 200 paid) · **EURC 5.20** (10.40 deposited, 5.20 paid) · reserved 0 · 18 audit events.
 
 Rejected attempts (refused by the contract, state unchanged):
 

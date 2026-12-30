@@ -4,6 +4,7 @@ This directory holds the canonical AMANA documentation. The root `README.md` is 
 
 ## Start here
 
+- [PRODUCT_UX_AUDIT.md](PRODUCT_UX_AUDIT.md) — product-first UX audit and the simplification pass.
 - [PRODUCT.md](PRODUCT.md) — product, users, value proposition, honest representation.
 - [TESTING.md](TESTING.md) — test strategy and executed results summary.
 - [DEPLOYMENT.md](DEPLOYMENT.md) — repeatable Testnet deployment commands.

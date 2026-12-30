@@ -5,6 +5,7 @@
 - **Thin EURC market.** The SDEX has no EURC sell offers against USDC/XLM; only a separate token (`EURCAllow`) trades for EURC. Amana does not swap or convert assets at runtime; the demo swap was a one-time manual setup step.
 - **Immutable asset allowlist.** USDC and EURC are fixed at `initialize`; enabling or disabling an asset requires a new fund deployment. This prevents silently removing an asset with outstanding balance or reservations, but there is no admin disable switch.
 - **Fixed signatory policy.** No signer rotation or threshold change after initialization; changing policy requires a new fund contract.
+- **New funds deploy via the CLI.** `/fund/setup` validates a setup file and prints the exact deploy commands (`node scripts/deploy-testnet.mjs --check-config|--config <file>`); the prototype does not deploy a contract from the browser, because the administrator's signing key lives in the Stellar CLI identity store, not in the app.
 - **No currency conversion or FX.** No USDC↔EURC conversion, DEX routing, oracle pricing or combined fiat valuation. Each asset is independently denominated.
 - **No unattributed-balance recovery.** Tokens sent directly to the contract outside `deposit()` are reported as unattributed balance; they have no deposit record (they do increase available balance through the normal workflow).
 - **Category budgets are off-chain metadata.** The contract enforces per-asset availability, not per-category caps.

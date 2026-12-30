@@ -2,7 +2,6 @@ import { AppShell } from "../components/layout/AppShell";
 import { ErrorLine, MetricItem, TestnetNotice } from "../components/ui/data";
 import { CopyButton } from "../components/ui/controls";
 import { DepositPanel } from "../components/DepositPanel";
-import { StellarMark } from "../components/ui/brand";
 import { AssetLogo } from "../components/ui/AssetLogo";
 import { useChainData, statsForAsset } from "../hooks/useChainData";
 import { explorerContract, explorerTx } from "../services/format";
@@ -50,42 +49,33 @@ export function FundPage() {
     >
       <div className="space-y-6">
         <div className="space-y-2">
-          <p className="text-[13px] font-medium text-[#8A6428]">
-            Community Development Agreement · fictional Testnet demonstration
-          </p>
           <h1 className="font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-semibold tracking-[-0.035em] leading-[1.04] text-[#202923]">
             {FUND_META.fundName}
           </h1>
-          <p className="max-w-2xl text-[14.5px] leading-[1.6] text-[#4B544E]">
-            {FUND_META.context}
-          </p>
         </div>
 
-        <TestnetNotice />
+        <TestnetNotice compact />
         {error && <ErrorLine message={error} />}
 
         {stats && stats.length > 0 && (
           <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E7E3D6] [&>*]:px-5 sm:[&>*]:px-6">
             <MetricItem
-              label="Approved settlement assets"
-              value={`${stats.length}`}
-              note={fund?.assets.map((sac) => assetForSac(sac).code).join(" · ") ?? ""}
+              label="Currencies"
+              value={fund?.assets.map((sac) => assetForSac(sac).code).join(" · ") || "—"}
               highlight
             />
             <MetricItem
-              label="USDC balance (contract)"
+              label="USDC balance"
               value={usdcAsset && usdcStats ? formatAssetWithCode(usdcAsset, usdcStats.token_balance) : "—"}
-              note="Held by the fund contract"
             />
             <MetricItem
-              label="Planned budget (USDC, display)"
+              label="Planned budget"
               value={`${formatAssetAmount(usdcAsset ?? assetForSac(""), planTotal)} USDC`}
-              note={`${plan.length} priorities in the plan`}
+              note="Display only"
             />
             <MetricItem
-              label="USDC disbursed"
+              label="Disbursed"
               value={usdcAsset && usdcStats ? formatAssetWithCode(usdcAsset, usdcStats.total_paid) : "—"}
-              note="Executed through approvals"
             />
           </div>
         )}
@@ -94,7 +84,7 @@ export function FundPage() {
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6">
               <h2 className="text-[17px] font-semibold text-[#202923] border-b border-[#E7E3D6] pb-3">
-                Supported settlement assets
+                Currencies
               </h2>
               <div className="divide-y divide-[#E7E3D6]">
                 {(fund?.assets ?? []).map((sac) => {
@@ -146,43 +136,46 @@ export function FundPage() {
                           </dd>
                         </div>
                       </dl>
-                      <dl className="grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2">
-                        <div>
-                          <dt className="text-[11px] font-medium text-[#66706A]">Issuer</dt>
-                          <dd className="mt-0.5 font-mono text-[11px] break-all text-[#3A453F]">
-                            {asset.issuer}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-[11px] font-medium text-[#66706A]">
-                            Stellar Asset Contract
-                          </dt>
-                          <dd className="mt-0.5 font-mono text-[11px] break-all text-[#3A453F]">
-                            {sac}
-                          </dd>
-                        </div>
-                      </dl>
+                      <details className="group">
+                        <summary className="cursor-pointer select-none text-[11.5px] font-medium text-[#66706A] hover:text-[#202923]">
+                          Technical details (issuer and asset contract)
+                        </summary>
+                        <dl className="mt-1.5 grid grid-cols-1 gap-x-6 gap-y-1.5 sm:grid-cols-2">
+                          <div>
+                            <dt className="text-[11px] font-medium text-[#66706A]">Issuer</dt>
+                            <dd className="mt-0.5 font-mono text-[11px] break-all text-[#3A453F]">
+                              {asset.issuer}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-[11px] font-medium text-[#66706A]">
+                              Stellar Asset Contract
+                            </dt>
+                            <dd className="mt-0.5 font-mono text-[11px] break-all text-[#3A453F]">
+                              {sac}
+                            </dd>
+                          </div>
+                        </dl>
+                      </details>
                     </div>
                   );
                 })}
               </div>
               <p className="mt-3 text-[12px] leading-[1.55] text-[#66706A]">
-                The allowlist is fixed at contract initialization and identified by Stellar Asset
-                Contract address, not by asset code. Each asset has its own balance and
-                reservations. No FX conversion or combined fiat totals exist.
+                  Fixed at creation. Balances and reservations are tracked per currency — no
+                  conversion between currencies.
               </p>
               {(fund?.assets ?? []).map((sac) => {
                 const asset = assetForSac(sac);
+                const controls = [
+                  asset.issuerRiskMetadata.authRevocable ? "revocable authorisation" : null,
+                  asset.issuerRiskMetadata.clawbackEnabled ? "clawback" : null,
+                ].filter(Boolean);
                 return (
-                  <p
-                    key={`risk-${sac}`}
-                    className="mt-2 rounded-[6px] bg-[#F7EFDF] px-3.5 py-2.5 text-[12px] leading-[1.55] text-[#8A6428]"
-                  >
-                    <strong>{asset.code} issuer controls:</strong> auth required{" "}
-                    {asset.issuerRiskMetadata.authRequired ? "yes" : "no"}, revocable{" "}
-                    {asset.issuerRiskMetadata.authRevocable ? "yes" : "no"}, clawback{" "}
-                    {asset.issuerRiskMetadata.clawbackEnabled ? "yes" : "no"}.{" "}
-                    {asset.issuerRiskMetadata.note}
+                  <p key={`risk-${sac}`} className="mt-1.5 text-[12px] leading-[1.55] text-[#66706A]">
+                    <strong className="font-medium text-[#8A6428]">{asset.code}</strong> —
+                    issuer-controlled{controls.length > 0 ? `, ${controls.join(", ")}` : ""}. No
+                    redeemability or peg guarantee.
                   </p>
                 );
               })}
@@ -190,68 +183,104 @@ export function FundPage() {
 
             <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6">
               <h2 className="text-[17px] font-semibold text-[#202923] border-b border-[#E7E3D6] pb-3">
-                Configuration details
-              </h2>
-              <dl className="divide-y divide-[#F0EEE4] text-[13.5px]">
-                {[
-                  ["On-chain fund ID", fund?.fund_id ?? "—"],
-                  ["Contract address", `${CONTRACT_ID.slice(0, 14)}…${CONTRACT_ID.slice(-8)}`],
-                  [
-                    "Approved settlement assets",
-                    (fund?.assets ?? []).map((sac) => `${assetForSac(sac).code}`).join(", ") || "—",
-                  ],
-                  ["Network", "Stellar Testnet"],
-                  [
-                    "Approval threshold",
-                    `${threshold} of ${fund?.signatories.length ?? 3} designated signatories`,
-                  ],
-                  ["Deployed", DEPLOYED_AT],
-                  ["Wasm SHA-256", `${WASM_SHA256.slice(0, 16)}…`],
-                ].map(([label, value]) => (
-                  <div key={label} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <dt className="text-[#4B544E]">{label}</dt>
-                    <dd className="font-mono text-[12px] text-[#202923] text-right">{value}</dd>
-                  </div>
-                ))}
-                <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <dt className="text-[#4B544E]">Contract explorer</dt>
-                  <dd className="flex items-center gap-3">
-                    <a
-                      href={explorerContract(CONTRACT_ID)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[13px] font-semibold text-[#27664F] underline underline-offset-2"
-                    >
-                      Stellar Expert ↗
-                    </a>
-                    <CopyButton text={CONTRACT_ID} label="Copy ID" />
-                  </dd>
-                </div>
-                {DEMO_FUNDING.deposits &&
-                  Object.entries(DEMO_FUNDING.deposits).map(([code, rec]) => (
-                    <div
-                      key={`dep-${code}`}
-                      className="flex flex-wrap items-center justify-between gap-3 py-3"
-                    >
-                      <dt className="text-[#4B544E]">Recorded {code} deposit ({rec.amount})</dt>
-                      <dd>
-                        <a
-                          href={explorerTx(rec.txHash)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-mono text-[11.5px] font-semibold text-[#27664F] underline underline-offset-2"
-                        >
-                          {rec.txHash.slice(0, 10)}… ↗
-                        </a>
-                      </dd>
-                    </div>
-                  ))}
-              </dl>
-            </div>
+  Fund configuration
+</h2>
+<dl className="divide-y divide-[#F0EEE4] text-[13.5px]">
+  {[
+    ["Fund name", FUND_META.fundName],
+    [
+      "Currencies",
+      (fund?.assets ?? []).map((sac) => assetForSac(sac).code).join(" and ") || "—",
+    ],
+    [
+      "Approval rule",
+      `Any ${threshold} of the ${fund?.signatories.length ?? POLICY.signatories} designated signatories must approve each payment`,
+    ],
+    ["Network", "Stellar Testnet — test assets only"],
+    [
+      "Created",
+      new Date(DEPLOYED_AT).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
+    ],
+  ].map(([label, value]) => (
+    <div key={label} className="flex flex-wrap items-start justify-between gap-3 py-3">
+      <dt className="text-[#4B544E]">{label}</dt>
+      <dd className="max-w-[62%] text-right font-medium text-[#202923]">{value}</dd>
+    </div>
+  ))}
+</dl>
+<p className="mt-3 text-[12.5px] leading-[1.55] text-[#66706A]">
+  The configuration is fixed when the fund is created. Changing signatories, the
+  threshold or the approved currencies means deploying a new fund.
+</p>
+<details className="mt-3 rounded-[8px] border border-[#E7E3D6] bg-[#F7F6F0] px-3.5 py-2.5">
+  <summary className="cursor-pointer select-none text-[12.5px] font-semibold text-[#4B544E] hover:text-[#202923]">
+    Technical details and deployment record
+  </summary>
+  <dl className="mt-1.5 divide-y divide-[#EAE7DC] text-[12.5px]">
+    <div className="flex flex-wrap items-start justify-between gap-3 py-2.5">
+      <dt className="text-[#4B544E]">On-chain fund ID</dt>
+      <dd className="font-mono text-[11.5px] text-[#202923]">{fund?.fund_id ?? "—"}</dd>
+    </div>
+    <div className="flex flex-wrap items-start justify-between gap-3 py-2.5">
+      <dt className="text-[#4B544E]">Wasm SHA-256</dt>
+      <dd className="max-w-[62%] break-all text-right font-mono text-[11px] text-[#202923]">
+        {WASM_SHA256}
+      </dd>
+    </div>
+    <div className="flex flex-wrap items-start justify-between gap-3 py-2.5">
+      <dt className="text-[#4B544E]">Contract address</dt>
+      <dd className="flex max-w-[62%] flex-wrap items-center justify-end gap-2">
+        <span className="break-all text-right font-mono text-[11px] text-[#202923]">
+          {CONTRACT_ID}
+        </span>
+        <CopyButton text={CONTRACT_ID} label="Copy ID" />
+      </dd>
+    </div>
+    <div className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+      <dt className="text-[#4B544E]">Contract explorer</dt>
+      <dd>
+        <a
+          href={explorerContract(CONTRACT_ID)}
+          target="_blank"
+          rel="noreferrer"
+          className="text-[12.5px] font-semibold text-[#27664F] underline underline-offset-2"
+        >
+          Stellar Expert ↗
+        </a>
+      </dd>
+    </div>
+    {DEMO_FUNDING.deposits &&
+      Object.entries(DEMO_FUNDING.deposits).map(([code, rec]) => (
+        <div
+          key={`dep-${code}`}
+          className="flex flex-wrap items-center justify-between gap-3 py-2.5"
+        >
+          <dt className="text-[#4B544E]">
+            Recorded {code} deposit ({rec.amount})
+          </dt>
+          <dd>
+            <a
+              href={explorerTx(rec.txHash)}
+              target="_blank"
+              rel="noreferrer"
+              className="font-mono text-[11.5px] font-semibold text-[#27664F] underline underline-offset-2"
+            >
+              {rec.txHash.slice(0, 10)}… ↗
+            </a>
+          </dd>
+        </div>
+      ))}
+  </dl>
+</details>
+</div>
 
             <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6">
               <h2 className="text-[17px] font-semibold text-[#202923] border-b border-[#E7E3D6] pb-3">
-                Designated signatories
+                Signatories
               </h2>
               <ul className="divide-y divide-[#F0EEE4]">
                 <li className="py-3 flex flex-wrap items-center justify-between gap-2">
@@ -262,7 +291,7 @@ export function FundPage() {
                     </p>
                   </div>
                   <span className="text-[12.5px] font-medium text-[#4B544E]">
-                    Administrator · creates requests
+                    Administrator
                   </span>
                 </li>
                 {(fund?.signatories ?? []).map((addr, i) => (
@@ -274,15 +303,9 @@ export function FundPage() {
                       </p>
                       <p className="font-mono text-[12px] text-[#66706A] break-all">{addr}</p>
                     </div>
-                    <span className="text-[12.5px] font-medium text-[#27664F]">
-                      Designated signatory
-                    </span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 rounded-[6px] bg-[#F7EFDF] px-3.5 py-2.5 text-[12.5px] text-[#8A6428]">
-                {FUND_META.policyNote}
-              </p>
             </div>
           </div>
 
@@ -290,7 +313,7 @@ export function FundPage() {
             <DepositPanel />
             <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-4">
               <h2 className="text-[17px] font-semibold text-[#202923]">
-                Allocation summary (USDC plan, display only)
+                Budget plan
               </h2>
               <div className="flex h-2.5 w-full bg-[#E7E3D6] overflow-hidden rounded-[2px]" aria-hidden="true">
                 {plan.map((p) => (
@@ -322,24 +345,7 @@ export function FundPage() {
                 ))}
               </ul>
               <p className="text-[12px] text-[#66706A]">
-                Planning metadata — the contract enforces per-asset availability, not category
-                budgets.
-              </p>
-            </div>
-
-            <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-3">
-              <h2 className="text-[17px] font-semibold text-[#202923]">Governance note</h2>
-              <p className="text-[13.5px] leading-[1.6] text-[#4B544E]">
-                Every expenditure request drawn from this fund requires at least{" "}
-                <strong className="text-[#202923]">{threshold} approvals</strong> from the{" "}
-                {fund?.signatories.length ?? 3} designated signatories before the contract
-                releases payment — the same rule for every approved stablecoin. The policy is
-                fixed at initialization; changing it requires a new fund contract.
-              </p>
-              <p className="flex items-center gap-2 text-[12.5px] text-[#4B544E]">
-                <StellarMark className="w-3.5 h-3.5" /> Stellar Testnet
-                <span className="text-[#B9C6BD]">·</span>
-                {(fund?.assets ?? []).map((sac) => assetForSac(sac).code).join(" · ") || "Testnet assets"}
+                Display only — not enforced on-chain.
               </p>
             </div>
           </div>

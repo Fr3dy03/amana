@@ -34,7 +34,7 @@ Deadline: **29 Dec 2026, 20:00 UTC** (DoraHacks). Audit details: `docs/FINAL_PRO
 | # | Item | Status | Evidence | Remaining action |
 |---|---|---|---|---|
 | 21 | Allocation overview `/allocations` | `[x]` | Renders at 820; USDC plan labelled display metadata | none |
-| 22 | Activity audit trail | `[x]` | 16 events with asset and tx links; screenshot 17 | none |
+| 22 | Activity audit trail | `[x]` | 18 events with asset and tx links; screenshot 17 | none |
 | 23 | CSV export | `[~]` | Button + `buildAuditCsv` with asset columns present | open a downloaded CSV once to confirm columns |
 | 24 | Responsive polish (desktop/tablet/mobile) | `[x]` | No page overflow at 1440/820/390; mobile swipe hint; Fund cards rebuilt | none |
 | 25 | Docs portal `/docs` | `[x]` | 12 pages, search, TOC, prev/next, diagrams, deployed-contract bar | none |

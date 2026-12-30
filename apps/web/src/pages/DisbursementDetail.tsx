@@ -8,7 +8,6 @@ import {
   Clock,
   Play,
   ShieldAlert,
-  ShieldCheck,
 } from "lucide-react";
 import type { Disbursement } from "@amana/contract-client";
 import { AppShell } from "../components/layout/AppShell";
@@ -16,7 +15,6 @@ import {
   ApprovalProgress,
   DisbursementStatusLabel,
   ErrorLine,
-  TestnetNotice,
 } from "../components/ui/data";
 import { Button, CopyButton, TxHashLink } from "../components/ui/controls";
 import { TxProgressPanel } from "../components/ui/tx";
@@ -223,11 +221,6 @@ export function DisbursementDetailPage() {
           </div>
         </div>
 
-        <TestnetNotice
-          compact
-          message={`Signatory approvals and payment release below execute as real transactions on Stellar Testnet — with test ${asset.code} that has no monetary value.`}
-        />
-
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 space-y-6">
             <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-5">
@@ -237,14 +230,21 @@ export function DisbursementDetailPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-[13.5px]">
                 <div className="space-y-1 sm:col-span-2">
-                  <p className="text-[12px] text-[#66706A]">Settlement asset (immutable)</p>
+                  <p className="text-[12px] text-[#66706A]">Currency</p>
                   <p className="font-semibold text-[#202923]">
                     {asset.code} — {asset.name} ({asset.fiatCurrency}, {asset.network})
                   </p>
-                  <p className="font-mono text-[11px] text-[#3A453F] break-all">
-                    SAC {record.asset}
-                  </p>
-                  <p className="font-mono text-[11px] text-[#3A453F] break-all">Issuer {asset.issuer}</p>
+                  <details>
+                    <summary className="cursor-pointer select-none text-[11.5px] font-medium text-[#66706A] hover:text-[#202923]">
+                      Technical details of this asset
+                    </summary>
+                    <p className="mt-1 font-mono text-[11px] text-[#3A453F] break-all">
+                      SAC {record.asset}
+                    </p>
+                    <p className="font-mono text-[11px] text-[#3A453F] break-all">
+                      Issuer {asset.issuer}
+                    </p>
+                  </details>
                 </div>
                 <div className="space-y-1">
                   <p className="text-[12px] text-[#66706A]">Recipient</p>
@@ -283,9 +283,8 @@ export function DisbursementDetailPage() {
                 </div>
               </div>
 
-              <p className="rounded-[6px] bg-[#F7F6F0] px-3.5 py-2.5 text-[12.5px] leading-[1.55] text-[#4B544E]">
-                Financial fields are fixed at creation: no contract function can change the
-                recipient, amount, category, purpose or reference afterwards.
+              <p className="rounded-[6px] bg-[#F7F6F0] px-3.5 py-2.5 text-[12px] leading-[1.55] text-[#4B544E]">
+                Recipient, amount and reference are fixed at creation.
               </p>
             </div>
 
@@ -354,10 +353,6 @@ export function DisbursementDetailPage() {
                 <h2 className="flex items-center gap-2 text-[17px] font-semibold text-[#27664F]">
                   <BadgeCheck className="w-5 h-5" aria-hidden="true" /> Payment executed
                 </h2>
-                <p className="text-[13.5px] leading-[1.55] text-[#3A453F]">
-                  The contract released the reserved funds to the approved recipient. The executor
-                  could not alter the recipient or the amount.
-                </p>
                 <dl className="space-y-2 text-[13.5px]">
                   <div className="flex justify-between gap-3">
                     <dt className="text-[#4B544E]">Amount</dt>
@@ -389,19 +384,14 @@ export function DisbursementDetailPage() {
                   <Ban className="w-5 h-5" aria-hidden="true" /> Request cancelled
                 </h2>
                 <p className="text-[13.5px] leading-[1.55] text-[#4B544E]">
-                  The administrator cancelled this request before execution. Its reserved amount
-                  was released back to the fund&apos;s available balance.
+                  Cancelled. Reserved funds released.
                 </p>
               </div>
             )}
             {pending && (
               <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-5">
                 <div className="border-b border-[#E7E3D6] pb-3">
-                  <h2 className="text-[17px] font-semibold text-[#202923]">Authorisation actions</h2>
-                  <p className="mt-1 text-[12.5px] text-[#4B544E]">
-                    Threshold: {record.approvals} of {threshold} approvals completed
-                    {thresholdMet ? " — ready to execute" : ""}.
-                  </p>
+                  <h2 className="text-[17px] font-semibold text-[#202923]">Approvals &amp; payment</h2>
                 </div>
 
                 <div className="space-y-1.5">
@@ -415,12 +405,12 @@ export function DisbursementDetailPage() {
                   </Button>
                   <p className="text-[12.5px] leading-[1.5] text-[#4B544E]">
                     {!wallet.address
-                      ? "Connect a designated signatory wallet to approve."
+                      ? "Connect a signatory wallet to approve."
                       : !isSignatory
-                        ? "The connected wallet is not a designated signatory — only signatories can approve."
+                        ? "Only designated signatories can approve."
                         : hasApproved
-                          ? "You have already approved this request."
-                          : "Your wallet signs the approval transaction; the contract records it on-chain."}
+                          ? "You approved this request."
+                          : "Your wallet signs the approval."}
                   </p>
                 </div>
 
@@ -429,11 +419,11 @@ export function DisbursementDetailPage() {
                     variant={thresholdMet ? "brass" : "secondary"}
                     className="w-full"
                     onClick={() => void act("execute")}
-                    disabled={!wallet.address || busy}
+                    disabled={!wallet.address || busy || !thresholdMet}
                     busy={activeAction === "execute"}
                   >
                     <Play className="w-4 h-4" aria-hidden="true" />
-                    {thresholdMet ? "Execute payment" : "Attempt execution (will be refused)"}
+                    Execute payment
                   </Button>
                   {recipientCheck && (
                     <p
@@ -447,12 +437,34 @@ export function DisbursementDetailPage() {
                     </p>
                   )}
                   <p className="text-[12.5px] leading-[1.5] text-[#4B544E]">
-                    {!wallet.address
-                      ? "Connect any wallet to submit execution (it pays the network fee)."
-                      : !thresholdMet
-                        ? `Approvals ${record.approvals}/${threshold} — the contract refuses to release funds until the threshold is met. You can try: the refusal is enforced on-chain.`
-                        : "Threshold met. Execution is permissionless — the contract pays the stored recipient the stored amount."}
+                    {!thresholdMet
+                      ? `Needs ${threshold} approvals (${record.approvals} of ${threshold}).`
+                      : !wallet.address
+                        ? "Connect any wallet to submit the payment."
+                        : "Approved — any wallet can submit the payment."}
                   </p>
+                  {!thresholdMet && wallet.address && (
+                    <details className="pt-1">
+                      <summary className="cursor-pointer select-none text-[12px] font-medium text-[#66706A] hover:text-[#202923]">
+                        Reviewing the rule? Send a below-threshold attempt
+                      </summary>
+                      <p className="mt-1 text-[12px] leading-[1.5] text-[#66706A]">
+                        For reviewers: the contract refuses it with{" "}
+                        <span className="font-mono">ThresholdNotMet</span> — nothing is submitted.
+                      </p>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="mt-2"
+                        onClick={() => void act("execute")}
+                        disabled={busy}
+                        busy={activeAction === "execute"}
+                      >
+                        <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                        Attempt execution below threshold (will be refused)
+                      </Button>
+                    </details>
+                  )}
                 </div>
 
                 {isAdmin && (
@@ -501,16 +513,11 @@ export function DisbursementDetailPage() {
             )}
 
             <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5">
-              <p className="flex items-start gap-2 text-[12.5px] leading-[1.55] text-[#4B544E]">
-                <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0 text-[#27664F]" aria-hidden="true" />
-                Every action on this page is verified against the deployed Soroban contract and
-                linked to its Stellar Testnet transaction.
-              </p>
               <Link
                 to="/verify"
-                className="mt-3 inline-flex text-[13px] font-semibold text-[#27664F] hover:text-[#153D32] underline underline-offset-2"
+                className="inline-flex text-[13px] font-semibold text-[#27664F] hover:text-[#153D32] underline underline-offset-2"
               >
-                Open public verification
+                Public verification
               </Link>
             </div>
 

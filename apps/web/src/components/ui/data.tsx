@@ -102,11 +102,11 @@ export function ApprovalProgress({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-3 text-[13px]">
         <span className="font-medium text-[#202923] tabular-nums">
-          {completed} of {required} required approvals
+          {completed} of {required} approvals
         </span>
         {!compact && (
           <span className="text-[#4B544E] text-[12px] tabular-nums">
-            {totalSignatories} designated signatories
+            {totalSignatories} signatories
           </span>
         )}
       </div>
@@ -145,8 +145,7 @@ export function TestnetNotice({ message, compact = false }: { message?: string; 
           ·
         </span>
         <span>
-          {message ??
-            "Live on-chain state. Amounts are test stablecoins (USDC, EURC) with no monetary value, and all names are fictional demonstration data."}
+          {message ?? "Test assets only. Demo data, no monetary value."}
         </span>
       </p>
     </div>

@@ -59,8 +59,8 @@ based on an unverified assumption.
 | Signatory C | `GAHA5WJ5NESXG2XS7JJSZ2B7H6R7FCXPB3LPQWUWPDO2FUFSBWAEHMSF` (designated, not used in the demo approvals) |
 | Recipient | `GBKR6RP4P3R3Q3ZC5KUJVENY7XIK4OJQDV3HDFBFMNFS6FAG2BNOCOJL` |
 | Final state | USDC: balance 400.00, reserved 0.00, available 400.00 (600 deposited, 200 paid) · EURC: balance 5.20, reserved 0.00, available 5.20 (10.40 deposited, 5.20 paid) |
-| Requests | #1 USDC 200.00 "Borehole Pump Repair" — Paid · #2 EURC 0.20 "Community Equipment" (pilot) — Paid · #3 EURC 5.00 "Community Equipment" — Paid |
-| Audit events | 16 on-chain events (1 init, 3 deposits, 3 created, 6 approved, 3 paid), all shown on `/activity` with transaction links |
+| Requests | #1 USDC 200.00 "Borehole Pump Repair" — Paid · #2 EURC 0.20 "Community Equipment" (pilot) — Paid · #3 EURC 5.00 "Community Equipment" — Paid · #4 USDC 5.00 "Borehole valve inspection" — Cancelled (funds released) |
+| Audit events | 18 on-chain events (1 init, 3 deposits, 4 created, 6 approved, 3 paid, 1 cancelled), all shown on `/activity` with transaction links |
 
 Key transactions (all confirmed on Testnet, re-checked by `npm run e2e:verify`):
 
@@ -101,7 +101,7 @@ Key transactions (all confirmed on Testnet, re-checked by `npm run e2e:verify`):
 | # | Requirement | Status | Evidence |
 |---|---|---|---|
 | P1-1 | Allocation overview | **VERIFIED** | `/allocations` renders; USDC plan is explicitly labelled display metadata; category spend reconciled with on-chain USDC paid. |
-| P1-2 | Activity log | **VERIFIED** | `/activity` lists all 16 on-chain events from contract events, each with asset, amount, date, origin and transaction link. Screenshots: see `docs/screenshots/`. |
+| P1-2 | Activity log | **VERIFIED** | `/activity` lists all 18 on-chain events from contract events, each with asset, amount, date, origin and transaction link. Screenshots: see `docs/screenshots/`. |
 | P1-3 | CSV export | **IMPLEMENTED** | "Export CSV" button calls `buildAuditCsv` with asset columns (`asset_code`, `asset_contract`, `amount`, `amount_base_units`). Button present on `/activity`; the downloaded file was not opened in this session. |
 | P1-4 | Responsive polish | **VERIFIED** | Mobile 390 px and tablet 820 px pass no-overflow checks; mobile tables show a swipe hint; Fund asset table rebuilt from a scrolling table into stacked per-asset cards. Screenshots: see `docs/screenshots/`. |
 | P1-5 | Docs portal | **VERIFIED** | `/docs` has 12 pages (overview + 11), search, TOC, prev/next, SVG diagrams, deployed-contracts bar. Screenshots: see `docs/screenshots/`. |

@@ -121,18 +121,15 @@ export function VerifyPage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
           <div className="space-y-2.5 max-w-2xl">
             <p className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#8A6428]">
-              <ShieldCheck className="w-4 h-4" aria-hidden="true" /> The evidence layer · no wallet required
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" /> Public record · no wallet required
             </p>
             <h1 className="font-display text-[clamp(2rem,4vw,3.1rem)] font-semibold tracking-[-0.04em] leading-[1.02] text-[#202923]">
               {FUND_META.fundName}
             </h1>
             <p className="text-[14.5px] leading-[1.6] text-[#4B544E]">
-              Inspect approved settlement assets, each asset&apos;s individual fund balance,
-              deposits and disbursements by currency, approval progress and payment references —
-              read directly from the deployed contract. Everything tagged{" "}
-              <span className="font-medium text-[#153D32]">on-chain verified</span> comes from
-              contract state or a confirmed transaction; planning figures are marked as display
-              metadata.
+              Read directly from the deployed contract. Rows marked{" "}
+              <span className="font-medium text-[#153D32]">on-chain verified</span> come from
+              contract state or a confirmed transaction.
             </p>
           </div>
           <div className="md:text-right shrink-0">

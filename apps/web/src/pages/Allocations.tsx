@@ -49,13 +49,11 @@ export function AllocationsPage() {
       <div className="space-y-6">
         <div className="space-y-1.5">
           <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#202923]">
-            Fund allocations
+            Allocations
           </h1>
-          <p className="max-w-2xl text-[14.5px] leading-[1.6] text-[#4B544E]">
-            The committee&apos;s USDC planning budgets, reconciled against on-chain USDC spending.
-            The plan is display metadata — the contract enforces per-asset availability and
-            reservations, not per-category caps. Other approved assets are reported separately and
-            never added to this USDC plan.
+          <p className="max-w-2xl text-[14px] leading-[1.6] text-[#4B544E]">
+            USDC plan against on-chain spending. Display only — the contract enforces per-asset
+            availability, not category budgets.
           </p>
         </div>
 

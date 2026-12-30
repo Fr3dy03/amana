@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
+  AlertTriangle,
   ArrowLeftRight,
   BookOpen,
   LayoutDashboard,
@@ -9,6 +10,7 @@ import {
   LogOut,
   Menu,
   PieChart,
+  Settings2,
   ShieldCheck,
   Wallet,
   X,
@@ -34,7 +36,18 @@ const NAV_ITEMS: NavItem[] = [
     Icon: LayoutDashboard,
     match: (p) => p === "/dashboard" || p === "/dashboard/",
   },
-  { label: "Fund", to: "/fund", Icon: Landmark, match: (p) => p.startsWith("/fund") },
+  {
+    label: "Fund",
+    to: "/fund",
+    Icon: Landmark,
+    match: (p) => p === "/fund" || (p.startsWith("/fund/") && !p.startsWith("/fund/setup")),
+  },
+  {
+    label: "Fund setup",
+    to: "/fund/setup",
+    Icon: Settings2,
+    match: (p) => p.startsWith("/fund/setup"),
+  },
   {
     label: "Allocations",
     to: "/allocations",
@@ -80,8 +93,22 @@ function WalletBlock() {
           <Wallet className="w-3.5 h-3.5" aria-hidden="true" />
           Connect wallet
         </Button>
+        {wallet.error && (
+          <p
+            role="alert"
+            className="rounded-[6px] border border-[#E9DCC2] bg-[#F7EFDF] px-2.5 py-2 text-[11.5px] leading-snug text-[#8A6428]"
+          >
+            {wallet.error}
+          </p>
+        )}
         <p className="text-[11.5px] leading-snug text-[#66706A]">
-          Signatory and administrator actions require a connected Testnet wallet.
+          Connect a wallet to approve or request.{" "}
+          <Link
+            to="/guide#wallet"
+            className="font-semibold text-[#27664F] underline underline-offset-2 hover:text-[#153D32]"
+          >
+            Need a wallet?
+          </Link>
         </p>
       </div>
     );
@@ -104,6 +131,24 @@ function WalletBlock() {
       >
         <LogOut className="w-4 h-4" aria-hidden="true" />
       </button>
+    </div>
+  );
+}
+
+/** Shown above page content when the connected wallet is on another network. */
+function NetworkBanner() {
+  const wallet = useWallet();
+  if (!wallet.address || wallet.networkOk) return null;
+  return (
+    <div
+      role="alert"
+      className="mb-6 flex items-start gap-2.5 rounded-[8px] border border-[#E3C9B8] bg-[#F7EFDF] px-4 py-3 text-[13px] leading-[1.5] text-[#8A6428]"
+    >
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <span>
+        <strong className="font-semibold">Your wallet is on a different network.</strong> Switch it
+        to Stellar Testnet — approving, requesting and depositing can only be signed on Testnet.
+      </span>
     </div>
   );
 }
@@ -221,6 +266,7 @@ export function AppShell({ title, breadcrumb, actions, children }: AppShellProps
         </header>
 
         <main className="flex-1 w-full max-w-[1140px] mx-auto px-4 sm:px-8 py-7 sm:py-9">
+          <NetworkBanner />
           {children}
         </main>
       </div>

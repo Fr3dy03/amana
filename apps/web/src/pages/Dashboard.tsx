@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus } from "lucide-react";
 import { AppShell } from "../components/layout/AppShell";
+import { StartHere } from "../components/onboarding/StartHere";
 import {
   ApprovalProgress,
   DisbursementStatusLabel,
@@ -13,6 +15,7 @@ import { TxHashLink } from "../components/ui/controls";
 import { AssetLogo } from "../components/ui/AssetLogo";
 import { useChainData, roleFor } from "../hooks/useChainData";
 import { useWallet } from "../services/wallet";
+import { hasApproved } from "../services/stellar";
 import { describeAuditEvent, shortDateTime } from "../services/describe";
 import { formatDateTime } from "../services/format";
 import { assetForSac, formatAssetAmount, formatAssetWithCode } from "../services/assets";
@@ -20,7 +23,7 @@ import { categoryLabelByCode } from "../services/categories";
 import { FUND_META, POLICY } from "../services/config";
 
 export function DashboardPage() {
-  const { fund, stats, disbursements, events, error } = useChainData();
+  const { fund, stats, disbursements, events, error, lastLoadedAt } = useChainData();
   const wallet = useWallet();
   const role = roleFor(wallet.address, fund);
 
@@ -30,14 +33,32 @@ export function DashboardPage() {
     .filter((d) => d.status === 0)
     .sort((a, b) => (a.id < b.id ? 1 : -1));
 
-  const greeting =
-    role.kind === "admin"
-      ? "Good day, Administrator."
-      : role.kind === "signatory"
-        ? `Good day, Signatory ${String.fromCharCode(65 + role.index)}.`
-        : "The community fund, at a glance.";
+  // Connected signatory: which pending requests still await THIS signer's approval?
+  const [myApprovals, setMyApprovals] = useState<Record<string, boolean>>({});
+  const signerAddress = role.kind === "signatory" ? wallet.address : null;
+  const pendingKey = pending.map((d) => d.id.toString()).join(",");
+  useEffect(() => {
+    if (!signerAddress || pending.length === 0) {
+      setMyApprovals({});
+      return;
+    }
+    let cancelled = false;
+    void Promise.all(
+      pending.map(async (d) => [d.id.toString(), await hasApproved(d.id, signerAddress)] as const),
+    )
+      .then((pairs) => {
+        if (!cancelled) setMyApprovals(Object.fromEntries(pairs));
+      })
+      .catch(() => {
+        // Advisory only — the request page stays authoritative.
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pendingKey tracks the id list
+  }, [signerAddress, pendingKey, lastLoadedAt]);
 
-  const recent = [...events].reverse().slice(0, 5);
+const recent = [...events].reverse().slice(0, 5);
   const statList = stats ?? [];
 
   return (
@@ -57,27 +78,29 @@ export function DashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1.5">
             <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#202923]">
-              {greeting}
+              Overview
             </h1>
             <p className="text-[14.5px] text-[#4B544E]">
-              {FUND_META.fundName} · multi-stablecoin fund on Stellar Testnet
+              {FUND_META.fundName}
             </p>
           </div>
           <Link
             to="/verify"
             className="text-[13.5px] font-semibold text-[#27664F] hover:text-[#153D32] underline underline-offset-4 whitespace-nowrap"
           >
-            Public verification view
+            Public record
           </Link>
         </div>
 
-        <TestnetNotice />
+        <TestnetNotice compact />
         {error && <ErrorLine message={`Could not read on-chain state: ${error}`} />}
+        {role.kind === "disconnected" && <StartHere mode="visitor" />}
+        {role.kind === "observer" && <StartHere mode="observer" />}
 
         {statList.length > 0 && (
           <div className="space-y-3">
             <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#66706A]">
-              Asset-specific fund balance
+              Balances
             </h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
               {statList.map((st) => {
@@ -141,7 +164,7 @@ export function DashboardPage() {
                           <span className="font-medium text-[#202923]">
                             {formatAssetWithCode(asset, st.available)}
                           </span>{" "}
-                          available to commit · held by the fund contract
+                          available
                         </p>
                       </div>
 
@@ -170,41 +193,30 @@ export function DashboardPage() {
                           <dd className="mt-1 font-mono text-[12.5px] font-medium tabular-nums text-[#202923]">
                             {formatAssetWithCode(asset, st.reserved)}
                           </dd>
-                          <p className="mt-1 text-[11px] leading-snug text-[#66706A]">
-                            {st.pending_count > 0
-                              ? `${st.pending_count} pending request(s)`
-                              : "No pending requests"}
-                          </p>
                         </div>
                         <div>
                           <dt className="text-[11px] font-medium text-[#66706A]">Disbursed</dt>
                           <dd className="mt-1 font-mono text-[12.5px] font-medium tabular-nums text-[#202923]">
                             {formatAssetWithCode(asset, st.total_paid)}
                           </dd>
-                          <p className="mt-1 text-[11px] leading-snug text-[#66706A]">
-                            {st.paid_count > 0
-                              ? `${st.paid_count} paid payment(s)`
-                              : "No payments yet"}
-                          </p>
+                          {st.paid_count > 0 && (
+                            <p className="mt-1 text-[11px] leading-snug text-[#66706A]">
+                              {st.paid_count} payment{st.paid_count === 1 ? "" : "s"}
+                            </p>
+                          )}
                         </div>
                         <div>
                           <dt className="text-[11px] font-medium text-[#66706A]">Deposited</dt>
                           <dd className="mt-1 font-mono text-[12.5px] font-medium tabular-nums text-[#202923]">
                             {formatAssetWithCode(asset, st.total_deposited)}
                           </dd>
-                          <p className="mt-1 text-[11px] leading-snug text-[#66706A]">
-                            Total into the fund
-                          </p>
                         </div>
                       </dl>
                     </div>
                     <div className="flex items-center justify-between gap-3 border-t border-[#E4E9E0] bg-[#FDFCFA]/60 px-5 py-2.5 sm:px-6">
-                      <span className="truncate font-mono text-[10.5px] text-[#66706A]">
-                        SAC {st.asset}
-                      </span>
                       <Link
                         to="/verify"
-                        className="shrink-0 text-[11.5px] font-semibold text-[#27664F] hover:text-[#153D32]"
+                        className="ml-auto shrink-0 text-[11.5px] font-semibold text-[#27664F] hover:text-[#153D32]"
                       >
                         Verify on-chain →
                       </Link>
@@ -213,10 +225,6 @@ export function DashboardPage() {
                 );
               })}
             </div>
-            <p className="text-[12px] text-[#66706A]">
-              Each approved stablecoin is accounted for separately. Amana never adds different
-              currencies together.
-            </p>
           </div>
         )}
 
@@ -224,20 +232,17 @@ export function DashboardPage() {
           <div className="lg:col-span-7 space-y-6">
             <div>
               <div className="flex items-center justify-between gap-3 mb-3">
-                <h2 className="text-[17px] font-semibold text-[#202923]">Pending attention</h2>
+                <h2 className="text-[17px] font-semibold text-[#202923]">Pending requests</h2>
                 <Link
                   to="/disbursements"
                   className="text-[13px] font-semibold text-[#27664F] hover:text-[#153D32]"
                 >
-                  View all requests
+                  All requests
                 </Link>
               </div>
 
               {pending.length === 0 && !error ? (
-                <EmptyState
-                  title="Nothing awaiting approval"
-                  description="New expenditure requests will appear here with their live approval progress."
-                />
+                <EmptyState title="No pending requests" />
               ) : (
                 <ul className="space-y-3">
                   {pending.map((d) => {
@@ -255,6 +260,16 @@ export function DashboardPage() {
                               <span className="font-mono text-[12px] text-[#66706A]">
                                 #{d.id.toString()}
                               </span>
+                              {signerAddress && myApprovals[d.id.toString()] === false && (
+                                <span className="rounded-full border border-[#E9DCC2] bg-[#F7EFDF] px-2.5 py-0.5 text-[11px] font-semibold text-[#8A6428]">
+                                  Awaiting your approval
+                                </span>
+                              )}
+                              {signerAddress && myApprovals[d.id.toString()] === true && (
+                                <span className="rounded-full bg-[#DDE8DF] px-2.5 py-0.5 text-[11px] font-semibold text-[#153D32]">
+                                  You approved
+                                </span>
+                              )}
                             </div>
                             <p className="text-[18px] font-semibold text-[#202923]">{d.purpose}</p>
                             <p className="text-[13px] text-[#4B544E]">
@@ -271,8 +286,8 @@ export function DashboardPage() {
                             </p>
                             <p className="text-[12px] text-[#4B544E]">
                               {key === "ready_for_execution"
-                                ? "Threshold met — executable"
-                                : `Awaiting ${threshold}-of-${signerCount} authorisation`}
+                                ? "Ready to execute"
+                                : `Awaiting approvals (${d.approvals} of ${threshold})`}
                             </p>
                           </div>
                         </div>
@@ -294,7 +309,7 @@ export function DashboardPage() {
                             to={`/disbursements/${d.id.toString()}`}
                             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium text-[#FDFCFA] bg-[#202923] hover:bg-[#2A352F] rounded-[5px] transition-colors"
                           >
-                            <span>Review request</span>
+                            <span>Review</span>
                             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                           </Link>
                         </div>
@@ -305,53 +320,6 @@ export function DashboardPage() {
               )}
             </div>
 
-            <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E7E3D6]">
-                <h2 className="text-[17px] font-semibold text-[#202923]">Financial position</h2>
-                <Link
-                  to="/fund"
-                  className="text-[13px] font-semibold text-[#27664F] hover:text-[#153D32]"
-                >
-                  Fund profile
-                </Link>
-              </div>
-              {statList.length > 0 ? (
-                <div className="pt-1 space-y-4">
-                  {statList.map((st) => {
-                    const asset = assetForSac(st.asset);
-                    const rows: [string, string][] = [
-                      ["Contract balance (current)", formatAssetWithCode(asset, st.token_balance)],
-                      ["Reserved for pending requests", formatAssetWithCode(asset, st.reserved)],
-                      ["Available to commit", formatAssetWithCode(asset, st.available)],
-                      ["Total deposited", formatAssetWithCode(asset, st.total_deposited)],
-                      ["Total disbursed", formatAssetWithCode(asset, st.total_paid)],
-                    ];
-                    return (
-                      <div key={st.asset}>
-                        <p className="pt-2 pb-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#66706A]">
-                          {asset.code} — {asset.name}
-                        </p>
-                        <dl className="divide-y divide-[#F0EEE4] text-[13.5px]">
-                          {rows.map(([label, value]) => (
-                            <div
-                              key={label}
-                              className="flex items-center justify-between gap-4 py-2.5"
-                            >
-                              <dt className="text-[#4B544E]">{label}</dt>
-                              <dd className="font-mono text-[13px] font-medium text-[#202923] tabular-nums">
-                                {value}
-                              </dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="pt-3 text-[13px] text-[#66706A]">Reading on-chain state…</p>
-              )}
-            </div>
           </div>
 
           <div className="lg:col-span-5">

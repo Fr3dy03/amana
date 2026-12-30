@@ -5,6 +5,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { TestnetNotice } from "../components/ui/data";
 import { TxHashLink } from "../components/ui/controls";
 import { CONTRACT_ID, DEMO_FUNDING, FUND_META, POLICY } from "../services/config";
+import { assetByCode } from "../services/assets";
 import demoRun from "../config/demo-run.json";
 
 const runHashes = demoRun?.summary?.txHashes as Record<string, string> | undefined;
@@ -16,6 +17,8 @@ function Mono({ children }: { children: ReactNode }) {
 export function GuidePage() {
   const usdcDeposit = DEMO_FUNDING.deposits?.USDC?.txHash;
   const eurcDeposit = DEMO_FUNDING.deposits?.EURC?.txHash;
+  const usdc = assetByCode("USDC");
+  const eurc = assetByCode("EURC");
 
   return (
     <AppShell title="Guide">
@@ -31,6 +34,64 @@ export function GuidePage() {
         </div>
 
         <TestnetNotice compact />
+
+        <section
+          id="wallet"
+          aria-labelledby="wallet-help-title"
+          className="scroll-mt-24 rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-3"
+        >
+          <h2 id="wallet-help-title" className="text-[17px] font-semibold text-[#202923]">
+            Setting up a Testnet wallet
+          </h2>
+          <ol className="list-decimal pl-5 space-y-2 text-[13.5px] leading-[1.6] text-[#4B544E]">
+            <li>
+              Install a Stellar wallet — Varial, xBull, Albedo, LOBSTR, Hana or Rabet — and create
+              an account.
+            </li>
+            <li>
+              Switch the wallet&apos;s network to{" "}
+              <strong className="text-[#202923]">Testnet</strong>.
+            </li>
+            <li>
+              Add free test XLM at{" "}
+              <a
+                href="https://friendbot.stellar.org"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-[#27664F] underline underline-offset-2"
+              >
+                friendbot.stellar.org
+              </a>{" "}
+              (paste your address there). XLM pays the network fee for approvals, requests and
+              payouts.
+            </li>
+            <li>
+              To hold or deposit a stablecoin, add a trustline for it in your wallet. The verified
+              Testnet assets are:
+              <span className="mt-1 block rounded-[6px] bg-[#F7F6F0] px-3 py-2 font-mono text-[11.5px] leading-[1.7] text-[#3A453F] break-all">
+                USDC — issuer {usdc?.issuer ?? "—"}
+                <br />
+                EURC — issuer {eurc?.issuer ?? "—"}
+              </span>
+              Never add an asset that reuses these codes from a different issuer.
+            </li>
+            <li>
+              Approving a request needs only XLM for the fee — not USDC or EURC. Executing an
+              approved payment can be done from any connected wallet.
+            </li>
+          </ol>
+          <p className="text-[12.5px] text-[#66706A]">
+            The{" "}
+            <Link
+              to="/docs/testnet"
+              className="font-semibold text-[#27664F] underline underline-offset-2"
+            >
+              Testnet walkthrough
+            </Link>{" "}
+            and the repository file docs/WALLET_SETUP.md cover trustlines and faucets in more
+            detail.
+          </p>
+        </section>
 
         <section className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-3">
           <h2 className="text-[17px] font-semibold text-[#202923]">The 60-second tour</h2>

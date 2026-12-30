@@ -5,6 +5,7 @@ import { ChainDataProvider } from "./hooks/useChainData";
 import { LandingPage } from "./pages/Landing";
 import { DashboardPage } from "./pages/Dashboard";
 import { FundPage } from "./pages/Fund";
+import { FundSetupPage } from "./pages/FundSetup";
 import { AllocationsPage } from "./pages/Allocations";
 import { DisbursementsPage } from "./pages/Disbursements";
 import { NewDisbursementPage } from "./pages/NewDisbursement";
@@ -65,6 +66,7 @@ export function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/fund" element={<FundPage />} />
+            <Route path="/fund/setup" element={<FundSetupPage />} />
             <Route path="/allocations" element={<AllocationsPage />} />
             <Route path="/disbursements" element={<DisbursementsPage />} />
             <Route path="/disbursements/new" element={<NewDisbursementPage />} />

@@ -140,6 +140,12 @@ export async function fetchApprovals(requestId: bigint): Promise<string[]> {
   return unwrapContractResult(tx.result);
 }
 
+/** Whether one signer address has already recorded an approval for a request. */
+export async function hasApproved(requestId: bigint, signer: string): Promise<boolean> {
+  const tx = await readClient().has_approved({ request_id: requestId, signer });
+  return Boolean(tx.result);
+}
+
 // ---------------------------------------------------------------------------
 // Recipient pre-flight (Horizon, advisory only — the SAC transfer decides)
 // ---------------------------------------------------------------------------

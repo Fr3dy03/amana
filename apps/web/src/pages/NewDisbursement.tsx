@@ -17,12 +17,11 @@ import { runTx, type TxProgress } from "../services/tx";
 import { shortAddr } from "../services/format";
 import {
   assetForSac,
-  formatAssetAmount,
   formatAssetWithCode,
   parseAssetAmount,
 } from "../services/assets";
 import { checkRecipientAsset, type RecipientAssetCheck } from "../services/stellar";
-import { CATEGORY_LABELS, CONTRACT_ID, FUND_META, POLICY } from "../services/config";
+import { CATEGORY_LABELS, CONTRACT_ID, POLICY } from "../services/config";
 
 const CATEGORY_OPTIONS = [
   Category.Water,
@@ -158,13 +157,8 @@ export function NewDisbursementPage() {
       <div className="space-y-6">
         <div className="space-y-1.5">
           <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#202923]">
-            Create a disbursement request
+            New request
           </h1>
-          <p className="text-[14.5px] text-[#4B544E] max-w-2xl">
-            Submitting reserves the amount from the selected asset&apos;s available balance. The
-            request — including its asset — is frozen once created and awaits {threshold} of{" "}
-            {fund?.signatories.length ?? 3} signatory approvals on-chain.
-          </p>
         </div>
 
         <TestnetNotice compact />
@@ -172,8 +166,7 @@ export function NewDisbursementPage() {
         {role.kind === "disconnected" && (
           <div className="max-w-xl rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 space-y-4">
             <p className="text-[13.5px] leading-[1.6] text-[#3A453F]">
-              Connect the <strong>{FUND_META.adminLabel}</strong> wallet to create a request — the
-              contract only accepts requests signed by the configured administrator
+              Only the administrator wallet can create requests
               {fund ? (
                 <>
                   {" "}
@@ -191,12 +184,8 @@ export function NewDisbursementPage() {
         {role.kind !== "disconnected" && role.kind !== "admin" && (
           <div className="max-w-xl space-y-3">
             <ErrorLine
-              message={`Connected wallet ${shortAddr(wallet.address ?? "", 5)} is not the fund administrator. Request creation is restricted to the administrator wallet.`}
+              message={`This wallet (${shortAddr(wallet.address ?? "", 5)}) is not the administrator.`}
             />
-            <p className="text-[13.5px] text-[#4B544E]">
-              Signatories approve from the request page. Executing a fully-approved payment is
-              permissionless — any connected wallet can submit it.
-            </p>
           </div>
         )}
 
@@ -204,7 +193,7 @@ export function NewDisbursementPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div className="lg:col-span-7 rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-5">
               <div className="space-y-2">
-                <FieldLabel htmlFor="asset">Settlement asset (from the contract allowlist)</FieldLabel>
+                <FieldLabel htmlFor="asset">Currency</FieldLabel>
                 <select
                   id="asset"
                   value={assetSac}
@@ -226,10 +215,15 @@ export function NewDisbursementPage() {
                       <span className="font-semibold text-[#202923]">{selectedAsset.code}</span> ·{" "}
                       {selectedAsset.name} · {selectedAsset.fiatCurrency} · {selectedAsset.network}
                     </p>
-                    <p className="font-mono text-[11px] break-all">
-                      SAC {selectedAsset.sacAddress}
-                    </p>
-                    <p>Issuer {selectedAsset.issuer}</p>
+                    <details className="mt-1">
+                      <summary className="cursor-pointer select-none text-[11.5px] font-medium text-[#66706A] hover:text-[#202923]">
+                        Technical details of this asset
+                      </summary>
+                      <p className="mt-1 break-all font-mono text-[11px]">
+                        SAC {selectedAsset.sacAddress}
+                      </p>
+                      <p className="break-all">Issuer {selectedAsset.issuer}</p>
+                    </details>
                   </div>
                 )}
               </div>
@@ -248,9 +242,6 @@ export function NewDisbursementPage() {
                     </option>
                   ))}
                 </select>
-                <p className="text-[12px] text-[#66706A]">
-                  A closed on-chain enum — the contract validates it itself.
-                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -274,10 +265,6 @@ export function NewDisbursementPage() {
                   onChange={(e) => setAmountText(e.target.value)}
                   className={`${MONO_INPUT_CLASSES} tabular-nums`}
                 />
-                <p className="text-[12px] text-[#66706A]">
-                  Up to {selectedAsset?.decimals ?? 7} decimal places, validated for the selected
-                  asset.
-                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -300,9 +287,6 @@ export function NewDisbursementPage() {
                     {recipientCheck.message}
                   </p>
                 )}
-                <p className="text-[12px] text-[#66706A]">
-                  Must be a valid Stellar account (G…). It cannot be the fund contract itself.
-                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -336,7 +320,7 @@ export function NewDisbursementPage() {
             <div className="lg:col-span-5 space-y-4">
               <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] p-5 sm:p-6 space-y-4">
                 <h2 className="text-[17px] font-semibold text-[#202923] border-b border-[#E7E3D6] pb-3">
-                  Review before submitting
+                  Summary
                 </h2>
                 <dl className="space-y-2.5 text-[13.5px]">
                   <div className="flex justify-between gap-3">
@@ -386,12 +370,12 @@ export function NewDisbursementPage() {
                 )}
 
                 <Button className="w-full" onClick={() => void submit()} disabled={!ready} busy={busy}>
-                  Submit to contract — wallet will sign
+                  Submit for approval — sign in your wallet
                 </Button>
                 <p className="text-[12px] leading-[1.5] text-[#66706A]">
-                  Submitting reserves {parsedAmount.ok && selectedAsset ? formatAssetAmount(selectedAsset, parsedAmount.value) : "the amount"}{" "}
-                  {selectedAsset?.code ?? ""} and freezes the record. It then awaits {threshold}{" "}
-                  signatory approval(s) before anyone can execute it.
+                  {parsedAmount.ok && selectedAsset
+                    ? `Reserves ${formatAssetWithCode(selectedAsset, parsedAmount.value)} · needs ${threshold} of ${fund?.signatories.length ?? 3} approvals.`
+                    : `Needs ${threshold} of ${fund?.signatories.length ?? 3} approvals.`}
                 </p>
               </div>
               <TxProgressPanel progress={progress} />

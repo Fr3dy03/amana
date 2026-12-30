@@ -75,14 +75,21 @@ async function main() {
     fund.assets.length === 2 && fund.assets.includes(USDC_SAC) && fund.assets.includes(EURC_SAC),
     fund.assets.join(", "),
   );
+  const expectedSignatories =
+    Array.isArray(dep.accounts?.signatories) && dep.accounts.signatories.length > 0
+      ? dep.accounts.signatories
+      : [dep.accounts.signatory1, dep.accounts.signatory2, dep.accounts.signatory3].filter(Boolean);
   check(
     "signatories match deployment",
-    fund.signatories.length === 3 &&
-      fund.signatories.includes(dep.accounts.signatory1) &&
-      fund.signatories.includes(dep.accounts.signatory2) &&
-      fund.signatories.includes(dep.accounts.signatory3),
+    fund.signatories.length === expectedSignatories.length &&
+      expectedSignatories.every((s) => fund.signatories.includes(s)),
   );
-  check("threshold is 2-of-3", fund.threshold === 2 && fund.signatories.length === 3);
+  check(
+    "threshold matches deployment policy",
+    fund.threshold === (dep.policy?.threshold ?? 2) &&
+      fund.signatories.length === (dep.policy?.signatories ?? expectedSignatories.length),
+    `${fund.threshold} of ${fund.signatories.length}`,
+  );
 
   // 2) Verified asset metadata (SAC on-chain reads).
   console.log("\n[assets]");

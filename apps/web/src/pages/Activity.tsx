@@ -68,7 +68,7 @@ export function ActivityPage() {
 
   return (
     <AppShell
-      title="Activity & audit trail"
+      title="Activity"
       actions={
         <Button variant="secondary" size="sm" onClick={exportCsv}>
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -79,24 +79,16 @@ export function ActivityPage() {
       <div className="space-y-6">
         <div className="space-y-1.5">
           <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#202923]">
-            Activity and audit trail
+            Activity
           </h1>
-          <p className="text-[14.5px] text-[#4B544E]">
-            Chronological log of contract events, each tied to its Stellar Testnet transaction and
-            to the original asset.
-          </p>
         </div>
 
-        <TestnetNotice
-          compact
-          message="Every row below is rebuilt from contract events on Stellar Testnet, preserves the asset identity, and links to its transaction hash."
-        />
+        <TestnetNotice compact />
 
         {!eventsComplete && (
           <p className="rounded-[6px] border border-[#E9DCC2] bg-[#F7EFDF] px-3.5 py-2.5 text-[12.5px] text-[#8A6428]">
-            The public RPC retains contract events for a limited window, so some older events may
-            not be listed here. Disbursement records and balances remain complete from contract
-            state — see the verification page.
+            Some older events may be outside the RPC retention window. Balances and requests stay
+            complete from contract state.
           </p>
         )}
 
@@ -124,7 +116,7 @@ export function ActivityPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search events, assets, actors, or descriptions"
+            placeholder="Search activity"
             aria-label="Search activity"
             className={`${INPUT_CLASSES} pl-10`}
           />
@@ -173,8 +165,7 @@ export function ActivityPage() {
 
         {rows.length === 0 && !loading ? (
           <EmptyState
-            title="No events in this view"
-            description="Contract activity will appear here as soon as the fund records a deposit or request."
+            title={query || group !== "all" ? "No matching activity" : "No activity yet"}
           />
         ) : (
           <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] overflow-hidden">

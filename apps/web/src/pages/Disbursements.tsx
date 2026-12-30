@@ -14,7 +14,7 @@ import { useChainData } from "../hooks/useChainData";
 import { shortAddr } from "../services/format";
 import { assetForSac, formatAssetAmount } from "../services/assets";
 import { categoryLabelByCode } from "../services/categories";
-import { POLICY, FUND_META } from "../services/config";
+import { POLICY } from "../services/config";
 
 function dateOnly(unixSeconds: bigint | number): string {
   const secs = Number(unixSeconds);
@@ -83,15 +83,11 @@ export function DisbursementsPage() {
       <div className="space-y-6">
         <div className="space-y-1.5">
           <h1 className="font-display text-[clamp(1.9rem,3.2vw,2.6rem)] font-semibold tracking-[-0.035em] leading-[1.05] text-[#202923]">
-            Disbursement requests
+            Requests
           </h1>
-          <p className="text-[14.5px] text-[#4B544E]">
-            Expenditure requests from creation through signatory approval and payment. Each
-            request keeps its original asset and amount.
-          </p>
         </div>
 
-        <TestnetNotice />
+        <TestnetNotice compact />
 
         <div className="relative">
           <Search
@@ -102,7 +98,7 @@ export function DisbursementsPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by title, recipient, asset, category, or reference"
+            placeholder="Search requests"
             aria-label="Search requests"
             className={`${INPUT_CLASSES} pl-10`}
           />
@@ -151,8 +147,7 @@ export function DisbursementsPage() {
 
         {rows.length === 0 && !loading ? (
           <EmptyState
-            title={query || filter !== "all" || assetFilter !== "all" ? "No requests match this view" : "No requests yet"}
-            description="When the fund administrator creates a disbursement request, it appears here with its live approval state."
+            title={query || filter !== "all" || assetFilter !== "all" ? "No matching requests" : "No requests yet"}
           />
         ) : (
           <div className="rounded-[10px] border border-[#DDE8DF] bg-[#FDFCFA] overflow-hidden">
@@ -223,10 +218,7 @@ export function DisbursementsPage() {
           </div>
         )}
 
-        <p className="text-[12.5px] text-[#66706A]">
-          Requests are immutable once created — no contract function edits the asset, recipient,
-          amount, category, purpose or reference afterwards. {FUND_META.shortName}.
-        </p>
+        <p className="text-[12.5px] text-[#66706A]">Requests are immutable once created.</p>
       </div>
     </AppShell>
   );
