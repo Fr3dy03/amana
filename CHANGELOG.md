@@ -7,6 +7,9 @@ the entries describe the Testnet prototype history.
 
 - Added a root `vercel.json` (install, build, output `apps/web/dist`, SPA rewrite) so importing
   the repository on Vercel needs no settings; documented in the README and the deployment guide.
+- `apps/web` compiles the TypeScript contract client in its own `prebuild`/`predev` hooks and ships
+  `apps/web/vercel.json` with the SPA rewrite, because Vercel selects `apps/web` as the project
+  root for this monorepo; a clean checkout now builds with no extra Vercel settings.
 
 ## Unreleased — in-app deployment and browser wallet QA (2026-12-30)
 

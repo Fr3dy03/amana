@@ -4,10 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "npm --prefix ../../packages/contract-client run build",
     "dev": "vite",
+    "prebuild": "npm --prefix ../../packages/contract-client run build",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "pretypecheck": "npm --prefix ../../packages/contract-client run build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@amana/contract-client": "1.0.0",

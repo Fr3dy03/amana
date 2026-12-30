@@ -366,16 +366,17 @@ live in the Stellar CLI store and in the git ignored `scripts/.state/`.
 
 ### Deploying the web app
 
-The repository includes a root `vercel.json`, so a Vercel import needs no settings:
+A Vercel import of `Fr3dy03/amana` needs no settings. Vercel picks the Vite app in `apps/web`
+as the project root (a root `vercel.json` covers the case where the root is the repository root):
 
 1. In Vercel choose Add New, then Project, and import `Fr3dy03/amana`.
-2. Keep the root directory at the repository root and press Deploy. There are no environment
-   variables to set.
+2. Accept the detected settings and press Deploy. There are no environment variables to set.
 
-Vercel runs `npm install`, then `npm run build` (the typed contract client first, then
-`apps/web`), serves `apps/web/dist`, and rewrites every path to `index.html` for the
-client-side router. Node 22.12 or newer is required; `.nvmrc` pins Node 24. Any static host works
-the same way: build with `npm run build`, serve `apps/web/dist`, and fall back to `index.html`.
+The `apps/web` build compiles the typed contract client (`packages/contract-client`) first, then
+type-checks and bundles the app into `apps/web/dist`. `apps/web/vercel.json` rewrites every path
+to `index.html` for the client-side router. Node 22.12 or newer is required; `.nvmrc` pins Node
+24. Any static host works the same way: build with `npm run build` from the repository root,
+serve `apps/web/dist`, and fall back to `index.html`.
 
 ## Repository structure
 

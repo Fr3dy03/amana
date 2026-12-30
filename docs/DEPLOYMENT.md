@@ -131,13 +131,15 @@ All trustline setup transactions are recorded in `deployments/testnet/deployment
 
 ## Hosting the web app (Vercel)
 
-The repository contains a root `vercel.json`. Importing https://github.com/Fr3dy03/amana on Vercel
-and pressing Deploy is enough (root directory stays at the repository root; no environment
-variables):
+Importing https://github.com/Fr3dy03/amana on Vercel and pressing Deploy is enough. No environment
+variables are needed.
 
-- Install: `npm install` (npm workspaces)
-- Build: `npm run build` (builds `packages/contract-client`, then type-checks and bundles `apps/web`)
-- Output: `apps/web/dist`
-- Rewrite: every path to `/index.html` for the client-side router
+- Vercel selects `apps/web` as the project root for this monorepo (the root `vercel.json` covers
+  importing with the root directory set to the repository root).
+- Install: `npm install` at the repository root (npm workspaces).
+- Build: `apps/web`'s `prebuild` compiles `packages/contract-client`; the build then runs
+  `tsc --noEmit && vite build`.
+- Output: `apps/web/dist` (includes `public/amana_fund.wasm`).
+- Rewrite: `apps/web/vercel.json` sends every path to `/index.html` for the client-side router.
 
 Any static host works with the same build output. Node 22.12 or newer is required (`.nvmrc` pins 24).
