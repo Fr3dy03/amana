@@ -11,7 +11,7 @@ Event: Stellar Hacks: Full Orbit · Deadline: 29 Dec 2026, 20:00 UTC · Network:
 | Category | Community finance / treasury management on Stellar |
 | Network | Stellar Testnet |
 | Repository | https://github.com/Fr3dy03/amana |
-| Live app | Run locally (`npm install && npm run dev` → `http://localhost:5173`), or import https://github.com/Fr3dy03/amana on Vercel (root `vercel.json`, no settings needed); no public URL attached yet |
+| Live app | https://amana-weld.vercel.app/ (Stellar Testnet build of this repository on Vercel) |
 | Public verification page | `http://localhost:5173/verify` (same app, wallet-free) |
 | Contract ID | `CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3` |
 | Demo video | Optional — script in §8; not recorded |
@@ -142,7 +142,7 @@ All 21 images live in `docs/screenshots/`; see the screenshot table in the root 
 - EURC amounts are scaled to Circle's faucet (20 EURC per claim): 10.4 EURC deposited (0.4 pilot + 10 faucet-funded) and 5.2 EURC paid (0.2 pilot + 5); the brief's 400 EURC / 150 EURC could not be funded.
 - Unauthorized execution is refused by Soroban simulation (`ThresholdNotMet`), so no failed
   on-chain transaction exists; evidence is the refusal, unchanged state and unit tests.
-- No public URL yet. The repository is published at https://github.com/Fr3dy03/amana and ships a root `vercel.json` for a zero-setting Vercel import.
+- Live app: https://amana-weld.vercel.app/. Repository: https://github.com/Fr3dy03/amana (Testnet prototype, hosted statically on Vercel).
 - Policy is fixed at initialization (no signer rotation, no asset changes without redeploy).
 - Allocation caps are display metadata; the contract enforces per-asset availability only.
 

@@ -76,11 +76,11 @@ Each decision: context → choice → why. Newest last.
 **Choice:** Obtain testnet USDC programmatically where possible (e.g. Testnet DEX swap of friendbot XLM, or documented faucet steps) and record exactly how the demo float was sourced in KNOWN_LIMITATIONS / DEMO_GUIDE. If programmatic acquisition is unavailable at build time, scale demo amounts to the available float and disclose it — never fake USDC or issue a substitute token.
 **Why:** Mission forbids issuing an Amana token and forbids presenting mock payments as real. Honest scaling beats fake scale.
 
-## TD-16 — No hosted deployment; local run is the judge path
+## TD-16 — Static build: local run first, then hosted on Vercel
 **Context:** No hosting credentials/CLIs in the environment (no gh/vercel/netlify).
 **Choice:** Provide `npm run dev`/`npm run preview` with zero configuration; contract + token addresses are public constants in config.
 **Why:** Rules allow run instructions; local SPA hits public Testnet RPC directly; nothing extra for a judge to provision.
-**Update (2026-12-30):** a root `vercel.json` now configures a Vercel import (install, build, output `apps/web/dist`, SPA rewrite) so the same static build can be hosted without code changes. The local run path stays the default until the import is performed.
+**Update (2026-12-30):** a root `vercel.json` configures a Vercel import (install, build, output `apps/web/dist`, SPA rewrite) so the same static build can be hosted without code changes. The import has been done: the app is live at https://amana-weld.vercel.app/. Vercel selects `apps/web` as the project root; `apps/web/vercel.json` carries the SPA rewrite and the `apps/web` `prebuild` compiles the contract client. The local run path remains supported.
 
 ## TD-17 — Closed expenditure-category vocabulary (on-chain enum)
 **Context:** The first draft stored `category` as free text; meaningless or inconsistent category strings would make allocation reporting (the per-category breakdown in the UI) unreliable.

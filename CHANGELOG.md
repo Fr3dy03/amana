@@ -10,6 +10,8 @@ the entries describe the Testnet prototype history.
 - `apps/web` compiles the TypeScript contract client in its own `prebuild`/`predev` hooks and ships
   `apps/web/vercel.json` with the SPA rewrite, because Vercel selects `apps/web` as the project
   root for this monorepo; a clean checkout now builds with no extra Vercel settings.
+- Deployed the web app on Vercel: https://amana-weld.vercel.app/ (main branch). Live check: all 13 routes rendered chain
+  data, deep links and `amana_fund.wasm` served, zero console errors.
 
 ## Unreleased — in-app deployment and browser wallet QA (2026-12-30)
 

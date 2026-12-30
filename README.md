@@ -10,6 +10,8 @@ rule is met, in the currency that was recorded.
 Amana runs on Stellar Testnet. Test USDC and EURC have no monetary value, and the fund,
 organisations and resolutions shown in the app are fictional demonstration data.
 
+**Live app:** [amana-weld.vercel.app](https://amana-weld.vercel.app/) | **Source:** [github.com/Fr3dy03/amana](https://github.com/Fr3dy03/amana)
+
 **Jump to:** [Try Amana](#try-amana) | [On-chain deployment](#on-chain-deployment) |
 [Local development](#local-development) | [Documentation](#documentation)
 
@@ -225,8 +227,9 @@ redeemability or a peg for either asset, and recipients need a trustline to rece
 
 ## Try Amana
 
-Amana has no public URL yet. Run it locally in two commands, or import the repository on Vercel
-with the included `vercel.json` ([Deploying the web app](#deploying-the-web-app)):
+Amana is live at [amana-weld.vercel.app](https://amana-weld.vercel.app/). Run it locally in two commands, or deploy
+your own copy on Vercel with the included `vercel.json`
+([Deploying the web app](#deploying-the-web-app)):
 
 ```bash
 npm install
@@ -366,7 +369,8 @@ live in the Stellar CLI store and in the git ignored `scripts/.state/`.
 
 ### Deploying the web app
 
-A Vercel import of `Fr3dy03/amana` needs no settings. Vercel picks the Vite app in `apps/web`
+The app is live at https://amana-weld.vercel.app/, rebuilt from `main` on every push. A fresh Vercel import of
+`Fr3dy03/amana` needs no settings. Vercel picks the Vite app in `apps/web`
 as the project root (a root `vercel.json` covers the case where the root is the repository root):
 
 1. In Vercel choose Add New, then Project, and import `Fr3dy03/amana`.
@@ -451,7 +455,7 @@ Wasm tests), `frontend-ci.yml` (install, typecheck, build) and `documentation-ch
 **Limits of this prototype**
 
 - Stellar Testnet only. Test assets have no value. There is no mainnet deployment. The web app
-  is ready for Vercel (root `vercel.json`); no public URL is attached yet.
+  is live at https://amana-weld.vercel.app/ (static build on Vercel).
 - One active fund per browser. The app reads the bundled deployment in `apps/web/src/config`,
   unless this browser deployed its own fund from `/fund/setup`. Signatories, the threshold and
   the approved currencies are fixed when a fund is created.

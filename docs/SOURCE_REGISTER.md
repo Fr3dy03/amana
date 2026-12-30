@@ -15,7 +15,7 @@ Official and primary sources used during design and implementation. All accessed
 | https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/persisting-data | Instance/persistent storage + TTL |
 | https://developers.stellar.org/docs/tokens | SEP-41 token interface; SAC usage |
 | https://developers.stellar.org/docs/tools/cli/stellar-cli | Stellar CLI 30 reference |
-| https://docs.rs/soroban-sdk/30.1.0/… | `TokenClient`, `try_invoke_contract`, `Env` APIs |
+| https://docs.rs/soroban-sdk/30.1.0/soroban_sdk/ | `TokenClient`, `try_invoke_contract`, `Env` APIs |
 | https://github.com/stellar/js-stellar-sdk (README + `lib/esm/contract/*.d.ts`) | JS SDK 17.5: `AssembledTransaction`, `basicNodeSigner`, `Client.deploy`, `rpc.Server` |
 | https://github.com/Creit-Tech/Stellar-Wallets-Kit (v2 typings) | Stellar Wallets Kit 2.8 API (`init`, `authModal`, `signTransaction`, `signAuthEntry`, `getNetwork`) |
 | https://github.com/stellar/stellar-dev-skill / https://skills.stellar.org | Referenced for current SDK-era practices |

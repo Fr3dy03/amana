@@ -50,7 +50,7 @@ Deadline: **29 Dec 2026, 20:00 UTC** (DoraHacks). Audit details: `docs/FINAL_PRO
 
 | # | Item | Status | Note |
 |---|---|---|---|
-| 33 | Public hosted URL | `[ ]` | Root `vercel.json` added (Vercel import needs no settings); not deployed yet |
+| 33 | Public hosted URL | `[x]` | https://amana-weld.vercel.app/ (Vercel; verified live 30 Dec 2026) |
 | 34 | Public repository remote | `[x]` | Published at https://github.com/Fr3dy03/amana (main) |
 | 35 | Browser-wallet end-to-end demo | `[!]` | No wallet extension in preview browser |
 | 36 | Scenario B at full size (400 EURC / 150 EURC payout) | `[!]` | Circle's faucet caps 20 EURC per claim; 10.4 EURC deposited / 5.2 EURC paid in two rounds |

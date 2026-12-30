@@ -131,6 +131,8 @@ All trustline setup transactions are recorded in `deployments/testnet/deployment
 
 ## Hosting the web app (Vercel)
 
+Live deployment: https://amana-weld.vercel.app/ (built from `main`; every push redeploys).
+
 Importing https://github.com/Fr3dy03/amana on Vercel and pressing Deploy is enough. No environment
 variables are needed.
 

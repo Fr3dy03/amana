@@ -13,7 +13,7 @@
 - **Admin-only request creation and cancellation.** Execution is permissionless once the threshold is met.
 - **Recipient trustlines required.** A payout fails atomically if the recipient lacks a trustline for the selected asset (or is deauthorised). The UI warns beforehand, but the transfer remains authoritative.
 - **Issuer risk.** Both assets are issuer-controlled; USDC on Testnet has revocable authorisation. Amana does not guarantee redeemability or a peg.
-- **No hosted URL yet.** A root `vercel.json` configures a zero-setting Vercel import; locally the app runs with `npm run dev` / `npm run preview`.
+- **Testnet-only hosted prototype.** The live app is https://amana-weld.vercel.app/ (static Vercel build of `main`); locally it runs with `npm run dev` / `npm run preview`.
 - **No document uploads**, no backend, no database — contract state is the source of truth.
 - **Not audited.** Not production custody, not a regulated financial service, not a legal-compliance tool.
 - **Demo signatory keys** are disposable and held by the deployment operator in the local Stellar CLI key store (outside the repo).
