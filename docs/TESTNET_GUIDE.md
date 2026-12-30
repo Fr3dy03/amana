@@ -52,5 +52,5 @@ This runs the read-only verification script: contract id, wasm hash, allowlist, 
 ## 7. Honest limits
 
 - Stellar Testnet only.
-- EURC amounts are small because the EURC faucet is down (the admin buys EURC on SDEX).
+- EURC amounts are scaled to Circle's Testnet faucet (20 EURC per claim): 10.4 EURC deposited and 5.2 EURC paid in total (a 0.4 / 0.2 pilot tranche ran while the faucet was in an outage).
 - The under-threshold execute refusal is a simulation, not a failed transaction.

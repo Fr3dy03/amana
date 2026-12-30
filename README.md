@@ -1,174 +1,488 @@
-# AMANA
+# Amana
 
-**One fund. Multiple currencies. Accountable decisions. Verifiable payments.**
+**One fund. Multiple currencies. Accountable disbursements.**
 
-AMANA is a community fund management and settlement platform built on Stellar. A Soroban contract enforces the fund's rules: an immutable asset allowlist, per-asset balances and reservations, designated signatories with a fixed approval threshold, and execution only in the request's own asset.
+Amana is a multi-stablecoin community fund platform on Stellar. A fund's money is held by a
+Soroban smart contract. An administrator records payment requests, designated signatories approve
+them from their own wallets, and the contract releases funds only when the configured approval
+rule is met, in the currency that was recorded.
 
-This is a Stellar Testnet prototype. Demo USDC/EURC have no monetary value; all names and allocations are fictional demonstration data; it is not a regulated financial service.
+![Amana overview page with separate USDC and EURC balances](docs/screenshots/amana-dashboard.png)
+
+Amana runs on Stellar Testnet. Test USDC and EURC have no monetary value, and the fund,
+organisations and resolutions shown in the app are fictional demonstration data.
+
+**Jump to:** [Try Amana](#try-amana) | [On-chain deployment](#on-chain-deployment) |
+[Local development](#local-development) | [Documentation](#documentation)
 
 ## The problem
 
-Community development funds run on three loosely connected steps: a committee records a decision, signatories authorise informally, and a payment is made by whoever holds the account. A dashboard can show "approved" while nothing enforces the required signatures — and when a fund receives more than one currency, loose bookkeeping can quietly mix them.
+A community fund has to do more than hold money. It has to show that every payment was decided
+properly, approved by the people who are meant to approve it, and actually made to the right
+recipient.
+
+That is harder than it sounds:
+
+- Funds often sit in an account that one person controls. A signature page in a meeting record
+  does not stop that person from paying someone else.
+- Community funds increasingly receive more than one currency. USDC and EURC cannot be added
+  together, so each one needs its own balance, its own reservations and its own reporting.
+- Approval requests travel through messaging apps and paper. Nobody can tell from a dashboard
+  which approvals are real and which are only claimed.
+- After a payment is made, a committee member or auditor has to rely on screenshots to confirm
+  that it happened at all.
+
+None of this is a blockchain problem by itself. It is an accountability problem that appears
+wherever several people share control of money.
 
 ## The solution
 
-- One **fund contract** holds the approved stablecoins (official Testnet USDC and EURC Stellar Asset Contracts — no Amana token).
-- The **asset allowlist is immutable** and identified by **SAC contract address** (not by asset code). An asset named "USDC" from another issuer is not accepted.
-- The **administrator** creates disbursement requests in an approved asset; amounts are **reserved per asset** (`available = balance − reserved`).
-- **Designated signatories** approve one at a time, each in their own wallet transaction; the contract records who signed, rejects duplicates and non-signatories. The same rule applies to every approved asset.
-- **Execution refuses below the threshold** (`ThresholdNotMet`). At the threshold, the contract pays the stored recipient the stored amount **in the request's own asset** — once (`NotPending` on replay).
-- **No conversion, no netting**: USDC and EURC have independent balances, reservations and totals. Nothing is summed across currencies.
-- Every deposit, request, approval, payment and cancellation is a Testnet transaction with a public hash, shown throughout the UI and on Stellar Expert.
+Amana puts the fund's rule where it cannot be edited afterwards: in a Soroban contract on
+Stellar.
 
-## Core features
+- The contract holds the approved stablecoins and tracks balance, reserved and paid amounts
+  separately for each currency.
+- A request records the recipient, amount, currency, category, purpose and resolution reference.
+  Once created, none of those fields can change.
+- An approval is a transaction signed by a designated signatory's own wallet. The contract counts
+  approvals and rejects duplicates, outsiders and requests that are already settled.
+- Execution releases the exact amount, in the recorded currency, to the recorded recipient. It is
+  refused below the threshold and it can happen only once.
+- Every step emits an event with a public transaction hash, so anyone can check the record
+  without trusting the operator.
 
-- **Landing** — live lifecycle console stepping through the recorded on-chain run, problem statement, four-step explainer, multi-currency section, accountability section, FAQ, and links to the workspace, public verification and docs.
-- **Dashboard** — per-asset balance cards (USDC, EURC): balance, available, reserved, disbursed; pending requests; financial position per asset; recent activity.
-- **Fund** — per-asset settlement cards (code, name, issuer, SAC address, network, decimals, balance, reserved, available, issuer-control notes), a **wallet-signed deposit panel** (pick USDC or EURC, enter an amount, sign in your wallet — the deposit is recorded in that asset's lane only), configuration, signatories, deployment provenance.
-- **Fund setup** — the fund's configuration in plain language plus a guided new-fund workflow: name, administrator, signatories, threshold and currencies are validated, then exported as `fund-setup.json` together with the deploy commands (`node scripts/deploy-testnet.mjs --check-config|--config <file>`).
-- **Getting started** — a dismissible onboarding card for visitors without a wallet: which wallets are supported, Friendbot for test XLM, roles, and links; observers get a one-line note about what their wallet can do.
-- **Allocations** — USDC planning budgets reconciled with on-chain USDC spent/reserved per category (plan is display metadata).
-- **Requests** — create with asset selector (contract allowlist only), recipient trustline pre-flight, list/filter by status and asset; detail page shows the asset prominently, per-signatory approval state, approve/execute/cancel actions, payment proof.
-- **Activity** — audit trail rebuilt from contract events with asset column and filter, CSV export with asset columns (`asset_code`, `asset_contract`, `amount`, `amount_base_units`).
-- **Routes** — workspace: `/dashboard`, `/fund`, `/fund/setup`, `/allocations`, `/disbursements`, `/disbursements/new`, `/disbursements/:id`, `/activity`. Public: `/`, `/verify`, `/docs`, `/docs/:slug`, `/guide`. The `/app`, `/app/funds`, `/app/funds/:id`, `/app/disbursements`, `/app/disbursements/new`, `/app/disbursements/:id` and `/app/activity` paths redirect to the matching workspace pages.
-- **Public verification** — wallet-free page with per-asset balances, invariants, deposits by asset, disbursements by currency, each signatory approval shown with the signer address and approval transaction hash, issuer-control notes, Stellar Expert links.
-- **Docs portal (`/docs`)** — 12 documentation pages with search, table of contents, previous/next navigation, SVG diagrams, and the deployed-contract bar.
-- **Guide** — judge walkthrough, recorded hashes, re-run instructions.
+The interface gives the fund team a normal workspace: overview, balances per currency, requests,
+approvals, activity and a public verification page. The difference is that the parts that matter,
+which are the approval count, the asset restriction and the payout itself, are enforced by the
+contract rather than by a status column.
 
-## How it works
+## How Amana works
+
+```mermaid
+flowchart LR
+    D["Deposit by any address"] --> F["amana_fund contract"]
+    R["Administrator creates a request"] --> V["Amount reserved in its currency"]
+    V --> P["Signatories approve from their own wallets"]
+    P --> Q{"Threshold met?"}
+    Q -->|"not yet"| P
+    Q -->|"yes"| E["Anyone submits execute_disbursement"]
+    E --> T["Contract transfers the recorded asset to the recorded recipient"]
+    F --> T
+```
+
+1. **Fund configuration.** One contract per fund. The administrator, signatories, approval
+   threshold and approved currencies are fixed once at initialization. The deployed demo fund uses
+   three signatories, a threshold of two and two currencies, USDC and EURC.
+2. **Deposits.** Any address can deposit an approved asset. The contract pulls the tokens through
+   the asset's Stellar Asset Contract and records the deposit for that currency alone.
+3. **Requests.** The administrator creates a disbursement request in one of the approved
+   currencies. The contract reserves the amount from that currency's available balance and freezes
+   the record.
+4. **Approvals.** Each designated signatory approves from their own wallet in their own
+   transaction. One approval per signatory per request; non-signatories, duplicates and settled
+   requests are rejected.
+5. **Threshold.** The contract counts approvals. Below the threshold, execution is refused with
+   `ThresholdNotMet`.
+6. **Settlement.** Once the threshold is met, any account may submit the execution. The contract
+   pays the stored recipient the stored amount of the stored currency, marks the request as paid
+   and releases its reservation. A second execution fails.
+7. **Verification.** Contract events rebuild the activity trail. The public record page shows
+   balances, approvals and transaction hashes without a wallet, and `npm run e2e:verify`
+   re-reads the chain and re-checks every recorded hash.
+
+## The application
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/amana-fund-deposit.png" alt="Fund page showing the two approved currencies, balances and the deposit form" width="440"><br><sub>Fund: supported currencies, per-currency balances and deposits.</sub></td>
+<td width="50%"><img src="docs/screenshots/amana-new-request.png" alt="New request page, restricted to the administrator wallet" width="440"><br><sub>New request. The form opens for the configured administrator wallet.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/amana-request-pending.png" alt="Pending request with zero of two approvals and disabled actions" width="440"><br><sub>A pending request at 0 of 2 approvals. Payment actions stay disabled.</sub></td>
+<td><img src="docs/screenshots/amana-request-detail.png" alt="Executed 5 EURC request with per-signatory approval transactions" width="440"><br><sub>An executed 5.00 EURC payment, with each signatory and approval transaction.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/amana-verify.png" alt="Public record page showing per-currency balances and invariants" width="440"><br><sub>Public record: balances, invariants and approvals, no wallet needed.</sub></td>
+<td><img src="docs/screenshots/amana-activity.png" alt="Activity page listing contract events with transaction links" width="440"><br><sub>Activity: the audit trail rebuilt from contract events, exportable as CSV.</sub></td>
+</tr>
+</table>
+
+More screenshots, including the landing page, fund setup and allocations, are in
+[`docs/screenshots`](docs/screenshots).
+
+## Product capabilities
+
+**Multi-stablecoin fund.** Each approved currency has its own balance, reservations and totals:
+`available = contract balance - reserved`. The app never sums USDC and EURC and there is no
+conversion between them. A USDC balance cannot cover an EURC request.
+
+**Disbursement requests.** A request carries the currency, amount, recipient, category, purpose
+and resolution reference. The form checks the recipient's trustline before submission as a
+courtesy, reserves the amount, and refuses invalid addresses, zero amounts and requests above the
+available balance. Identical pending duplicates are rejected.
+
+**Signatory approvals.** Every approval is a separate transaction from a designated signatory
+wallet. The request page shows who has approved, who has not and the transaction for each
+approval. A signatory cannot approve twice and a non-signatory cannot approve at all.
+
+**Contract settlement.** Execution is permissionless once the threshold is met, so the fund does
+not depend on any one operator to pay out. The contract pays the stored recipient the stored
+amount of the stored currency, and a failed transfer reverts the whole invocation, which means a
+request is never marked paid without tokens moving.
+
+**Audit trail and public verification.** Contract events carry the asset, amount, request and
+actors. The activity page rebuilds the history from them and exports CSV. The public record page
+(`/verify`) shows balances, the accounting invariants and each approval with its transaction hash
+without connecting a wallet.
+
+**Fund setup.** The `/fund/setup` page shows the live configuration in plain language and turns a
+new fund's details (name, administrator key, signatories, threshold, currencies) into a validated
+`fund-setup.json` with the command that deploys it.
+
+## Why Stellar
+
+Amana's requirements line up with a small set of Stellar features:
+
+- **Stablecoins as native issued assets.** USDC and EURC on Stellar have issuers, trustlines and
+  standard behaviour that wallets already understand. Amana uses the existing Testnet assets and
+  does not issue a token of its own.
+- **Stellar Asset Contracts (SAC).** Each issued asset has a contract address that exposes the
+  same balances to Soroban. Amana's contract holds funds through the SAC and approves assets by
+  contract address, not by the letters "USDC", so a lookalike token from another issuer is
+  rejected.
+- **Soroban authorization.** `require_auth` lets the contract demand a wallet signature for the
+  exact address performing the action. That is what makes a signatory approval something the
+  contract can check rather than something the interface reports.
+- **A public ledger and open RPC.** Transaction hashes, contract events and balances are readable
+  by anyone through Stellar RPC, Horizon or Stellar Expert. Verification does not depend on Amana
+  being honest about its own database.
+
+Stellar provides settlement and contract execution. Amana provides the fund workflow on top:
+requests, approval coordination, per-currency accounting and a record that a committee member or
+auditor can read.
+
+## Architecture
 
 ```mermaid
 flowchart TD
-    Browser["Browser SPA"] --> RPC["Stellar RPC"]
-    Browser --> Wallets["Stellar Wallets Kit v2 wallets"]
-    RPC --> Contract["amana_fund contract"]
-    Contract --> Assets["Approved asset SAC lanes"]
-    Browser --> UI["Dashboard, Fund, Requests, Activity, Verify"]
+    subgraph browser["Browser (apps/web)"]
+        UI["React app: Overview, Fund, Fund setup, Requests, Activity, Public record"]
+        WK["Stellar Wallets Kit v2"]
+    end
+    UI -->|"reads and simulations"| RPC["Stellar RPC (Testnet)"]
+    UI -->|"invocation to sign"| WK
+    WK -->|"signed envelope and auth entries"| UI
+    UI -->|"submit and poll status"| RPC
+    RPC --> C["amana_fund contract"]
+    C --> USDC["USDC Stellar Asset Contract"]
+    C --> EURC["EURC Stellar Asset Contract"]
+    UI -->|"account and trustline checks"| HZ["Horizon (Testnet)"]
 ```
 
-1. **Deposit** — a donor signs a `deposit(asset, from, amount)` transaction; the contract pulls the tokens via the asset SAC and records the asset's deposited total.
-2. **Create** — the admin signs `create_disbursement(...)`; the contract validates the amount against that asset's available balance and reserves it in that asset's lane.
-3. **Approve** — each designated signatory signs `approve_disbursement(signer, id)` in their own transaction; duplicates and non-signatories are rejected.
-4. **Execute** — once the threshold is met, `execute_disbursement(id)` is permissionless; the contract pays the stored recipient the stored amount in the request's own asset.
-5. **Audit** — the UI rebuilds the trail from contract events; every row links to Stellar Expert.
-
-## Why Stellar is used
-
-- **USDC + EURC on Testnet** as settlement assets, via their official Stellar Asset Contracts (`transfer`, `balance`, `decimals`).
-- **Soroban contract** holding the fund, enforcing the asset allowlist, threshold approvals, per-asset reservations, replay protection and atomic execution; typed events power the audit trail.
-- **Stellar RPC** for simulation/reads/submission/polling and `getEvents`; **Horizon** for classic steps (trustlines, balances, the SDEX swap used to fund the demo, recipient pre-flight checks); **Stellar Expert** for public verification links.
-- **Wallets**: signing happens in the user's own wallet (Stellar Wallets Kit v2 `signTransaction` + `signAuthEntry`); the app never sees a secret key. Supported wallets: Varial, xBull, Albedo, LOBSTR, Hana, Rabet.
-
-## Multi-stablecoin
-
-| Asset | Issuer | SAC contract | Decimals | Issuer auth revocable | Notes |
-|---|---|---|---|---|---|
-| USDC | `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` | 7 | yes | Issuer-controlled on Testnet. |
-| EURC | `GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO` | `CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ` | 7 | no | Issuer-controlled on Testnet. |
-
-Amana does not guarantee redeemability or a peg for either asset.
-
-## Try it on Testnet
-
-- The app runs locally: `npm install`, then `npm run dev`.
-- Live Testnet deployment (public data only): `deployments/testnet/deployment.json`.
-- Re-check the recorded run: `npm run e2e:verify`.
-
-## Screenshots
-
-| Page | File |
+| Component | Responsibility |
 |---|---|
-| Landing | [docs/screenshots/amana-landing.png](docs/screenshots/amana-landing.png) |
-| Landing (full) | [docs/screenshots/amana-landing-full.png](docs/screenshots/amana-landing-full.png) |
-| Dashboard | [docs/screenshots/amana-dashboard.png](docs/screenshots/amana-dashboard.png) |
-| Fund deposit | [docs/screenshots/amana-fund-deposit.png](docs/screenshots/amana-fund-deposit.png) |
-| Fund setup | [docs/screenshots/amana-fund-setup.png](docs/screenshots/amana-fund-setup.png) |
-| Requests | [docs/screenshots/amana-requests.png](docs/screenshots/amana-requests.png) |
-| Request detail | [docs/screenshots/amana-request-detail.png](docs/screenshots/amana-request-detail.png) |
-| Request pending | [docs/screenshots/amana-request-pending.png](docs/screenshots/amana-request-pending.png) |
-| Allocations | [docs/screenshots/amana-allocations.png](docs/screenshots/amana-allocations.png) |
-| Activity | [docs/screenshots/amana-activity.png](docs/screenshots/amana-activity.png) |
-| Verify | [docs/screenshots/amana-verify.png](docs/screenshots/amana-verify.png) |
-| Verify approvals | [docs/screenshots/amana-verify-approvals.png](docs/screenshots/amana-verify-approvals.png) |
-| New request | [docs/screenshots/amana-new-request.png](docs/screenshots/amana-new-request.png) |
-| Mobile landing | [docs/screenshots/mobile-landing.png](docs/screenshots/mobile-landing.png) |
-| Mobile dashboard | [docs/screenshots/mobile-dashboard.png](docs/screenshots/mobile-dashboard.png) |
-| Mobile requests | [docs/screenshots/mobile-requests.png](docs/screenshots/mobile-requests.png) |
-| Mobile verify | [docs/screenshots/mobile-verify.png](docs/screenshots/mobile-verify.png) |
-| Docs overview | [docs/screenshots/docs-overview.png](docs/screenshots/docs-overview.png) |
-| Docs payment flow | [docs/screenshots/docs-payment-flow.png](docs/screenshots/docs-payment-flow.png) |
-| Docs authorization | [docs/screenshots/docs-authorization.png](docs/screenshots/docs-authorization.png) |
-| Docs multi-asset | [docs/screenshots/docs-multi-asset.png](docs/screenshots/docs-multi-asset.png) |
-| Docs testnet | [docs/screenshots/docs-testnet.png](docs/screenshots/docs-testnet.png) |
-| Docs developers | [docs/screenshots/docs-developers.png](docs/screenshots/docs-developers.png) |
+| `contracts/amana_fund` | Soroban contract. Holds funds, enforces the asset allowlist, reserves amounts per currency, records approvals, executes payments and emits events. The only authority for financial rules. |
+| `apps/web` | React app. Reads chain state through Stellar RPC simulations and contract events, builds contract invocations and sends them to the user's wallet to sign. Never holds a key. |
+| `packages/contract-client` | TypeScript client generated from the compiled Wasm. Typed arguments and results for every contract function. |
+| `scripts/` | Node scripts for deployment, demo funding, the recorded scenario, verification, documentation checks and sync of the deployment manifest into the app. |
+| `deployments/testnet/` | Public records: `deployment.json` (addresses, wasm hash, deployment transactions), `demo-run.json` (recorded scenario), `verification.json` (28 re-checked transactions). |
 
-## Technology stack
+There is no backend service and no database. The contract and its events are the source of truth.
+The only off-chain data is display metadata in `apps/web/src/config/fund.config.json` (fund name,
+description, budget plan) and the public manifests above. Nothing in the app can declare a payment
+successful; status is read back from contract state and transactions.
 
-- Node >= 22.12 (see `.nvmrc`), npm workspaces.
-- Frontend: React 19, TypeScript (strict), Vite, Tailwind v4, React Router 7.
-- Stellar: JavaScript SDK (@stellar/stellar-sdk ^17.5.0), Stellar Wallets Kit v2.
-- Contract: Rust, Soroban SDK, built with the Stellar CLI.
-- Tests: Rust `cargo test` (23 unit + 2 wasm tests), Node scripts, `npm run docs:check`.
+### The financial boundary
 
-## Repository structure
+Every rule that decides whether money can move lives in the contract. The browser and the scripts
+can propose calls, but they cannot approve them. Concretely:
 
-```text
-apps/web            React frontend (pages, services, docs portal)
-packages/contract-client
-scripts             Node ESM scripts (deploy, setup, demo, verify, docs check)
-contracts/amana_fund  Soroban contract (Rust)
-deployments/testnet  deployment.json, verification.json
-docs                documentation set, diagrams, ADRs
-.github/workflows   CI workflows
-```
+- No server key exists that could act for a signatory or bypass the threshold.
+- The contract exposes no function that pays anyone except the recorded recipient of an approved
+  request.
+- A modified frontend would still be refused by the contract for any action that lacks the right
+  signature, the right asset or the right approval count.
 
-## Install and quick start
+## Authorization and trust model
 
-Requirements: Node >= 22.12, npm, Rust toolchain, Stellar CLI 30 (only for contract builds/tests).
+**Configuration.** At initialization the contract stores one administrator address, a set of
+designated signatory addresses, an approval threshold, and the list of approved asset contract
+addresses. The deployed demo fund uses three signatories, a threshold of two and two assets (USDC
+and EURC). The list cannot be extended or shortened later, and the policy is fixed; changing
+either means deploying a new fund.
+
+**Approvals.** `approve_disbursement(signer, request_id)` requires authorization from `signer`,
+checks that the address is a registered signatory, that the request is pending and that the
+signatory has not already approved it. Each signatory signs their own transaction. Approvals past
+the threshold are allowed and harmless.
+
+**Creation and cancellation.** Only the stored administrator address can create a request or
+cancel a pending one. Cancelling releases the reservation in the request's currency.
+
+**Asset restriction.** Assets are identified by Stellar Asset Contract address. A deposit,
+request, execution or statistics read for any other address fails with `AssetNotApproved`, even
+if the token calls itself USDC.
+
+**Settlement.** `execute_disbursement(request_id)` can be called by any account, but the contract
+checks that the request is pending, that approvals meet the threshold and that the contract holds
+enough of the request's currency. It marks the request paid, releases the reservation and
+transfers the recorded amount of the recorded asset to the recorded recipient. A second execution
+fails with `NotPending`. If the transfer fails, the whole invocation reverts, so state never says
+paid unless tokens moved.
+
+**What a signature proves, and what it does not.** A wallet signature proves control of a Stellar
+account at the time of signing. It does not prove that the signer holds a committee office, that
+the referenced resolution (`MBCF-RES-004`, for example) exists or matches the request, or that the
+funded work was delivered. The resolution reference is stored as text and is not validated
+on-chain. Amana enforces the financial rule that the fund configured; the governance behind that
+configuration stays off-chain.
+
+**Custody and issuer risk.** Funds sit in the contract. Neither the administrator nor the Amana
+team can withdraw them directly; money leaves only through an approved request. Both assets are
+issued by third parties. On Testnet, USDC has revocable authorization enabled, so the issuer can
+freeze or deauthorise an address; EURC is also issuer-controlled. Amana does not guarantee
+redeemability or a peg for either asset, and recipients need a trustline to receive them.
+
+## Try Amana
+
+Amana is not hosted publicly yet. It runs locally from this repository in two commands:
 
 ```bash
 npm install
 npm run dev
+# open http://localhost:5173
 ```
 
-Other entry points: `npm run build`, `npm run typecheck`, `npm run contract:build`, `npm run contract:test`, `npm run contract:test:wasm`, `npm run e2e:verify`, `npm run docs:check`.
+The app talks to Stellar Testnet. Test USDC and EURC have no monetary value.
 
-## Testing
+**What you can do without a wallet.** Open the app and browse: the overview, the fund page, the
+four recorded requests, the activity trail and the public record at `/verify`. Everything is read
+from the chain. `/docs` and `/guide` cover the details.
 
-- `npm run typecheck`
-- `npm run build`
-- `npm run contract:test` (23 unit tests)
-- `npm run contract:test:wasm` (2 wasm tests; needs `npm run contract:build` first)
-- `npm run e2e:verify` (read-only on-chain verification)
-- `npm run docs:check`
+**What you need for anything that signs.** A Stellar wallet on Testnet. The app supports Varial,
+xBull, Albedo, LOBSTR, Hana and Rabet through Stellar Wallets Kit v2.
 
-## Deployment and verification
+1. Install one of those wallets and switch it to Testnet.
+2. Get free test XLM from the Friendbot faucet: open
+   `https://friendbot.stellar.org?addr=YOUR_ADDRESS` in a browser. XLM pays the network fee.
+3. To hold or deposit USDC or EURC, add a trustline for it using the issuer addresses in the
+   table below. Approving and executing payments need only XLM.
 
-- Deployment manifest: [deployments/testnet/deployment.json](deployments/testnet/deployment.json)
-- Transaction evidence: [deployments/testnet/verification.json](deployments/testnet/verification.json)
-- Deployment guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+**What each role can do.** The app shows your role when you connect.
+
+- Any wallet can inspect everything and deposit into the fund once it holds an approved asset.
+- Any wallet can submit the execution of a fully approved request.
+- Only the administrator wallet can create or cancel requests.
+- Only the three designated signatory wallets can approve.
+
+The demo fund's administrator and signatory keys are disposable Testnet keys held by the
+operator and are not published. The recorded requests are already settled (three paid, one
+cancelled), so the demo fund currently has nothing pending. To walk through the full flow with
+your own wallets, deploy your own fund: the `/fund/setup` page builds a validated
+`fund-setup.json` and prints the commands, and [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) explains
+each step. Use three of your own wallets as signatories.
+
+## On-chain deployment
+
+| Component | Network | Address |
+|---|---|---|
+| Fund contract `amana_fund` | Stellar Testnet | [`CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3`](https://stellar.expert/explorer/testnet/contract/CB34AHUQ47U5Y66YL6XBQZXGMOG5X5MCHSSMFMY7BDBUUDFXMM6YLVW3) |
+| USDC (Circle, issuer `GBBD47IF...FLA5`) | Stellar Testnet | [`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`](https://stellar.expert/explorer/testnet/asset/USDC-GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5) |
+| EURC (Circle, issuer `GB3Q6QDZ...ZTVO`) | Stellar Testnet | [`CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ`](https://stellar.expert/explorer/testnet/asset/EURC-GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO) |
+
+The fund is `MBCF-DEMO-001` with a 2-of-3 approval rule. Wasm sha256
+`3c06be88f4915dff3ea77f95baf718128812ccf5577a7ef01c8205866ab2e205` (19,596 bytes). It was deployed
+on 29 Dec 2026: upload
+[`d22f7cad…`](https://stellar.expert/explorer/testnet/tx/d22f7cadcdf7b76c8483621655ff3dcf43ed778263058611abcc31304a4ff715),
+deploy
+[`2dbbfc03…`](https://stellar.expert/explorer/testnet/tx/2dbbfc03a9bcb050d5dec03d8e54393bf728f3ad0388db2dd82cb0b499de2274),
+initialize
+[`58d5f9ff…`](https://stellar.expert/explorer/testnet/tx/58d5f9ff1d327845a96abc3471685508a5d0e7ad1bcf65c4365af1f736eea87a).
+
+The recorded run left **400.00 USDC** and **5.20 EURC** in the contract, with nothing reserved.
+A few reference transactions:
+
+| What | Amount | Transaction |
+|---|---|---|
+| USDC deposit | 600 USDC | [`b13968aa…`](https://stellar.expert/explorer/testnet/tx/b13968aa257ebae3acbb18144e412fedb68d6f27db7367dce78f8accfe259a38) |
+| Request #1 executed, Borehole Pump Repair | 200 USDC | [`a39517ad…`](https://stellar.expert/explorer/testnet/tx/a39517ad42c1b66e22dad79dbf2ec98b8e7ce82654518524112670afad69dc1f) |
+| EURC deposit (faucet claim of 20 EURC swept, 10 deposited) | 10 EURC | [`7dcfd7d7…`](https://stellar.expert/explorer/testnet/tx/7dcfd7d73ab6f1355bb872dda8d2a9594501b7bfd9034f5a542455e25f1fb777) |
+| Request #3 executed, Community Equipment | 5 EURC | [`32d798ad…`](https://stellar.expert/explorer/testnet/tx/32d798ad68630678977d22955b0d31ea2b5c08b18e63a6a922f80d08f64b61e2) |
+| Request #4 cancelled, reservation released | 5 USDC | [`8ad57e59…`](https://stellar.expert/explorer/testnet/tx/8ad57e59ff6f3d1831b027c580024ed9e9154a19f0f23ed6d9188a3ac0938615) |
+
+Each payment also has two approval transactions, one from each signatory. The full set of 28
+recorded transactions is in
+[`deployments/testnet/verification.json`](deployments/testnet/verification.json); the step by
+step tables are in [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md). Addresses, hashes and accounts are
+in [`deployments/testnet/deployment.json`](deployments/testnet/deployment.json).
+
+**Verify it yourself.** The verifier needs no keys and does not trust the app:
+
+```bash
+npm run e2e:verify
+```
+
+It reads the fund configuration, the asset allowlist and each asset's `symbol`, `decimals` and
+`name` from the Stellar Asset Contracts; checks the accounting invariants per currency
+(`available = balance - reserved`, reserved equals the sum of pending requests, paid equals the
+sum of paid requests); re-fetches every recorded transaction hash from Stellar RPC and confirms
+`SUCCESS`; and rewrites `verification.json` with the result. Latest run: ALL CHECKS PASSED.
+
+## Local development
+
+**Requirements.** Node.js 22.12 or newer (`.nvmrc` pins 24) and npm, which runs the workspace
+setup. Only if you want to build or test the contract: Rust with the `wasm32v1-none` target and
+the Stellar CLI 30.x.
+
+```bash
+git clone <repository-url> amana
+cd amana
+npm install
+npm run dev        # http://localhost:5173
+```
+
+`npm run dev` builds the typed contract client first, then starts the Vite dev server. The web
+app needs no environment variables. `.env.example` documents the only optional settings, the
+`STELLAR_RPC_URL` and `STELLAR_HORIZON_URL` overrides used by the Node scripts.
+
+```bash
+npm run typecheck      # strict TypeScript, no emit
+npm run build          # typecheck plus production bundle
+npm run preview        # serve the build at http://localhost:4173
+npm run docs:check     # Markdown links, anchors, images and Mermaid fences
+```
+
+**Contract build and tests.** `npm run contract:build` calls `stellar contract build` and writes
+`contracts/amana_fund/target/wasm32v1-none/release/amana_fund.wasm`.
+
+```bash
+rustup target add wasm32v1-none
+npm run contract:build
+npm run contract:test        # 23 Rust unit tests
+npm run contract:test:wasm   # 2 Wasm integration tests (needs the build above first)
+```
+
+**Deploying your own fund to Testnet.** The deployment scripts use disposable keys from the
+Stellar CLI identity store and target Testnet only. Full steps are in
+[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md); the short version after a contract build:
+
+```bash
+node scripts/deploy-testnet.mjs --check-config fund-setup.json   # validate a setup file
+node scripts/deploy-testnet.mjs --config fund-setup.json         # deploy and initialize
+node scripts/setup-demo.mjs                                      # trustlines, funding, deposits
+node scripts/demo-scenario.mjs                                   # recorded USDC and EURC scenarios
+node scripts/sync-deployment.mjs                                 # copy manifests into the app
+```
+
+Without `--config` the deploy script uses the demo defaults (fund `MBCF-DEMO-001`, three CLI
+identities as signatories, 2-of-3, USDC and EURC). A `fund-setup.json` can be produced by the
+`/fund/setup` page in the app. No key, seed or `.env` file belongs in this repository; local keys
+live in the Stellar CLI store and in the git ignored `scripts/.state/`.
+
+## Repository structure
+
+```text
+apps/web/                 React app: pages, components, services, in-app docs portal
+packages/contract-client/ Typed client generated from the compiled contract Wasm
+contracts/amana_fund/     Soroban contract (Rust), unit tests, Wasm integration tests
+scripts/                  Deploy, setup, scenario, deposit, verify, claim, docs-check scripts
+deployments/testnet/      deployment.json, demo-run.json, verification.json
+docs/                     Documentation set, diagrams, ADRs, screenshots
+.github/workflows/        CI: contract checks, frontend checks, docs check
+```
+
+## Testing and quality
+
+**Automated checks** (run locally and in CI):
+
+- `npm run contract:test`: 23 Rust unit tests. They cover initialization and allowlist rules;
+  deposit validation; independent per-currency balances and totals; reservations and overcommit
+  isolation across currencies; approval rules including non-signatories and duplicates; execution
+  (threshold refusal, replay protection, atomic revert when a transfer fails); cancellation; and
+  detection of unattributed balances.
+- `npm run contract:test:wasm`: 2 integration tests against the compiled Wasm artifact, one for
+  the full USDC and EURC lifecycle, one proving an unapproved asset is rejected by deposit,
+  request creation and statistics reads.
+- `cargo fmt --check` and `cargo clippy -- -D warnings`: clean.
+- `npm run typecheck` and `npm run build`: strict TypeScript and the production bundle.
+- `npm run docs:check`: links, anchors, images and code fences across 57 Markdown files.
+- `npm run e2e:verify`: the read-only on-chain verifier described above.
+
+**Exercised on Testnet during development** (evidence, not part of the automated suite): contract
+deployment and initialization; deposits of 600 USDC and 10.4 EURC; three payments across both
+currencies; a below-threshold execution refused at simulation; a cross-currency request refused
+because USDC cannot cover an EURC liability; cancellation of an unapproved request; and a full
+`e2e:verify` pass after each change.
+
+**Not covered.** In-browser wallet signing was not driven with a wallet extension in this
+environment. The recorded run used the same generated client with Node signer keys. There is no
+frontend unit test or browser end-to-end suite in the repository.
+
+CI workflows live in `.github/workflows`: `contract-ci.yml` (fmt, clippy, Wasm build, unit and
+Wasm tests), `frontend-ci.yml` (install, typecheck, build) and `documentation-check.yml`
+(`npm run docs:check`).
+
+## Current status and limitations
+
+**Done and verified on Stellar Testnet**
+
+- Contract deployed and initialized with a fixed USDC and EURC allowlist and a 2-of-3 approval
+  rule; wasm rebuilds byte-for-byte to the deployed hash.
+- Deposits, approvals, payouts and a cancellation across both currencies, with accounting
+  invariants holding afterwards.
+- Under-threshold execution refused at simulation; a cross-currency request refused because USDC
+  cannot cover an EURC liability; unapproved assets, duplicate approvals and replay rejected by
+  the contract tests.
+- The app reads live chain state, the public record works without a wallet, and `npm run
+  e2e:verify` passes against the 28 recorded transactions.
+
+**Implemented, not exercised with a browser wallet here**
+
+- In-page deposit, request, approve, execute and cancel flows use the generated client and
+  Stellar Wallets Kit v2 signing. The recorded run used the same contract calls with Node signer
+  keys from the Stellar CLI store, so the contract side is proven while the wallet extension
+  interaction in a browser was not tested in this environment.
+
+**Limits of this prototype**
+
+- Stellar Testnet only. Test assets have no value. There is no mainnet deployment and no public
+  hosting yet.
+- One fund per contract deployment. The app reads the deployment configured in
+  `apps/web/src/config`. Changing signatories, the threshold or the approved currencies means a
+  new fund.
+- Category budgets exist as display metadata and one planning screen. The contract enforces
+  per-currency availability, not category caps.
+- No currency conversion, exchange rates or combined totals, by design.
+- The resolution reference is stored as text. Nothing on-chain checks that it matches a real
+  resolution.
+- Request text is public on-chain. There is no document storage, and nothing confidential should
+  be written into request fields.
+- Both stablecoins are issuer-controlled. Recipients need trustlines. Amana does not guarantee
+  redeemability or a peg.
+- EURC amounts in the demo are small because Circle's Testnet faucet dispenses 20 EURC per claim.
+- No open-source license has been chosen yet. There is no third-party security audit.
+
+**Production considerations.** Running this with real money would need an external audit, a
+custody and key management plan for the administrator and signatory wallets, legal review of the
+fund governance and data protection, operational monitoring, and a decision about how the
+off-chain resolution process binds to on-chain requests. None of that exists here. Amana is not a
+regulated financial service, not a compliance or identity product, and not a substitute for a
+committee's own record keeping.
 
 ## Documentation
 
-Full index: [docs/README.md](docs/README.md). Key docs: [docs/PRODUCT.md](docs/PRODUCT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/MULTI_STABLECOIN.md](docs/MULTI_STABLECOIN.md), [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md), [docs/PAYMENT_LIFECYCLE.md](docs/PAYMENT_LIFECYCLE.md), [docs/DATA_MODEL.md](docs/DATA_MODEL.md), [docs/CUSTODY_AND_TRUST.md](docs/CUSTODY_AND_TRUST.md), [docs/PRIVACY.md](docs/PRIVACY.md), [docs/TESTING.md](docs/TESTING.md), [docs/API_REFERENCE.md](docs/API_REFERENCE.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md), [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md), [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+The full index is [`docs/README.md`](docs/README.md).
 
-## Known limitations
+| Topic | Documents |
+|---|---|
+| Product | [PRODUCT.md](docs/PRODUCT.md), [PRODUCT_UX_AUDIT.md](docs/PRODUCT_UX_AUDIT.md) |
+| Architecture | [ARCHITECTURE.md](docs/ARCHITECTURE.md), [SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md), [MULTI_STABLECOIN.md](docs/MULTI_STABLECOIN.md), [PAYMENT_LIFECYCLE.md](docs/PAYMENT_LIFECYCLE.md), [DATA_MODEL.md](docs/DATA_MODEL.md) |
+| Contract and API | [CONTRACT_SPECIFICATION.md](docs/CONTRACT_SPECIFICATION.md), [AUTHORIZATION.md](docs/AUTHORIZATION.md), [API_REFERENCE.md](docs/API_REFERENCE.md) |
+| Security and custody | [SECURITY.md](docs/SECURITY.md), [CUSTODY_AND_TRUST.md](docs/CUSTODY_AND_TRUST.md), [PRIVACY.md](docs/PRIVACY.md), [SECURITY policy](SECURITY.md) |
+| Testnet and demo | [DEMO_GUIDE.md](docs/DEMO_GUIDE.md), [TESTNET_GUIDE.md](docs/TESTNET_GUIDE.md), [DEPLOYMENT.md](docs/DEPLOYMENT.md), [WALLET_SETUP.md](docs/WALLET_SETUP.md), [ASSET_SETUP.md](docs/ASSET_SETUP.md), [ASSET_VERIFICATION.md](docs/ASSET_VERIFICATION.md), [ASSET_REGISTRY.md](docs/ASSET_REGISTRY.md) |
+| QA and records | [TESTING.md](docs/TESTING.md), [MULTI_ASSET_TEST_RESULTS.md](docs/MULTI_ASSET_TEST_RESULTS.md), [FINAL_PROJECT_AUDIT.md](docs/FINAL_PROJECT_AUDIT.md), [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md), [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md), [TECHNICAL_DECISIONS.md](docs/TECHNICAL_DECISIONS.md), [SOURCE_REGISTER.md](docs/SOURCE_REGISTER.md) |
+| Diagrams and decisions | [diagrams](docs/diagrams), [ADRs](docs/adr) |
+| Contributing | [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
-- Testnet only; no production custody. Full list: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
-- EURC demo amounts are scaled to Circle's Testnet faucet (20 EURC per claim): 10.4 EURC deposited / 5.2 EURC paid in total (0.4 / 0.2 pilot + 10 / 5 faucet-funded).
-- No currency conversion or FX; each asset is independently denominated.
-- Policy is fixed at deployment (no signer rotation); the asset allowlist is immutable.
-- New funds deploy through the CLI (`/fund/setup` validates the setup file and prints the commands; it does not deploy from the browser).
-- No hosted URL; run locally.
-- Browser-wallet signing is implemented but not browser-verified end to end.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Pending items
-
-- Public repository URL: not set (no remote configured).
-- Hosted URL: not available; run locally.
-- License: not chosen (licensing terms are unknown).
-- Demo video: not recorded.
+The app also serves a documentation portal at `/docs` with 12 pages covering the product,
+payment flow, authorization, multi-asset accounting, privacy and the Testnet walkthrough.

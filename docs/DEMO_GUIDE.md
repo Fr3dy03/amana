@@ -73,7 +73,7 @@ Re-run after the faucet-funded round. It attempted a 6.2 EURC request (1 EURC ab
 ## 3. Try it with a wallet
 
 1. Connect a Stellar wallet on **Testnet** (Varial, xBull, Albedo, LOBSTR, Hana, Rabet). You start as an observer.
-2. Open a pending request and press "Attempt execution (will be refused)" below threshold → the contract refuses `ThresholdNotMet`.
+2. Below the threshold, "Execute payment" stays disabled and says how many approvals are still needed. A reviewer-only disclosure on the request page can still send an attempt, and the contract refuses it with `ThresholdNotMet`.
 3. The administrator wallet creates requests with an **asset selector** limited to the contract's approved allowlist. Before submission the form checks the recipient account exists and has a trustline for the selected asset (advisory; the SAC transfer is authoritative).
 4. Signatories approve from the request page — the asset identity (`200.00 USDC` / `5.00 EURC`) and its SAC address are shown above the approve button.
 
